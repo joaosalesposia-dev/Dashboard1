@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>O.S. pendentes · TORINO</title>
+<style>
+  :root {
+    --bg: #0b0c0f;
+    --bg-2: #12141a;
+    --card: rgba(20, 22, 28, 0.92);
+    --line: rgba(232, 220, 196, 0.14);
+    --line-strong: rgba(232, 220, 196, 0.28);
+    --text: #f4f0e8;
+    --muted: #9b9488;
+    --brass: #c6a36a;
+    --brass-2: #e4c892;
+    --ink: #1a140c;
+    --warn: #e4b15a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+    background:
+      radial-gradient(900px 480px at 100% -10%, rgba(198, 163, 106, 0.12), transparent 55%),
+      radial-gradient(700px 400px at -10% 20%, rgba(80, 96, 120, 0.16), transparent 50%),
+      var(--bg);
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 22px 48px; }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--brass);
+    letter-spacing: 0.22em;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0; font-size: 34px; font-weight: 560; letter-spacing: -0.03em; }
+  .lead { margin: 8px 0 0; color: var(--muted); font-size: 13px; max-width: 640px; line-height: 1.45; }
+  .stamp {
+    color: var(--muted);
+    font-size: 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    background: rgba(255,255,255,0.03);
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1.4fr 0.9fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px 18px 16px;
+  }
+  .kicker { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .big {
+    margin: 10px 0 0;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 72px;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-weight: 560;
+  }
+  .big span { font-size: 18px; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+  .money {
+    margin: 8px 0 0;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 28px;
+    letter-spacing: -0.03em;
+  }
+  .split { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin: 16px 0 10px; background: rgba(255,255,255,0.06); }
+  .split i { display: block; height: 100%; }
+  .split .serv { width: 47.7%; background: var(--brass); }
+  .split .pecas { width: 52.3%; background: #8ea0b5; }
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+  .legend b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 6px; }
+  .side-stats { display: grid; gap: 10px; }
+  .mini {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    background: rgba(255,255,255,0.02);
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .mini:hover, .mini.on { border-color: var(--brass); background: rgba(198, 163, 106, 0.1); }
+  .mini strong {
+    display: block;
+    margin-top: 6px;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    font-weight: 560;
+  }
+  .mini p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+  .stage { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; margin-bottom: 14px; }
+  h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+  .hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    align-items: end;
+    height: 210px;
+  }
+  .cols button {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(180deg, var(--brass-2), var(--brass));
+    min-height: 8px;
+    position: relative;
+  }
+  .cols button.on .bar { outline: 1px solid var(--text); outline-offset: 2px; }
+  .cols button span { color: var(--muted); font-size: 11px; }
+  .cols button b { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; }
+  .people { display: grid; gap: 8px; }
+  .people button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--line);
+    color: inherit;
+    border-radius: 16px;
+    padding: 12px 14px 11px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .people button.on { border-color: var(--brass); background: rgba(198, 163, 106, 0.16); box-shadow: inset 3px 0 0 var(--brass); }
+  .people .who { font-weight: 600; }
+  .people .meta { color: var(--muted); font-size: 12px; }
+  .people .qtd {
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 26px;
+    letter-spacing: -0.03em;
+    grid-row: span 2;
+    align-self: center;
+  }
+  .meter { grid-column: 1 / -1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 99px; margin-top: 6px; }
+  .meter i { display: block; height: 100%; background: var(--brass); border-radius: 99px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font: inherit;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--brass); }
+  .clear, .count {
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 12px;
+  }
+  .clear {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    font: inherit;
+  }
+  .count { color: var(--muted); border: 1px solid var(--line); }
+  .scroll { max-height: 560px; overflow: auto; border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  th {
+    position: sticky;
+    top: 0;
+    background: #171920;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.os { font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; }
+  tr[data-os] { cursor: pointer; }
+  tr[data-os]:hover td { background: rgba(255,255,255,0.03); }
+  tr.aberta td { background: rgba(198, 163, 106, 0.08); }
+  tr.velha { box-shadow: inset 3px 0 0 var(--warn); }
+  tr.velha td.dias { color: var(--warn); }
+  th button, button.cel {
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    text-align: inherit;
+  }
+  th button { letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; font-size: 11px; color: var(--muted); }
+  th button.on { color: var(--brass-2); }
+  button.cel { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+  tr[data-os]:hover button.cel, button.cel:focus-visible { text-decoration-color: var(--brass); }
+  tr.detalhe td { background: #14161c; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  tr.detalhe strong { color: var(--text); font-weight: 600; }
+  tr.detalhe .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  tr.detalhe .acoes button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  tr.detalhe .acoes button:hover { border-color: var(--brass); }
+  .tipo {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 2px 7px;
+    color: var(--brass-2);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  footer { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  @media (max-width: 980px) {
+    .hero, .stage { grid-template-columns: 1fr; }
+    .big { font-size: 56px; }
+    h1 { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Torino · Oficina Matriz</p>
+      <h1>Ordens pendentes</h1>
+      <p class="lead" id="lead"></p>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+
+  <section class="hero">
+    <article class="card">
+      <p class="kicker">Em aberto</p>
+      <p class="big" id="qtd-ordens"></p>
+      <p class="money" id="total-geral"></p>
+    </article>
+    <article class="card">
+      <p class="kicker">Composição do grande total</p>
+      <div class="split" aria-hidden="true"><i class="serv" id="barra-serv"></i><i class="pecas" id="barra-pecas"></i></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#c6a36a"></i>Serviços <b id="total-serv"></b></span>
+        <span><i class="dot" style="background:#8ea0b5"></i>Peças <b id="total-pecas"></b></span>
+      </div>
+      <p class="hint" style="margin-top:14px">Valores impressos no rodapé do relatório, não somados à mão a partir das linhas.</p>
+    </article>
+    <div class="side-stats">
+      <button class="mini" id="mais-antigas-btn" type="button">
+        <p class="kicker">Mais antigas</p>
+        <strong id="mais-antigas"></strong>
+        <p id="mais-antigas-data"></p>
+      </button>
+      <button class="mini" id="abertas-hoje-btn" type="button">
+        <p class="kicker">Abertas no último dia</p>
+        <strong id="abertas-hoje"></strong>
+        <p id="abertas-hoje-data"></p>
+      </button>
+    </div>
+  </section>
+
+  <section class="stage">
+    <article class="card">
+      <h2>Abertas por dia</h2>
+      <p class="hint">Clique num dia para filtrar a lista.</p>
+      <div class="cols" id="dias"></div>
+    </article>
+    <article class="card">
+      <h2>Consultor técnico</h2>
+      <p class="hint">Clique num consultor para ver só as ordens dele.</p>
+      <div class="people" id="consultores"></div>
+    </article>
+  </section>
+
+  <section class="card" id="lista">
+    <div class="toolbar">
+      <input id="busca" type="search" placeholder="Buscar O.S., cliente ou consultor" autocomplete="off"/>
+      <button class="clear" id="limpar" type="button">Limpar filtros</button>
+      <div class="count" id="contagem">50 ordens</div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-col="0">O.S.</button></th>
+            <th><button type="button" data-col="0">Tipo</button></th>
+            <th><button type="button" data-col="1">Abertura</button></th>
+            <th class="n"><button type="button" data-col="2">Dias</button></th>
+            <th><button type="button" data-col="3">Consultor</button></th>
+            <th><button type="button" data-col="4">Cliente</button></th>
+            <th class="n"><button type="button" data-col="5">Total</button></th>
+          </tr>
+        </thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer id="rodape"></footer>
+</div>
+<script>
+window.OS = {
+  "atualizadoEm": "30/11/2026 15:16",
+  "periodo": "01/11/2026 a 30/11/2026",
+  "ordens": 74,
+  "total": "R$ 220.975,24",
+  "servicos": "R$ 132.924,49",
+  "pecas": "R$ 88.050,75",
+  "consultores": [
+    {
+      "nome": "Rafael Fco",
+      "codigo": "600",
+      "qtd": 11,
+      "total": "R$ 58.629,64"
+    },
+    {
+      "nome": "Misael Castilho",
+      "codigo": "705",
+      "qtd": 14,
+      "total": "R$ 55.312,23"
+    },
+    {
+      "nome": "Leonardo Nunes",
+      "codigo": "669",
+      "qtd": 24,
+      "total": "R$ 69.429,88"
+    },
+    {
+      "nome": "Matheus Souza",
+      "codigo": "638",
+      "qtd": 25,
+      "total": "R$ 37.603,49"
+    }
+  ],
+  "os": [
+    [
+      "0071328-C1",
+      "04/11/2026 14:29",
+      26,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 275,67"
+    ],
+    [
+      "0071328-R1",
+      "04/11/2026 14:29",
+      26,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 0,00"
+    ],
+    [
+      "0071334-R1",
+      "06/11/2026 08:08",
+      24,
+      "Leonardo Nunes",
+      "M. BRANDAO DE OLIVEIRA",
+      "R$ 444,26"
+    ],
+    [
+      "0071336-R1",
+      "06/11/2026 08:32",
+      24,
+      "Leonardo Nunes",
+      "D B PRODUCOES LTDA",
+      "R$ 239,21"
+    ],
+    [
+      "0071337-V2",
+      "06/11/2026 09:40",
+      24,
+      "Matheus Souza",
+      "LM TRANSPORTES INTERESTADUAIS",
+      "R$ 343,13"
+    ],
+    [
+      "0071338-V2",
+      "06/11/2026 13:16",
+      24,
+      "Matheus Souza",
+      "FEDRIZZI TRANSPORTES LTDA",
+      "R$ 5.145,18"
+    ],
+    [
+      "0071342-V8",
+      "09/11/2026 08:02",
+      21,
+      "Leonardo Nunes",
+      "RUBENS DE OLEIVEIRA APARECIDO",
+      "R$ 2.878,61"
+    ],
+    [
+      "0071342-V1",
+      "09/11/2026 08:02",
+      21,
+      "Leonardo Nunes",
+      "RUBENS DE OLEIVEIRA APARECIDO",
+      "R$ 5.929,00"
+    ],
+    [
+      "0071347-C1",
+      "09/11/2026 09:33",
+      21,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 173,15"
+    ],
+    [
+      "0071348-V2",
+      "09/11/2026 09:36",
+      21,
+      "Matheus Souza",
+      "LM TRANSPORTES INTERESTADUAIS",
+      "R$ 255,77"
+    ],
+    [
+      "0071349-G2",
+      "09/11/2026 09:42",
+      21,
+      "Rafael Fco",
+      "AGROLOG TRANSPORT DE CARGAS E",
+      "R$ 23.743,58"
+    ],
+    [
+      "0071350-C1",
+      "09/11/2026 09:54",
+      21,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 173,15"
+    ],
+    [
+      "0071350-V2",
+      "09/11/2026 09:54",
+      21,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 2.847,08"
+    ],
+    [
+      "0071355-V8",
+      "10/11/2026 13:23",
+      20,
+      "Rafael Fco",
+      "BOM FUTURO AGRICOLA LTDA",
+      "R$ 5.165,70"
+    ],
+    [
+      "0071361-V1",
+      "11/11/2026 10:40",
+      19,
+      "Matheus Souza",
+      "FABIO AUGUSTO DE PAULA BIACH",
+      "R$ 12.115,00"
+    ],
+    [
+      "0071381-V2",
+      "17/11/2026 09:40",
+      13,
+      "Matheus Souza",
+      "CARVALIMA TRANSPORTES LTDA",
+      "R$ 68,34"
+    ],
+    [
+      "0071381-V1",
+      "17/11/2026 09:40",
+      13,
+      "Matheus Souza",
+      "CARVALIMA TRANSPORTES LTDA",
+      "R$ 490,00"
+    ],
+    [
+      "0071383-C1",
+      "17/11/2026 17:42",
+      13,
+      "Matheus Souza",
+      "MUNICIPIO DE INDIAVAI",
+      "R$ 170,87"
+    ],
+    [
+      "0071383-V5",
+      "17/11/2026 17:42",
+      13,
+      "Matheus Souza",
+      "MUNICIPIO DE INDIAVAI",
+      "R$ 341,74"
+    ],
+    [
+      "0071384-V5",
+      "18/11/2026 08:14",
+      12,
+      "Matheus Souza",
+      "MUNICIPIO DE INDIAVAI",
+      "R$ 0,00"
+    ],
+    [
+      "0071385-V5",
+      "18/11/2026 08:17",
+      12,
+      "Matheus Souza",
+      "SECRETARIA DE EST DE EDUCACAO",
+      "R$ 0,00"
+    ],
+    [
+      "0071389-C1",
+      "18/11/2026 13:30",
+      12,
+      "Leonardo Nunes",
+      "SEC DE EST DE AGRICULTURA FAMILIAR",
+      "R$ 173,15"
+    ],
+    [
+      "0071391-D4",
+      "18/11/2026 15:42",
+      12,
+      "Matheus Souza",
+      "TRANSPORTADORA GESSOTETO LTDA",
+      "R$ 0,00"
+    ],
+    [
+      "0071391-V1",
+      "18/11/2026 15:42",
+      12,
+      "Matheus Souza",
+      "TRANSPORTADORA GESSOTETO LTDA",
+      "R$ 0,00"
+    ],
+    [
+      "0071391-V5",
+      "18/11/2026 15:42",
+      12,
+      "Matheus Souza",
+      "TRANSPORTADORA GESSOTETO LTDA",
+      "R$ 0,00"
+    ],
+    [
+      "0071394-C1",
+      "19/11/2026 09:36",
+      11,
+      "Rafael Fco",
+      "VIA E SENDA TRANSPORTE LOGISTICA",
+      "R$ 170,87"
+    ],
+    [
+      "0071395-V1",
+      "19/11/2026 13:18",
+      11,
+      "Misael Castilho",
+      "JOSE CARLOS MILLER REAL",
+      "R$ 5.252,00"
+    ],
+    [
+      "0071396-G2",
+      "19/11/2026 15:06",
+      11,
+      "Matheus Souza",
+      "LARCO COMERCIAL DE PRODUTOS DI",
+      "R$ 1.804,00"
+    ],
+    [
+      "0071397-G2",
+      "19/11/2026 16:02",
+      11,
+      "Rafael Fco",
+      "AGROLOG TRANSPORT DE CARGAS E",
+      "R$ 1.426,40"
+    ],
+    [
+      "0071397-G1",
+      "19/11/2026 16:02",
+      11,
+      "Rafael Fco",
+      "AGROLOG TRANSPORT DE CARGAS E",
+      "R$ 629,69"
+    ],
+    [
+      "0071399-G2",
+      "19/11/2026 17:13",
+      11,
+      "Matheus Souza",
+      "POWER LOCADORA DE VEICULOS LTC",
+      "R$ 4.809,24"
+    ],
+    [
+      "0071399-G1",
+      "19/11/2026 17:13",
+      11,
+      "Matheus Souza",
+      "POWER LOCADORA DE VEICULOS LTC",
+      "R$ 3.803,76"
+    ],
+    [
+      "0071399-C1",
+      "19/11/2026 17:13",
+      11,
+      "Matheus Souza",
+      "POWER LOCADORA DE VEICULOS LTC",
+      "R$ 170,87"
+    ],
+    [
+      "0071401-C1",
+      "23/11/2026 07:48",
+      7,
+      "Misael Castilho",
+      "MUNICIPIO DE DENISE",
+      "R$ 136,69"
+    ],
+    [
+      "0071400-G2",
+      "23/11/2026 07:57",
+      7,
+      "Matheus Souza",
+      "LARCO COMERCIAL DE PRODUTOS DI",
+      "R$ 744,12"
+    ],
+    [
+      "0071402-V2",
+      "23/11/2026 08:39",
+      7,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 2.738,07"
+    ],
+    [
+      "0071403-V2",
+      "23/11/2026 09:09",
+      7,
+      "Misael Castilho",
+      "STOKY COM E DISTRIB DE MAT P CON",
+      "R$ 3.319,03"
+    ],
+    [
+      "0071404-V4",
+      "23/11/2026 14:20",
+      7,
+      "Leonardo Nunes",
+      "CLAUDEMIR GIGLIOTTI SERVICOS DE",
+      "R$ 9.000,00"
+    ],
+    [
+      "0071408-G2",
+      "24/11/2026 16:37",
+      6,
+      "Rafael Fco",
+      "AGROLOG TRANSPORT DE CARGAS E",
+      "R$ 380,24"
+    ],
+    [
+      "0071411-V1",
+      "25/11/2026 08:19",
+      5,
+      "Misael Castilho",
+      "JETLOG LOGISTICA LTDA",
+      "R$ 1.633,22"
+    ],
+    [
+      "0071412-G1",
+      "25/11/2026 08:44",
+      5,
+      "Rafael Fco",
+      "WAFRAN TRANSPORTES LTDA",
+      "R$ 4.556,05"
+    ],
+    [
+      "0071413-D2",
+      "25/11/2026 09:55",
+      5,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 10.867,62"
+    ],
+    [
+      "0071413-V4",
+      "25/11/2026 09:55",
+      5,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 3,41"
+    ],
+    [
+      "0071415-G1",
+      "26/11/2026 07:46",
+      4,
+      "Rafael Fco",
+      "EURIDES JOSE SOARES LTDA",
+      "R$ 6.209,51"
+    ],
+    [
+      "0071416-V8",
+      "26/11/2026 07:58",
+      4,
+      "Misael Castilho",
+      "GIRUS MERCANTIL LTDA",
+      "R$ 6.606,32"
+    ],
+    [
+      "0071416-V1",
+      "26/11/2026 07:58",
+      4,
+      "Misael Castilho",
+      "GIRUS MERCANTIL LTDA",
+      "R$ 12.571,03"
+    ],
+    [
+      "0071417-V2",
+      "26/11/2026 08:25",
+      4,
+      "Leonardo Nunes",
+      "MINISTERIO DA INTEG E DO DESENVO",
+      "R$ 341,74"
+    ],
+    [
+      "0071418-C1",
+      "26/11/2026 10:28",
+      4,
+      "Misael Castilho",
+      "GIRUS MERCANTIL LTDA",
+      "R$ 20.504,40"
+    ],
+    [
+      "0071419-D2",
+      "26/11/2026 10:39",
+      4,
+      "Leonardo Nunes",
+      "TIAGO ALVES SAMPAIO",
+      "R$ 341,74"
+    ],
+    [
+      "0071421-C1",
+      "26/11/2026 15:01",
+      4,
+      "Leonardo Nunes",
+      "MINISTERIO DA AGRICULTURA E PECU",
+      "R$ 173,15"
+    ],
+    [
+      "0071422-V1",
+      "26/11/2026 16:04",
+      4,
+      "Matheus Souza",
+      "URBANO AGROINDUSTRIAL LTDA",
+      "R$ 0,00"
+    ],
+    [
+      "0071423-V1",
+      "26/11/2026 16:19",
+      4,
+      "Rafael Fco",
+      "FUNDACAO UNIVERSIDADE DO ESTAD",
+      "R$ 5.880,00"
+    ],
+    [
+      "0071425-G1",
+      "27/11/2026 07:56",
+      3,
+      "Misael Castilho",
+      "SECRETARIA DE EST DE EDUCACAO",
+      "R$ 2.465,22"
+    ],
+    [
+      "0071425-C1",
+      "27/11/2026 07:56",
+      3,
+      "Misael Castilho",
+      "SECRETARIA DE EST DE EDUCACAO",
+      "R$ 173,15"
+    ],
+    [
+      "0071427-V1",
+      "27/11/2026 08:42",
+      3,
+      "Misael Castilho",
+      "MARFER TRANSPORTES LTDA",
+      "R$ 1.274,00"
+    ],
+    [
+      "0071427-C1",
+      "27/11/2026 08:42",
+      3,
+      "Misael Castilho",
+      "MARFER TRANSPORTES LTDA",
+      "R$ 102,52"
+    ],
+    [
+      "0071428-V1",
+      "27/11/2026 08:59",
+      3,
+      "Rafael Fco",
+      "LWART SOLUCOES AMBIENTAIS SA",
+      "R$ 7.840,00"
+    ],
+    [
+      "0071429-V1",
+      "27/11/2026 09:50",
+      3,
+      "Rafael Fco",
+      "MARCOS FABIANO KROETZ",
+      "R$ 2.627,60"
+    ],
+    [
+      "0071430-D1",
+      "30/11/2026 08:09",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 10.125,00"
+    ],
+    [
+      "0071430-C1",
+      "30/11/2026 08:09",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 170,87"
+    ],
+    [
+      "0071431-G1",
+      "30/11/2026 08:10",
+      0,
+      "Misael Castilho",
+      "LUCAS AUGUSTO BORGES TRANSPOR",
+      "R$ 727,87"
+    ],
+    [
+      "0071432-V1",
+      "30/11/2026 08:27",
+      0,
+      "Misael Castilho",
+      "CIRO ERNESTO DE MORAES",
+      "R$ 0,00"
+    ],
+    [
+      "0071432-C1",
+      "30/11/2026 08:27",
+      0,
+      "Misael Castilho",
+      "CIRO ERNESTO DE MORAES",
+      "R$ 546,78"
+    ],
+    [
+      "0071433-V8",
+      "30/11/2026 09:11",
+      0,
+      "Matheus Souza",
+      "DK DISTRIB INFORM E TELECOMUNIC",
+      "R$ 2.454,00"
+    ],
+    [
+      "0071433-V1",
+      "30/11/2026 09:11",
+      0,
+      "Matheus Souza",
+      "DK DISTRIB INFORM E TELECOMUNIC",
+      "R$ 490,00"
+    ],
+    [
+      "0071433-G1",
+      "30/11/2026 09:11",
+      0,
+      "Matheus Souza",
+      "DK DISTRIB INFORM E TELECOMUNIC",
+      "R$ 608,38"
+    ],
+    [
+      "0071434-G1",
+      "30/11/2026 09:12",
+      0,
+      "Leonardo Nunes",
+      "CONSTRUTORA TRIPOLONI LTDA",
+      "R$ 1.943,26"
+    ],
+    [
+      "0071435-D1",
+      "30/11/2026 09:32",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 10.125,00"
+    ],
+    [
+      "0071435-C1",
+      "30/11/2026 09:32",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 170,87"
+    ],
+    [
+      "0071436-D1",
+      "30/11/2026 09:40",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 10.125,00"
+    ],
+    [
+      "0071436-C1",
+      "30/11/2026 09:40",
+      0,
+      "Leonardo Nunes",
+      "TORINO COMERCIAL DE VEICULOS LT",
+      "R$ 170,87"
+    ],
+    [
+      "0071437-G2",
+      "30/11/2026 10:23",
+      0,
+      "Matheus Souza",
+      "AGROLOG TRANSPORT DE CARGAS E",
+      "R$ 380,24"
+    ],
+    [
+      "0071438-V1",
+      "30/11/2026 13:30",
+      0,
+      "Matheus Souza",
+      "COMERCIAL RODRIGUES COMERCIO",
+      "R$ 2.800,47"
+    ],
+    [
+      "0071438-G1",
+      "30/11/2026 13:30",
+      0,
+      "Matheus Souza",
+      "COMERCIAL RODRIGUES COMERCIO",
+      "R$ 608,38"
+    ]
+  ]
+};
+
+</script>
+<script>
+const consultores = window.OS.consultores;
+const os = window.OS.os;
+function reais(texto) {
+  return Number(String(texto).replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", ".")) || 0;
+}
+let filtro = null;
+let dia = null;
+let aberta = null;
+let ordem = { col: 1, dir: 1 };
+const maxQtd = Math.max(1, ...consultores.map((c) => (Number.isFinite(c.qtd) ? c.qtd : 0)));
+const diaAntigo = os.length ? os.reduce((a, l) => (l[2] > a[2] ? l : a))[1].slice(0, 5) : null;
+const diaHoje = os.some((l) => l[2] === 0) ? os.find((l) => l[2] === 0)[1].slice(0, 5) : null;
+function chave(l, col) {
+  if (col === 1) {
+    const [data, hora] = l[1].split(" ");
+    const [dd, mm, aa] = data.split("/");
+    return aa + mm + dd + (hora || "");
+  }
+  if (col === 2) return l[2];
+  if (col === 5) return reais(l[5]);
+  return String(l[col]).toLocaleLowerCase("pt-BR");
+}
+function visiveis() {
+  const q = document.getElementById("busca").value.trim().toLocaleLowerCase("pt-BR");
+  const lista = os.filter((l) => {
+    if (filtro && l[3] !== filtro) return false;
+    if (dia && l[1].slice(0, 5) !== dia) return false;
+    if (!q) return true;
+    return (l[0] + " " + l[3] + " " + l[4]).toLocaleLowerCase("pt-BR").includes(q);
+  });
+  const dir = ordem.dir;
+  const col = ordem.col;
+  return lista.sort((a, b) => {
+    const ka = chave(a, col);
+    const kb = chave(b, col);
+    if (ka < kb) return -dir;
+    if (ka > kb) return dir;
+    return 0;
+  });
+}
+function marcar(id, ativo) {
+  document.getElementById(id).classList.toggle("on", ativo);
+}
+function render(rolar) {
+  const maxDias = os.length ? Math.max(...os.map((l) => l[2])) : null;
+  const aberturaAntiga = maxDias === null ? "" : os.find((l) => l[2] === maxDias)[1].slice(0, 10);
+  const ultimas = os.filter((l) => l[2] === 0);
+  const serv = reais(window.OS.servicos);
+  const pec = reais(window.OS.pecas);
+  const soma = serv + pec || 1;
+  document.getElementById("lead").textContent = "Rodapé impresso de " + window.OS.periodo + ": " + window.OS.ordens + " ordens, " + window.OS.total + ". A lista abaixo é a leitura linha a linha de " + window.OS.atualizadoEm.slice(0, 10) + ". O relatório não traz apontamento, então o mecânico não aparece aqui.";
+  document.getElementById("stamp").textContent = "Lido em " + window.OS.atualizadoEm;
+  document.getElementById("qtd-ordens").innerHTML = window.OS.ordens + "<span>ordens</span>";
+  document.getElementById("total-geral").textContent = window.OS.total;
+  document.getElementById("total-serv").textContent = window.OS.servicos;
+  document.getElementById("total-pecas").textContent = window.OS.pecas;
+  document.getElementById("barra-serv").style.width = ((serv / soma) * 100).toFixed(1) + "%";
+  document.getElementById("barra-pecas").style.width = ((pec / soma) * 100).toFixed(1) + "%";
+  document.getElementById("mais-antigas").textContent = maxDias === null ? "—" : maxDias + (maxDias === 1 ? " dia" : " dias");
+  document.getElementById("mais-antigas-data").textContent = maxDias === null ? "A lista de ordens não foi publicada" : "Abertas em " + aberturaAntiga + ". Clique para filtrar.";
+  document.getElementById("abertas-hoje").textContent = os.length ? String(ultimas.length) : "—";
+  document.getElementById("abertas-hoje-data").textContent = os.length ? "Com 0 dias em " + window.OS.atualizadoEm.slice(0, 10) + ". Clique para filtrar." : "A lista de ordens não foi publicada";
+  marcar("mais-antigas-btn", diaAntigo && dia === diaAntigo);
+  marcar("abertas-hoje-btn", diaHoje && dia === diaHoje);
+  document.getElementById("rodape").textContent = "Fonte: Dealer.Net, O.S. Pendentes, empresa TORINO, " + window.OS.periodo + ". " + consultores.map((c) => c.nome + (Number.isFinite(c.qtd) ? " " + c.qtd : "")).join(" · ") + ". Totais lidos no rodapé impresso. Atualizado em " + window.OS.atualizadoEm + ".";
+  document.getElementById("consultores").innerHTML = consultores.map((c) => {
+    const qtd = Number.isFinite(c.qtd) ? c.qtd : "—";
+    const meta = [c.codigo, c.total].filter(Boolean).join(" · ");
+    const largura = Number.isFinite(c.qtd) ? (c.qtd / maxQtd) * 100 : 0;
+    return `<button type="button" class="${filtro === c.nome ? "on" : ""}" data-nome="${c.nome}"><span class="who">${c.nome}</span><span class="qtd">${qtd}</span><span class="meta">${meta}</span><div class="meter"><i style="width:${largura}%"></i></div></button>`;
+  }).join("");
+  const porDia = {};
+  os.forEach((l) => { const d = l[1].slice(0, 5); porDia[d] = (porDia[d] || 0) + 1; });
+  const dias = Object.keys(porDia).sort((a, b) => a.split("/").reverse().join("").localeCompare(b.split("/").reverse().join("")));
+  const maxD = dias.length ? Math.max(...dias.map((d) => porDia[d])) : 1;
+  const grade = document.getElementById("dias");
+  grade.style.gridTemplateColumns = `repeat(${Math.max(dias.length, 1)}, minmax(0, 1fr))`;
+  grade.innerHTML = dias.map((d) =>
+    `<button type="button" class="${dia === d ? "on" : ""}" data-dia="${d}"><b>${porDia[d]}</b><div class="bar" style="height:${Math.max(8, (porDia[d] / maxD) * 150)}px"></div><span>${d}</span></button>`
+  ).join("");
+  document.querySelectorAll("thead button").forEach((b) => {
+    const col = Number(b.dataset.col);
+    b.classList.toggle("on", col === ordem.col);
+    b.setAttribute("aria-sort", col === ordem.col ? (ordem.dir === 1 ? "ascending" : "descending") : "none");
+  });
+  const rows = visiveis();
+  document.getElementById("linhas").innerHTML = rows.map((l) => {
+    const tipo = l[0].split("-")[1];
+    const quando = l[1].slice(0, 5);
+    const linha = `<tr data-os="${l[0]}" tabindex="0" class="${l[2] >= 7 ? "velha" : ""} ${aberta === l[0] ? "aberta" : ""}"><td class="os">${l[0].split("-")[0]}</td><td><span class="tipo">${tipo}</span></td><td><button class="cel" type="button" data-acao="dia" data-valor="${quando}">${l[1]}</button></td><td class="n dias">${l[2]}</td><td><button class="cel" type="button" data-acao="consultor" data-valor="${l[3]}">${l[3]}</button></td><td><button class="cel" type="button" data-acao="cliente" data-valor="${l[4]}">${l[4]}</button></td><td class="n">${l[5]}</td></tr>`;
+    if (aberta !== l[0]) return linha;
+    const detalhe = `<tr class="detalhe"><td colspan="7"><strong>${l[0]}</strong> · ${l[3]} · ${l[4]}<br>${l[1]} · ${l[2]} dia(s) em aberto · ${l[5]}<div class="acoes"><button type="button" data-acao="consultor" data-valor="${l[3]}">Só ${l[3]}</button><button type="button" data-acao="cliente" data-valor="${l[4]}">Só este cliente</button><button type="button" data-acao="dia" data-valor="${quando}">Só ${quando}</button></div></td></tr>`;
+    return linha + detalhe;
+  }).join("");
+  const partes = [];
+  if (filtro) partes.push(filtro);
+  if (dia) partes.push(dia);
+  const busca = document.getElementById("busca").value.trim();
+  if (busca) partes.push("“" + busca + "”");
+  document.getElementById("contagem").textContent = os.length
+    ? rows.length + (rows.length === 1 ? " ordem" : " ordens") + (partes.length ? " · " + partes.join(" · ") : "")
+    : "Totais do rodapé. A lista de cada O.S. não entrou porque a leitura não fechou nas 74.";
+  if (rolar) document.getElementById("lista").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function aplicar(acao, valor) {
+  if (acao === "consultor") filtro = filtro === valor ? null : valor;
+  if (acao === "dia") dia = dia === valor ? null : valor;
+  if (acao === "cliente") {
+    const campo = document.getElementById("busca");
+    campo.value = campo.value === valor ? "" : valor;
+  }
+  render(true);
+}
+document.getElementById("consultores").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  filtro = filtro === b.dataset.nome ? null : b.dataset.nome;
+  render(true);
+});
+document.getElementById("dias").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  dia = dia === b.dataset.dia ? null : b.dataset.dia;
+  render(true);
+});
+document.getElementById("busca").addEventListener("input", () => render(false));
+document.getElementById("limpar").addEventListener("click", () => {
+  filtro = null;
+  dia = null;
+  aberta = null;
+  ordem = { col: 1, dir: 1 };
+  document.getElementById("busca").value = "";
+  render(false);
+});
+document.getElementById("mais-antigas-btn").addEventListener("click", () => {
+  if (!diaAntigo) return;
+  dia = dia === diaAntigo ? null : diaAntigo;
+  render(true);
+});
+document.getElementById("abertas-hoje-btn").addEventListener("click", () => {
+  if (!diaHoje) return;
+  dia = dia === diaHoje ? null : diaHoje;
+  render(true);
+});
+document.querySelector("thead").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const col = Number(b.dataset.col);
+  ordem = ordem.col === col ? { col, dir: -ordem.dir } : { col, dir: col === 1 ? 1 : -1 };
+  render(false);
+});
+document.getElementById("linhas").addEventListener("click", (e) => {
+  const acao = e.target.closest("[data-acao]");
+  if (acao) {
+    aplicar(acao.dataset.acao, acao.dataset.valor);
+    return;
+  }
+  const tr = e.target.closest("tr[data-os]");
+  if (!tr) return;
+  aberta = aberta === tr.dataset.os ? null : tr.dataset.os;
+  render(false);
+});
+document.getElementById("linhas").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const tr = e.target.closest("tr[data-os]");
+  if (!tr || e.target.closest("button")) return;
+  e.preventDefault();
+  aberta = aberta === tr.dataset.os ? null : tr.dataset.os;
+  render(false);
+});
+render(false);
+</script>
+</body>
+</html>
