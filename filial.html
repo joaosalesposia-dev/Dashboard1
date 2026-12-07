@@ -77,6 +77,7 @@
   }
   button.linha:hover, button.linha.on { background: rgba(76, 159, 255, 0.1); }
   .os { color: var(--servicos); font-weight: 700; }
+  .nums { display: block; margin-top: 4px; color: var(--text); font-size: 12px; font-weight: 650; letter-spacing: 0.01em; line-height: 1.45; }
   .total {
     font-weight: 700;
     color: var(--accent);
@@ -196,7 +197,7 @@
       <div id="detalhe" hidden></div>
     </section>
     <footer>
-      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 07/12/2026. Lido em 07/12/2026 às 13:35. A coluna O.S. serviços é a quantidade do bloco Serviços (Qtd. Os); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
+      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 07/12/2026. Lido em 07/12/2026 às 13:35. Os números OS- são do relatório Faturamento de O.S. por Período, no mesmo intervalo. Em Saneamento a página inteira foi lida: OS-71217, OS-71283, OS-71347, OS-71421, OS-71425 e OS-71444. Nos demais tipos, a lista é a que coube na tela; a página continuava abaixo. A coluna O.S. serviços é a quantidade do bloco Serviços (Qtd. Os); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
     </footer>
   </div>
   <script>
@@ -833,15 +834,20 @@ window.OS = {
   <script>
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const tipos = [
-      { id: "V1", nome: "Serviço a cliente", pecas: 33779.96, servicos: 11084.46, total: 44864.42, os: 5 },
-      { id: "C1", nome: "Saneamento", pecas: 11.40, servicos: 21358.65, total: 21370.05, os: 6 },
-      { id: "V8", nome: "Revisão paga", pecas: 14247.80, servicos: 3185.00, total: 17432.80, os: 3 },
-      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 6859.20, servicos: 2243.18, total: 9102.38, os: 2 },
-      { id: "V2", nome: "Garantia Iveco", pecas: 3060.55, servicos: 5501.37, total: 8561.92, os: 2 },
-      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 1402.80, servicos: 1585.05, total: 2987.85, os: 3 },
-      { id: "D2", nome: "Serviços depto VU", pecas: 0, servicos: 1705.28, total: 1705.28, os: 1 },
-      { id: "V9", nome: "Cliente externo", pecas: 386.70, servicos: 0, total: 386.70, os: 0 }
+      { id: "V1", nome: "Serviço a cliente", pecas: 33779.96, servicos: 11084.46, total: 44864.42, os: 5, ordens: ["71217", "71445", "71447"] },
+      { id: "C1", nome: "Saneamento", pecas: 11.40, servicos: 21358.65, total: 21370.05, os: 6, ordens: ["71217", "71283", "71347", "71421", "71425", "71444"] },
+      { id: "V8", nome: "Revisão paga", pecas: 14247.80, servicos: 3185.00, total: 17432.80, os: 3, ordens: ["71217"] },
+      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 6859.20, servicos: 2243.18, total: 9102.38, os: 2, ordens: ["71415"] },
+      { id: "V2", nome: "Garantia Iveco", pecas: 3060.55, servicos: 5501.37, total: 8561.92, os: 2, ordens: ["71403"] },
+      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 1402.80, servicos: 1585.05, total: 2987.85, os: 3, ordens: ["71399", "71400"] },
+      { id: "D2", nome: "Serviços depto VU", pecas: 0, servicos: 1705.28, total: 1705.28, os: 1, ordens: [] },
+      { id: "V9", nome: "Cliente externo", pecas: 386.70, servicos: 0, total: 386.70, os: 0, ordens: [] }
     ];
+    function osNumero(codigo) {
+      const partes = String(codigo).split("-");
+      const numero = String(Number(partes[0]));
+      return partes[1] ? "OS-" + numero + " · " + partes[1] : "OS-" + numero;
+    }
     let foco = "total";
     let escolhido = null;
     let mostrarOs = false;
@@ -881,7 +887,7 @@ window.OS = {
       const corpo = document.getElementById("corpo");
       corpo.innerHTML = ordenados().map((p) => `
         <button class="linha grade${escolhido === p.id ? " on" : ""}" type="button" data-id="${p.id}">
-          <span>${p.id} · ${p.nome}</span>
+          <span>${p.id} · ${p.nome}<span class="nums">${p.ordens.length ? p.ordens.map((n) => "OS-" + n).join(" · ") : "O.S. abaixo da área lida"}</span></span>
           <span class="os">${p.os}</span>
           <span>${brl.format(p.pecas)}</span>
           <span>${brl.format(p.servicos)}</span>
@@ -908,10 +914,12 @@ window.OS = {
       if (!item) { detalhe.hidden = true; detalhe.innerHTML = ""; }
       else {
         const abertas = window.OS.os.filter((ordem) => tipoDa(ordem) === item.id).length;
+        const lidas = item.ordens.map((n) => "OS-" + n).join(", ");
+        const corte = item.ordens.length < item.os ? " A página seguia abaixo da área visível, então ainda falta ordem neste tipo." : "";
         detalhe.hidden = false;
         detalhe.innerHTML = `
           <h3>${item.id} · ${item.nome}</h3>
-          <p><b>${item.os}</b> O.S. de serviço faturadas · ${brl.format(item.servicos)} em serviços · ${brl.format(item.pecas)} em peças · total ${brl.format(item.total)}. ${abertas} em aberto nesta lista.</p>
+          <p><b>${lidas || "Número não visível na área lida"}</b>${corte}<br><b>${item.os}</b> O.S. de serviço faturadas · ${brl.format(item.servicos)} em serviços · ${brl.format(item.pecas)} em peças · total ${brl.format(item.total)}. ${abertas} em aberto nesta lista.</p>
           <button class="acao" id="ver-deste" type="button">Mostrar cada O.S. ${item.id}</button>
           <button class="limpar" id="limpar" type="button">Limpar seleção</button>`;
         document.getElementById("ver-deste").addEventListener("click", () => { mostrarOs = true; render(); });
@@ -928,8 +936,8 @@ window.OS = {
       painel.hidden = false;
       painel.innerHTML = `
         <p class="nota-os">${lista.length ? lista.length + (lista.length === 1 ? " ordem em aberto" : " ordens em aberto") : "Nenhuma ordem encontrada"}${filtro ? " · " + esc(filtro) : ""}. Clique uma ordem para ver cliente, consultor e valor.</p>
-        <div class="chips">${lista.map((ordem) => `<button type="button" class="os-btn${osAberta === ordem[0] ? " on" : ""}" data-os="${esc(ordem[0])}">${esc(ordem[0])}</button>`).join("")}</div>
-        ${ficha ? `<div class="ficha"><h3>${esc(ficha[0])}</h3><p>${esc(ficha[4])}<br>${esc(ficha[3])} · aberta em ${esc(ficha[1])} · ${ficha[2]} dia(s) · ${esc(ficha[5])}</p><div class="acoes"><button class="acao" type="button" data-acao="tipo" data-valor="${esc(tipoDa(ficha))}">Só ${esc(tipoDa(ficha))}</button><button class="acao" type="button" data-acao="consultor" data-valor="${esc(ficha[3])}">Só ${esc(ficha[3])}</button><button class="limpar" type="button" data-acao="fechar">Fechar ordem</button></div></div>` : ""}`;
+        <div class="chips">${lista.map((ordem) => `<button type="button" class="os-btn${osAberta === ordem[0] ? " on" : ""}" data-os="${esc(ordem[0])}">${esc(osNumero(ordem[0]))}</button>`).join("")}</div>
+        ${ficha ? `<div class="ficha"><h3>${esc(osNumero(ficha[0]))}</h3>`<p>${esc(ficha[4])}<br>${esc(ficha[3])} · aberta em ${esc(ficha[1])} · ${ficha[2]} dia(s) · ${esc(ficha[5])}</p><div class="acoes"><button class="acao" type="button" data-acao="tipo" data-valor="${esc(tipoDa(ficha))}">Só ${esc(tipoDa(ficha))}</button><button class="acao" type="button" data-acao="consultor" data-valor="${esc(ficha[3])}">Só ${esc(ficha[3])}</button><button class="limpar" type="button" data-acao="fechar">Fechar ordem</button></div></div>` : ""}`;
     }
 
     document.getElementById("corpo").addEventListener("click", (evento) => {
