@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Faturamento de serviços por produtivo · TORINO</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --card: rgba(18, 36, 64, 0.72);
+    --line: rgba(186, 214, 245, 0.18);
+    --text: #e8f1fb;
+    --muted: #93a9c4;
+    --accent: #d7e7f8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+    background:
+      radial-gradient(900px 420px at 80% -10%, rgba(90, 140, 190, 0.18), transparent 60%),
+      linear-gradient(180deg, #0b1730 0%, var(--bg) 42%);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 36px; }
+  header { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; flex-wrap: wrap; }
+  .mark { font-weight: 700; font-size: 22px; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  nav button, .periodo {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  nav button:hover, .mark:hover { color: var(--text); }
+  nav button.on {
+    color: var(--text);
+    border-color: var(--line);
+    background: rgba(255,255,255,0.08);
+  }
+  .limpar {
+    color: var(--text);
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .limpar:hover { background: rgba(255,255,255,0.08); }
+  .periodo { cursor: default; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 12px;
+  }
+  .grid.faturamento {
+    grid-template-areas:
+      "horas centro composicao"
+      "parte centro horaslinha"
+      "lista gauges barras";
+  }
+  .grid.horas {
+    grid-template-columns: 1.3fr 1fr;
+    grid-template-areas: "horas lista" "horaslinha gauges";
+  }
+  .grid.liquido {
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-areas: "centro barras" "parte lista";
+  }
+  .grid.produtivos { grid-template-columns: 1fr; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px 14px 12px;
+  }
+  h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--accent); }
+  .sub { color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+  .horas { grid-area: horas; }
+  .centro { grid-area: centro; }
+  .composicao { grid-area: composicao; }
+  .parte { grid-area: parte; }
+  .horaslinha { grid-area: horaslinha; }
+  .lista { grid-area: lista; }
+  .gauges { grid-area: gauges; display: flex; gap: 10px; align-items: center; justify-content: space-around; }
+  .barras { grid-area: barras; }
+  .vbars { display: flex; align-items: end; gap: 8px; height: 150px; }
+  .vbars button {
+    flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: end;
+    background: none; border: 0; color: inherit; cursor: pointer; padding: 0; font-family: inherit;
+  }
+  .vbars i {
+    display: block; width: 100%; border-radius: 7px 7px 3px 3px;
+    background: linear-gradient(180deg, #d5e6f6, #6f97bb);
+  }
+  .vbars button.on i { background: linear-gradient(180deg, #fff, #8fb4d6); }
+  .vbars b { margin-top: 6px; font-size: 10px; font-weight: 500; color: var(--muted); }
+  .hero { display: grid; grid-template-columns: 88px 1fr 88px; align-items: center; gap: 8px; }
+  .side { text-align: center; background: none; border: 0; color: inherit; cursor: pointer; font-family: inherit; }
+  .side strong { display: block; font-size: 18px; }
+  .side span { color: var(--muted); font-size: 11px; }
+  .donut {
+    width: 210px; height: 210px; margin: 0 auto; border-radius: 50%;
+    background: conic-gradient(
+      #d7e6f5 0 34.8%, #b7d0e6 34.8% 52.0%, #97b8d4 52.0% 68.6%,
+      #7ea6c8 68.6% 79.1%, #6b94b8 79.1% 86.9%, #5b84aa 86.9% 91.3%,
+      #4d759b 91.3% 95.6%, #416788 95.6% 98.9%, #355675 98.9% 100%);
+    display: grid; place-items: center;
+  }
+  .hole {
+    width: 132px; height: 132px; border-radius: 50%; background: #10233d;
+    border: 1px solid var(--line); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .hole strong { font-size: 18px; letter-spacing: -0.03em; }
+  .hole span { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 0; border-bottom: 1px solid rgba(186,214,245,0.08); }
+  th { color: var(--muted); font-weight: 500; }
+  td.n, th.n { text-align: right; }
+  tr.on td { color: #fff; }
+  .nome {
+    background: none; border: 0; color: var(--accent); cursor: pointer;
+    font: inherit; padding: 0; text-align: left;
+  }
+  .nome:hover, .side:hover strong { text-decoration: underline; }
+  .hbars { display: flex; flex-direction: column; gap: 7px; }
+  .hbars button {
+    display: grid; grid-template-columns: 78px 1fr 58px; gap: 6px; align-items: center;
+    font-size: 11px; background: none; border: 0; color: inherit; cursor: pointer;
+    font-family: inherit; text-align: left; padding: 2px 0; width: 100%;
+  }
+  .hbars button.on span { color: #fff; }
+  .track { height: 7px; background: rgba(255,255,255,0.06); border-radius: 99px; }
+  .track i { display: block; height: 100%; border-radius: 99px; background: #9ec0dc; }
+  .gauge {
+    width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
+    background: conic-gradient(#c5daf0 0 31%, rgba(255,255,255,0.08) 31% 100%);
+  }
+  .gauge.alt { background: conic-gradient(#9dbedb 0 79%, rgba(255,255,255,0.08) 79% 100%); }
+  .gauge span {
+    width: 78px; height: 78px; border-radius: 50%; background: #10233d;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+  }
+  .gauge small { font-size: 10px; font-weight: 500; color: var(--muted); }
+  .pessoas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .pessoa {
+    text-align: left; color: inherit; cursor: pointer; font-family: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+  }
+  .pessoa.on, .pessoa:hover { border-color: #d7e7f8; }
+  .pessoa b { display: block; font-size: 15px; }
+  .pessoa em { display: block; color: var(--muted); font-style: normal; font-size: 12px; margin: 4px 0 10px; }
+  .pessoa strong { font-size: 18px; }
+  #analise { margin-top: 12px; }
+  #analise h3 { margin: 0 0 4px; font-size: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .kpis div { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 8px 10px; }
+  .kpis span { display: block; color: var(--muted); font-size: 11px; }
+  .kpis b { font-size: 14px; }
+  .leitura { margin: 0; font-size: 13px; line-height: 1.45; color: #d5e4f4; }
+  footer { margin-top: 14px; color: var(--muted); font-size: 11px; }
+  @media (max-width: 900px) {
+    .grid, .grid.faturamento, .grid.horas, .grid.liquido { grid-template-columns: 1fr; grid-template-areas: none; }
+    .pessoas, .kpis { grid-template-columns: 1fr; }
+    .hero { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <button class="mark" id="logo" type="button">TORINO</button>
+      <nav>
+        <button type="button" data-view="faturamento" class="on">Faturamento</button>
+        <button type="button" data-view="horas">Horas vendidas</button>
+        <button type="button" data-view="liquido">Valor líquido</button>
+        <button type="button" data-view="produtivos">Produtivos</button>
+        <button type="button" id="limpar" class="limpar">Limpar filtro</button>
+        <span class="periodo">01/11 a 06/11/2026</span>
+      </nav>
+    </header>
+    <div id="painel"></div>
+    <div id="analise"></div>
+    <footer>
+      Fonte: Dealer.Net, Faturamento de Serviços por Produtivo, sintético, T.M.O. Todos, empresa TORINO MATRIZ. A média e o valor por hora são contas sobre as linhas do relatório.
+    </footer>
+  </div>
+  <script>
+window.DADOS = {
+  atualizadoEm: "07/12/2026 11:02",
+  periodo: "01/12/2026 a 07/12/2026",
+  bruto: "—",
+  desconto: "—",
+  liquidoLabel: "R$ 46.371,93",
+  horasLabel: "132,26",
+  totalHoras: 132.26,
+  totalLiq: 46371.93,
+  qtd: "—",
+  nti: "—",
+  pessoas: [
+    { curto: "Valter", nome: "Valter Cezar de Almeida", codigo: "0129", horas: 45, horasLabel: "45,00", liquido: 15378.3, liquidoLabel: "R$ 15.378,30", parte: 33.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","45,00","R$ 15.378,30"]] },
+    { curto: "Zoenilson", nome: "Zoenilson Cassiano Campos Cunha", codigo: "0399", horas: 23.99, horasLabel: "23,99", liquido: 8289.98, liquidoLabel: "R$ 8.289,98", parte: 17.9, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS G1","—","2,40","R$ 912,48"], ["NFS V2","—","16,10","R$ 5.501,37"], ["NTI D2","—","4,99","R$ 1.705,28"]] },
+    { curto: "Fabio", nome: "Fabio Luis Costa Rodrigues", codigo: "0472", horas: 18.75, horasLabel: "18,75", liquido: 5488.92, liquidoLabel: "R$ 5.488,92", parte: 11.8, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","16,75","R$ 4.508,92"], ["NFS V8","—","2,00","R$ 980,00"]] },
+    { curto: "Everton", nome: "Everton Ortiz Borges da Silva", codigo: "0485", horas: 15.35, horasLabel: "15,35", liquido: 5203.58, liquidoLabel: "R$ 5.203,58", parte: 11.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","15,00","R$ 5.126,10"], ["NFS V1","—","0,35","R$ 77,48"]] },
+    { curto: "Renan", nome: "Renan Vinicius Sabara Maldonado", codigo: "0716", horas: 8.1, horasLabel: "8,10", liquido: 3894.85, liquidoLabel: "R$ 3.894,85", parte: 8.4, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS V1","—","5,10","R$ 2.499,00"], ["NFS V8","—","2,50","R$ 1.225,00"]] },
+    { curto: "Paulo", nome: "Paulo Lucas Souza da Silva", codigo: "00481", horas: 8.67, horasLabel: "8,67", liquido: 3257.45, liquidoLabel: "R$ 3.257,45", parte: 7, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","1,00","R$ 341,70"], ["NFS G1","—","3,50","R$ 1.330,70"], ["NFS G2","—","4,17","R$ 1.585,05"]] },
+    { curto: "Pedro", nome: "Pedro Henrique Fernandes Teixeira", codigo: "0717", horas: 8.7, horasLabel: "8,70", liquido: 3120, liquidoLabel: "R$ 3.120,00", parte: 6.7, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","8,70","R$ 3.120,00"]] },
+    { curto: "Deoceli", nome: "Deoceli Lucilio dos Santos", codigo: "0642", horas: 2.5, horasLabel: "2,50", liquido: 1150.85, liquidoLabel: "R$ 1.150,85", parte: 2.5, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS V8","—","2,00","R$ 980,00"]] },
+    { curto: "Wanderson", nome: "Wanderson Gustavo", codigo: "0367", horas: 1.2, horasLabel: "1,20", liquido: 588, liquidoLabel: "R$ 588,00", parte: 1.3, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","1,20","R$ 588,00"]] }
+  ]
+};
+
+</script>
+  <script>
+    const totalHoras = DADOS.totalHoras;
+    const totalLiq = DADOS.totalLiq;
+    const mediaHoras = totalHoras / DADOS.pessoas.length;
+    const mediaLiq = totalLiq / DADOS.pessoas.length;
+    const pessoas = DADOS.pessoas;
+    const maxHoras = Math.max(...pessoas.map((p) => p.horas));
+    const maxLiq = Math.max(...pessoas.map((p) => p.liquido));
+    const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const num = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let view = "faturamento";
+    let selecionado = null;
+
+    function porCodigo(codigo) { return pessoas.find((p) => p.codigo === codigo); }
+    function posto(lista, p, campo) { return lista.slice().sort((a, b) => b[campo] - a[campo]).findIndex((x) => x.codigo === p.codigo) + 1; }
+    function nomeBtn(p, texto) {
+      return `<button type="button" class="nome${selecionado === p.codigo ? " on" : ""}" data-codigo="${p.codigo}">${texto || p.nome}</button>`;
+    }
+    function vbars(campo, max) {
+      return `<div class="vbars">${pessoas.map((p) => `<button type="button" class="${selecionado === p.codigo ? "on" : ""}" data-codigo="${p.codigo}"><i style="height:${(p[campo] / max) * 100}%"></i><b>${p.curto.slice(0, 3)}</b></button>`).join("")}</div>`;
+    }
+    function hbars(campo, max, sufixo) {
+      return `<div class="hbars">${pessoas.map((p) => `<button type="button" class="${selecionado === p.codigo ? "on" : ""}" data-codigo="${p.codigo}"><span>${p.curto}</span><div class="track"><i style="width:${(p[campo] / max) * 100}%"></i></div><b>${sufixo(p)}</b></button>`).join("")}</div>`;
+    }
+    function tabela(ordem) {
+      const linhas = ordem.map((p) => `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td>${p.codigo}</td><td class="n">${p.horasLabel}</td><td class="n">${p.liquidoLabel}</td></tr>`).join("");
+      return `<table><thead><tr><th>Nome</th><th>Código</th><th class="n">Horas</th><th class="n">Líquido</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    }
+    function card(classe, titulo, corpo, nota) {
+      return `<section class="card ${classe}"><h2>${titulo}</h2>${corpo}${nota ? `<p class="sub">${nota}</p>` : ""}</section>`;
+    }
+
+    function painelFaturamento() {
+      return `<div class="grid faturamento">
+        ${card("horas", "Horas vendidas", vbars("horas", maxHoras), "Eixo: mecânico. Unidade: horas (Hr. Vend.). Clique na barra.")}
+        ${card("centro", "Valor líquido de serviços", `<div class="hero">
+          <button class="side" type="button" data-codigo="${pessoas[0].codigo}"><strong>${num.format(pessoas[0].parte)}%</strong><span>${pessoas[0].curto}<br/>${pessoas[0].codigo}</span></button>
+          <div class="donut"><div class="hole"><strong>${DADOS.liquidoLabel}</strong><span>Total Geral</span></div></div>
+          <button class="side" type="button" data-codigo="${pessoas[1].codigo}"><strong>${num.format(pessoas[1].parte)}%</strong><span>${pessoas[1].curto}<br/>${pessoas[1].codigo}</span></button>
+        </div>`, "Notas de " + DADOS.periodo + " · todos os serviços · resumido.")}
+        ${card("composicao", "Composição do total", `<table><tbody>
+          ${[["Valor bruto", DADOS.bruto], ["Desconto", DADOS.desconto], ["Valor líquido", DADOS.liquidoLabel], ["Horas vendidas", DADOS.horasLabel + " h"], ["Quantidade", DADOS.qtd], ["NTI", DADOS.nti]].filter((par) => par[1] && par[1] !== "—").map((par) => `<tr><td>${par[0]}</td><td class="n">${par[1]}</td></tr>`).join("")}
+        </tbody></table>`)}
+        ${card("parte", "Participação no líquido", hbars("parte", pessoas[0].parte, (p) => num.format(p.parte) + "%"))}
+        ${card("horaslinha", "Horas por mecânico", hbars("horas", maxHoras, (p) => p.horasLabel + " h"), "Ordem do valor líquido, do maior faturamento para o menor.")}
+        ${card("lista", "Colaboradores", tabela(pessoas))}
+        ${card("gauges", "Referências", `<div class="gauge"><span>${num.format(pessoas[0].parte)}%<small>líder</small></span></div><div class="gauge alt"><span>${DADOS.horasLabel}<small>horas</small></span></div>`)}
+        ${card("barras", "Valor líquido por mecânico", vbars("liquido", maxLiq), "Eixo: mecânico. Unidade: reais líquidos de serviços.")}
+      </div>`;
+    }
+    function painelHoras() {
+      const ordem = pessoas.slice().sort((a, b) => b.horas - a.horas);
+      return `<div class="grid horas">
+        ${card("horas", "Horas vendidas", vbars("horas", maxHoras), "Total Geral: " + DADOS.horasLabel + " h. Média dos " + pessoas.length + " produtivos: " + num.format(mediaHoras) + " h.")}
+        ${card("lista", "Ranking por horas", tabela(ordem))}
+        ${card("horaslinha", "Horas de cada mecânico", hbars("horas", maxHoras, (p) => p.horasLabel + " h"))}
+        ${card("gauges", "Total vendido", `<div class="gauge alt"><span>${DADOS.horasLabel}<small>horas</small></span></div><p class="sub">Clique em um nome para ver a análise.</p>`)}
+      </div>`;
+    }
+    function painelLiquido() {
+      return `<div class="grid liquido">
+        ${card("centro", "Valor líquido de serviços", `<div class="hero">
+          <button class="side" type="button" data-codigo="${pessoas[0].codigo}"><strong>${num.format(pessoas[0].parte)}%</strong><span>${pessoas[0].curto}</span></button>
+          <div class="donut"><div class="hole"><strong>${DADOS.liquidoLabel}</strong><span>Total Geral</span></div></div>
+          <button class="side" type="button" data-codigo="${pessoas[1].codigo}"><strong>${num.format(pessoas[1].parte)}%</strong><span>${pessoas[1].curto}</span></button>
+        </div>`, "Média dos " + pessoas.length + " produtivos: " + brl.format(mediaLiq) + ".")}
+        ${card("barras", "Valor líquido por mecânico", vbars("liquido", maxLiq))}
+        ${card("parte", "Participação no líquido", hbars("parte", pessoas[0].parte, (p) => num.format(p.parte) + "%"))}
+        ${card("lista", "Ranking por valor líquido", tabela(pessoas))}
+      </div>`;
+    }
+    function painelProdutivos() {
+      return `<div class="pessoas">${pessoas.map((p) => `<button type="button" class="pessoa${selecionado === p.codigo ? " on" : ""}" data-codigo="${p.codigo}"><b>${p.nome}</b><em>Código ${p.codigo}</em><strong>${p.liquidoLabel}</strong><span class="sub">${p.horasLabel} h vendidas · ${num.format(p.parte)}% do líquido</span></button>`).join("")}</div>`;
+    }
+
+    function comparar(valor, media, unidade) {
+      const diff = valor - media;
+      const lado = diff >= 0 ? "acima" : "abaixo";
+      return `${lado} da média em ${num.format(Math.abs(diff))}${unidade}`;
+    }
+    function analise(p) {
+      if (!p) { document.getElementById("analise").innerHTML = ""; return; }
+      const porHora = p.liquido / p.horas;
+      const rankLiq = posto(pessoas, p, "liquido");
+      const rankHora = posto(pessoas, p, "horas");
+      const tipos = p.linhas.map((l) => `${l[0]} (${l[2]} h, ${l[3]})`).join("; ");
+      document.getElementById("analise").innerHTML = `<section class="card">
+        <h3>${p.nome}</h3>
+        <p class="sub">Código ${p.codigo} · clique em outro nome para trocar a análise</p>
+        <div class="kpis">
+          <div><span>Valor líquido</span><b>${p.liquidoLabel}</b></div>
+          <div><span>Horas vendidas</span><b>${p.horasLabel} h</b></div>
+          <div><span>Parte do total</span><b>${num.format(p.parte)}%</b></div>
+          <div><span>Líquido por hora vendida</span><b>${brl.format(porHora)}</b></div>
+        </div>
+        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h).${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
+        <table><thead><tr><th>Tipo OS</th><th class="n">Qtd.</th><th class="n">Horas</th><th class="n">Valor líquido</th></tr></thead>
+        <tbody>${p.linhas.map((l) => `<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join("")}</tbody></table>
+      </section>`;
+      document.getElementById("analise").scrollIntoView({ block: "nearest" });
+    }
+
+    function render() {
+      document.querySelector(".periodo").textContent = DADOS.periodo + " · atualizado " + DADOS.atualizadoEm;
+      const cores = ["#d7e6f5", "#b7d0e6", "#97b8d4", "#7ea6c8", "#6b94b8", "#5b84aa", "#4d759b", "#416788", "#355675"];
+      let acumulado = 0;
+      const anel = pessoas.map((p, i) => {
+        const inicio = acumulado;
+        acumulado += p.parte;
+        return cores[i % cores.length] + " " + inicio.toFixed(2) + "% " + acumulado.toFixed(2) + "%";
+      }).join(", ");
+      document.querySelector("footer").textContent = "Fonte: Dealer.Net, Faturamento de Serviços por Produtivo, resumido, T.M.O. Todos, empresa TORINO MATRIZ, notas de " + DADOS.periodo + ". Atualizado em " + DADOS.atualizadoEm + ". A média e o valor por hora são contas sobre as linhas do relatório.";
+      document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+      const painel = document.getElementById("painel");
+      if (view === "horas") painel.innerHTML = painelHoras();
+      else if (view === "liquido") painel.innerHTML = painelLiquido();
+      else if (view === "produtivos") painel.innerHTML = painelProdutivos();
+      else painel.innerHTML = painelFaturamento();
+      document.querySelectorAll(".donut").forEach((anelEl) => { anelEl.style.background = "conic-gradient(" + anel + ")"; });
+      analise(selecionado ? porCodigo(selecionado) : null);
+    }
+
+    document.querySelector("nav").addEventListener("click", (e) => {
+      const botao = e.target.closest("button[data-view]");
+      if (!botao) return;
+      view = botao.dataset.view;
+      render();
+    });
+    document.getElementById("limpar").addEventListener("click", () => {
+      selecionado = null;
+      render();
+    });
+    document.getElementById("logo").addEventListener("click", () => { view = "faturamento"; render(); });
+    document.getElementById("painel").addEventListener("click", (e) => {
+      const alvo = e.target.closest("[data-codigo]");
+      if (!alvo) return;
+      selecionado = alvo.dataset.codigo;
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
