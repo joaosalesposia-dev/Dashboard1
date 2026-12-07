@@ -937,7 +937,7 @@ window.OS = {
       painel.innerHTML = `
         <p class="nota-os">${lista.length ? lista.length + (lista.length === 1 ? " ordem em aberto" : " ordens em aberto") : "Nenhuma ordem encontrada"}${filtro ? " · " + esc(filtro) : ""}. Clique uma ordem para ver cliente, consultor e valor.</p>
         <div class="chips">${lista.map((ordem) => `<button type="button" class="os-btn${osAberta === ordem[0] ? " on" : ""}" data-os="${esc(ordem[0])}">${esc(osNumero(ordem[0]))}</button>`).join("")}</div>
-        ${ficha ? `<div class="ficha"><h3>${esc(osNumero(ficha[0]))}</h3>`<p>${esc(ficha[4])}<br>${esc(ficha[3])} · aberta em ${esc(ficha[1])} · ${ficha[2]} dia(s) · ${esc(ficha[5])}</p><div class="acoes"><button class="acao" type="button" data-acao="tipo" data-valor="${esc(tipoDa(ficha))}">Só ${esc(tipoDa(ficha))}</button><button class="acao" type="button" data-acao="consultor" data-valor="${esc(ficha[3])}">Só ${esc(ficha[3])}</button><button class="limpar" type="button" data-acao="fechar">Fechar ordem</button></div></div>` : ""}`;
+        ${ficha ? `<div class="ficha"><h3>${esc(osNumero(ficha[0]))}</h3><p>${esc(ficha[4])}<br>${esc(ficha[3])} · aberta em ${esc(ficha[1])} · ${ficha[2]} dia(s) · ${esc(ficha[5])}</p><div class="acoes"><button class="acao" type="button" data-acao="tipo" data-valor="${esc(tipoDa(ficha))}">Só ${esc(tipoDa(ficha))}</button><button class="acao" type="button" data-acao="consultor" data-valor="${esc(ficha[3])}">Só ${esc(ficha[3])}</button><button class="limpar" type="button" data-acao="fechar">Fechar ordem</button></div></div>` : ""}`;
     }
 
     document.getElementById("corpo").addEventListener("click", (evento) => {
