@@ -9,19 +9,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #141820;
-      --shell: #1c2433;
-      --card: #243044;
-      --card-2: #2d3b54;
-      --line: rgba(232, 214, 176, 0.16);
-      --text: #f8f4ec;
-      --muted: #c4b49a;
-      --accent: #f0b429;
-      --accent-2: #ffe08a;
-      --ink: #1c1404;
-      --amber: #ff7a45;
+      --bg: #071633;
+      --shell: #0e2a56;
+      --card: #12356a;
+      --card-2: #1a4584;
+      --line: rgba(214, 224, 236, 0.22);
+      --text: #f4f7fb;
+      --muted: #c5d0de;
+      --silver: #e4ebf3;
+      --accent: #e4b34a;
+      --accent-2: #f8dc8a;
+      --ink: #142033;
+      --amber: #ff8a3d;
       --danger: #ff5d73;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+      --shadow: 0 18px 50px rgba(4, 16, 40, 0.35);
     }
 
     * { box-sizing: border-box; }
@@ -31,9 +32,9 @@
       font-family: "Manrope", "Segoe UI", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(980px 460px at 88% -12%, rgba(240, 180, 41, 0.2), transparent 58%),
-        radial-gradient(720px 420px at 0% 100%, rgba(78, 118, 196, 0.18), transparent 52%),
-        var(--bg);
+        radial-gradient(880px 420px at 100% -8%, rgba(228, 179, 74, 0.22), transparent 56%),
+        radial-gradient(760px 480px at 0% 110%, rgba(168, 196, 230, 0.16), transparent 50%),
+        linear-gradient(180deg, #0c2d62 0%, var(--bg) 42%);
     }
 
     button, input { font-family: inherit; color: inherit; }
@@ -60,8 +61,9 @@
       border-radius: 16px;
       display: grid;
       place-items: center;
-      background: linear-gradient(160deg, #ffe08a, #e39b12);
+      background: linear-gradient(145deg, #f8fafc 0%, #d5deea 28%, #f8dc8a 62%, #c8922a 100%);
       color: var(--ink);
+      box-shadow: 0 0 0 1px rgba(228, 235, 243, 0.7), 0 8px 18px rgba(8, 24, 56, 0.35);
       font-weight: 800;
       letter-spacing: -0.04em;
       text-decoration: none;
@@ -85,7 +87,8 @@
     .stat {
       min-width: 104px;
       text-align: left;
-      background: rgba(20, 24, 32, 0.45);
+      background: rgba(8, 28, 62, 0.45);
+      box-shadow: inset 0 1px 0 rgba(228, 235, 243, 0.28);
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 8px 14px;
@@ -121,7 +124,7 @@
       font-size: 18px;
       font-weight: 600;
     }
-    .search input::placeholder { color: #8d7d68; font-weight: 500; }
+    .search input::placeholder { color: #9aafc6; font-weight: 500; }
     .search .x {
       border: 0;
       background: rgba(255, 255, 255, 0.06);
@@ -189,7 +192,8 @@
     .panel {
       min-height: 0;
       min-width: 0;
-      background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 28%), var(--card);
+      background: linear-gradient(180deg, rgba(228, 235, 243, 0.1), transparent 30%), var(--card);
+      box-shadow: inset 0 1px 0 rgba(228, 235, 243, 0.2);
       border: 1px solid var(--line);
       border-radius: 22px;
       overflow: auto;
@@ -457,7 +461,7 @@
       padding: 12px;
       font-size: 15px;
       font-weight: 800;
-      background: linear-gradient(160deg, #ffe08a, #e39b12);
+      background: linear-gradient(160deg, #f8dc8a, #c8922a);
       color: var(--ink);
     }
     .act.backin {
@@ -514,7 +518,7 @@
     </header>
 
     <div class="search">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b49a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d5deea" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" aria-label="Buscar ferramenta por código, nome ou posição" placeholder="Código, nome ou posição — ex. 99360585, mandril, torquímetro" autocomplete="off" />
       <button type="button" class="x" id="clear" hidden>Limpar</button>
     </div>
