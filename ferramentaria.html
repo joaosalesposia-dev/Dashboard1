@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ferramentaria · Cuiabá</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06110d;
+      --shell: #0c1c16;
+      --card: #12261e;
+      --card-2: #163026;
+      --line: rgba(186, 230, 205, 0.1);
+      --text: #f3fbf6;
+      --muted: #8eaea0;
+      --mint: #3ee0a0;
+      --mint-2: #7dffc2;
+      --amber: #f5b14a;
+      --danger: #ff6b81;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(46, 140, 96, 0.18), transparent 60%),
+        var(--bg);
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.55; }
+
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 18px 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(160deg, #2ee59a, #0f8f5b);
+      color: #062117;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      text-decoration: none;
+      flex: 0 0 auto;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: -0.045em;
+      font-weight: 800;
+    }
+
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+    .back {
+      margin-left: auto;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 12px;
+    }
+    .back:hover { color: var(--text); }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--shell);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .search:focus-within { border-color: rgba(62, 224, 160, 0.45); }
+    .search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .search input::placeholder { color: #6e8b7d; font-weight: 500; }
+    .search .x {
+      border: 0;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow: auto;
+      padding-bottom: 2px;
+      scrollbar-width: thin;
+    }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chip.on {
+      color: #062117;
+      background: var(--mint);
+      border-color: transparent;
+    }
+    .chip.warn.on { background: var(--amber); }
+    .chip:hover { color: var(--text); }
+    .chip.on:hover { color: #062117; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+    .kpi strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .kpi span { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .kpi.on { border-color: rgba(62, 224, 160, 0.45); }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr) 330px;
+      gap: 12px;
+    }
+
+    .panel {
+      min-height: 0;
+      min-width: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 28%), var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: auto;
+    }
+
+    .quadros, .stage, .detail { padding: 12px; }
+
+    .group {
+      margin: 12px 8px 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .group:first-child { margin-top: 4px; }
+
+    .qbtn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 2px;
+    }
+    .qbtn:hover { background: rgba(255, 255, 255, 0.04); }
+    .qbtn.on {
+      background: rgba(62, 224, 160, 0.14);
+      border-color: rgba(62, 224, 160, 0.22);
+    }
+    .qbtn b { display: block; font-size: 14px; letter-spacing: -0.02em; }
+    .qbtn small { color: var(--muted); font-size: 11px; }
+    .qbtn .n {
+      color: var(--mint-2);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .qbtn .uso {
+      color: #062117;
+      background: var(--amber);
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .stage-head h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+    .stage-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+
+    .paths {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .path {
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .path b { display: block; font-size: 14px; margin-bottom: 4px; }
+    .path span { color: var(--muted); font-size: 12px; line-height: 1.35; }
+
+    .boards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 8px;
+    }
+    .board {
+      text-align: left;
+      background: var(--shell);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 92px;
+    }
+    .board:hover { border-color: rgba(62, 224, 160, 0.35); }
+    .board b { display: block; font-size: 16px; letter-spacing: -0.03em; }
+    .board small { color: var(--muted); display: block; margin-top: 4px; font-size: 12px; }
+    .board em {
+      font-style: normal;
+      color: #062117;
+      background: var(--amber);
+      border-radius: 999px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 8px;
+    }
+    .slot {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      min-height: 68px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      padding: 7px 8px;
+    }
+    .slot .pos { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .slot .code {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot.empty {
+      background: transparent;
+      border-style: dashed;
+      color: var(--muted);
+    }
+    .slot.out { border-color: rgba(245, 177, 74, 0.7); }
+    .slot.on { box-shadow: inset 0 0 0 2px var(--mint); }
+    .slot.dim { opacity: 0.28; }
+    .slot:hover { filter: brightness(1.08); }
+
+    .list { display: flex; flex-direction: column; gap: 6px; }
+    .row {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--shell);
+      border: 1px solid transparent;
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .row.on { border-color: rgba(62, 224, 160, 0.45); background: rgba(62, 224, 160, 0.08); }
+    .row .loc { font-weight: 800; font-size: 13px; letter-spacing: -0.02em; }
+    .row .loc span, .row .desc { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .row .desc {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(62, 224, 160, 0.15);
+      color: var(--mint-2);
+      white-space: nowrap;
+    }
+    .tag.out { background: rgba(245, 177, 74, 0.18); color: var(--amber); }
+
+    .muted { color: var(--muted); font-size: 13px; padding: 8px; }
+    .issue {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--shell);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+    }
+    .issue b { font-size: 13px; }
+    .issue span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .block { margin-bottom: 16px; }
+    .block h3 { margin: 0 0 8px; font-size: 14px; }
+
+    .detail h2 { margin: 4px 0 8px; font-size: 16px; letter-spacing: -0.03em; }
+    .where {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .where div, .codebox {
+      background: var(--shell);
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--line);
+    }
+    .where span, .codebox span, .fine {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .where strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+    .codebox strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .desc {
+      margin: 10px 0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .links button, .ghost {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint-2);
+    }
+    label.who {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    label.who input {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      border: 1px solid var(--line);
+      background: var(--shell);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    label.who input:focus { border-color: rgba(62, 224, 160, 0.45); }
+    .act {
+      width: 100%;
+      margin-top: 10px;
+      border: 0;
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      background: linear-gradient(160deg, #7dffc2, #3ee0a0);
+      color: #062117;
+    }
+    .act.backin {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+    .err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 16px; margin-top: 6px; }
+    .err.ok { color: var(--mint); }
+    .status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 10px 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .empty-detail {
+      color: var(--muted);
+      padding: 18px 8px;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+    .foot {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 1100px) {
+      .app { height: auto; min-height: 100%; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .quadros { max-height: 240px; }
+      .paths { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      header { flex-wrap: wrap; }
+      .back { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <a class="brand" href="index.html" title="Painel da oficina">T</a>
+      <div>
+        <h1>Ferramentaria</h1>
+        <p>Filial Cuiabá-MT · achar, retirar e devolver</p>
+      </div>
+      <a class="back" href="index.html">Painel da oficina</a>
+    </header>
+
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8eaea0" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" aria-label="Buscar ferramenta por código, nome ou posição" placeholder="Código, nome ou posição — ex. 99360585, mandril, torquímetro" autocomplete="off" />
+      <button type="button" class="x" id="clear" hidden>Limpar</button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="layout">
+      <aside class="panel quadros" id="quadros" aria-label="Quadros"></aside>
+      <section class="panel stage" id="stage" aria-live="polite"></section>
+      <aside class="panel detail" id="detail"></aside>
+    </div>
+  </div>
+
+  <script src="data/ferramentaria.js"></script>
+  <script>
+    const SRC = window.FERRAMENTARIA;
+    const STORE_KEY = "torino-ferramentaria-cuiaba";
+    const FAMILIES = [
+      { id: "motor", label: "Motor", re: /motor|biela|pistao|virabrequim|cabecote|injetor|turbo|carter|cursor|fasagem/ },
+      { id: "cambio", label: "Câmbio", re: /cambio|marcha|sincron|engrenag|embreagem|inversor|planetari/ },
+      { id: "eixo", label: "Eixo", re: /eixo|diferencial|cardan|pinhao|coroa/ },
+      { id: "rolamento", label: "Rolamento", re: /rolamento|retentor|bucha/ },
+      { id: "freio", label: "Freio", re: /freio|pastilha|\blona\b|tambor/ },
+      { id: "direcao", label: "Direção", re: /direcao/ },
+      { id: "susp", label: "Suspensão", re: /suspens|amortec|estabilizador/ },
+      { id: "eletrica", label: "Elétrica", re: /eletric|voltagem|solda|chicote|\bobd\b|sensor|resistencia|estanh/ },
+      { id: "elevacao", label: "Elevação", re: /eleva|icamento|gancho|corrente|cavalete|reboc/ },
+      { id: "medicao", label: "Medição", re: /torquimetro|desforcimetro|relogio|comparador|paquimetro|manometro|calibr/ },
+      { id: "extracao", label: "Extração", re: /extrator|extrac|remoc|remover|sacador/ },
+      { id: "mandril", label: "Mandril", re: /mandril/ },
+      { id: "chave", label: "Chave", re: /\bchave\b/ },
+      { id: "alicate", label: "Alicate", re: /alicate/ },
+      { id: "pito", label: "Pito", re: /\bpito\b/ }
+    ];
+    const AREAS = ["Quadros", "Sala de montagem", "Ferramentas agregadas", "Elétrica", "Chefe de oficina", "Bancada", "Outros"];
+
+    const itens = SRC.itens.slice();
+    const byId = new Map(itens.map((item) => [item.id, item]));
+    const byQuadro = new Map();
+    const byCode = new Map();
+    const byNumber = new Map();
+
+    function norm(value) {
+      return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function meta(quadro) {
+      const match = String(quadro).match(/QF\s*0*(\d+)/i);
+      const n = match ? Number(match[1]) : null;
+      let area = "Outros";
+      if (/MONTAGEM/i.test(quadro)) area = "Sala de montagem";
+      else if (/AGREGAD|MANGUEIRA/i.test(quadro)) area = "Ferramentas agregadas";
+      else if (/ELETRIC/i.test(quadro)) area = "Elétrica";
+      else if (/CHEFE/i.test(quadro)) area = "Chefe de oficina";
+      else if (/BALC|PAREDE/i.test(quadro)) area = "Bancada";
+      else if (n != null) area = "Quadros";
+      const label = n != null ? "QF " + String(n).padStart(2, "0") : quadro;
+      const note = label === quadro ? "" : String(quadro).replace(/^QF\s*0*\d+\s*/i, "").trim();
+      return { n: n == null ? 999 : n, area, label, note, raw: quadro };
+    }
+
+    function rememberNumber(num, item) {
+      if (!byNumber.has(num)) byNumber.set(num, []);
+      byNumber.get(num).push(item);
+    }
+
+    itens.forEach((item) => {
+      const info = meta(item.quadro);
+      item.label = info.label;
+      item.note = info.note;
+      item.area = info.area;
+      item.order = info.n;
+      item.blob = norm(item.code + " " + item.desc + " " + item.quadro + " " + item.loc + " " + info.label + " " + info.note);
+      item.compact = norm(item.code).replace(/[^a-z0-9]/g, "");
+      item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
+      if (!byQuadro.has(item.quadro)) byQuadro.set(item.quadro, []);
+      byQuadro.get(item.quadro).push(item);
+      const codeKey = norm(item.code);
+      if (codeKey) {
+        if (!byCode.has(codeKey)) byCode.set(codeKey, []);
+        byCode.get(codeKey).push(item);
+      }
+      [...new Set(item.code.match(/\d{6,}/g) || [])].forEach((num) => rememberNumber(num, item));
+    });
+
+    const quadros = [...byQuadro.keys()].sort((a, b) => {
+      const ma = meta(a);
+      const mb = meta(b);
+      const ai = AREAS.indexOf(ma.area);
+      const bi = AREAS.indexOf(mb.area);
+      if (ai !== bi) return ai - bi;
+      if (ma.n !== mb.n) return ma.n - mb.n;
+      return ma.label.localeCompare(mb.label, "pt-BR");
+    });
+
+    const familyCounts = new Map(FAMILIES.map((family) => [family.id, 0]));
+    itens.forEach((item) => item.families.forEach((id) => familyCounts.set(id, familyCounts.get(id) + 1)));
+
+    function partDuplicates() {
+      return [...byCode.entries()]
+        .filter(([code, list]) => list.length > 1 && /\d{5,}/.test(code))
+        .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+    }
+
+    function loadStore() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORE_KEY) || "");
+        return { outs: data.outs || {}, people: data.people || [] };
+      } catch (error) {
+        return { outs: {}, people: [] };
+      }
+    }
+
+    let store = loadStore();
+    const state = {
+      q: "",
+      quadro: null,
+      family: null,
+      status: "todas",
+      audit: false,
+      selected: null,
+      gap: null,
+      error: "",
+      ok: false
+    };
+    let detailKey = "";
+
+    const qInput = document.getElementById("q");
+    const clearBtn = document.getElementById("clear");
+
+    function saveStore() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    }
+
+    function isOut(id) {
+      return Boolean(store.outs[id]);
+    }
+
+    function outCount(list) {
+      return list.reduce((sum, item) => sum + (isOut(item.id) ? 1 : 0), 0);
+    }
+
+    function queryIsCode(query) {
+      return /\d{5,}/.test(query);
+    }
+
+    function scopedQuadro() {
+      if (!state.quadro) return null;
+      if (state.status === "uso") return null;
+      if (queryIsCode(state.q.trim())) return null;
+      return state.quadro;
+    }
+
+    function matches(item, query) {
+      const tokens = norm(query).split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      if (tokens.every((token) => item.blob.includes(token))) return true;
+      const compact = tokens.join("").replace(/[^a-z0-9]/g, "");
+      return compact.length >= 4 && item.compact.includes(compact);
+    }
+
+    function passes(item) {
+      const quadro = scopedQuadro();
+      if (quadro && item.quadro !== quadro) return false;
+      if (state.family && !item.families.includes(state.family)) return false;
+      if (state.status === "uso" && !isOut(item.id)) return false;
+      if (state.status === "livres" && isOut(item.id)) return false;
+      return matches(item, state.q.trim());
+    }
+
+    function filtered() {
+      const query = norm(state.q.trim());
+      return itens.filter(passes).sort((a, b) => {
+        const score = (item) => {
+          if (!query) return 3;
+          if (item.compact === query.replace(/[^a-z0-9]/g, "")) return 0;
+          if (norm(item.code).startsWith(query)) return 1;
+          if (item.compact.includes(query.replace(/[^a-z0-9]/g, ""))) return 2;
+          return 3;
+        };
+        const diff = score(a) - score(b);
+        if (diff) return diff;
+        if (a.order !== b.order) return a.order - b.order;
+        return Number(a.loc) - Number(b.loc);
+      });
+    }
+
+    function view() {
+      if (state.audit) return "audit";
+      if (state.status === "uso" || state.q.trim()) return "list";
+      if (state.quadro) return "map";
+      if (state.family) return "list";
+      return "home";
+    }
+
+    function slotsOf(quadro) {
+      const list = byQuadro.get(quadro) || [];
+      const byLoc = new Map();
+      list.forEach((item) => {
+        if (!byLoc.has(item.loc)) byLoc.set(item.loc, []);
+        byLoc.get(item.loc).push(item);
+      });
+      const nums = [...byLoc.keys()].map(Number).filter((n) => Number.isFinite(n));
+      const max = nums.length ? Math.max(...nums) : 0;
+      const min = nums.length ? Math.min(...nums) : 1;
+      const slots = [];
+      const start = min === 1 ? 1 : min;
+      for (let loc = start; loc <= max; loc += 1) {
+        const key = String(loc);
+        slots.push({ loc: key, items: byLoc.get(key) || [] });
+        byLoc.delete(key);
+      }
+      [...byLoc.entries()]
+        .sort((a, b) => Number(a[0]) - Number(b[0]))
+        .forEach(([loc, items]) => slots.push({ loc, items }));
+      return slots;
+    }
+
+    function gapsOf(quadro) {
+      const nums = (byQuadro.get(quadro) || []).map((item) => Number(item.loc)).filter((n) => Number.isFinite(n));
+      if (nums.length < 2) return [];
+      const min = Math.min(...nums);
+      const max = Math.max(...nums);
+      const present = new Set(nums);
+      const gaps = [];
+      for (let loc = min; loc <= max; loc += 1) if (!present.has(loc)) gaps.push(loc);
+      return gaps;
+    }
+
+    function sameCode(item) {
+      return (byCode.get(norm(item.code)) || []).filter((other) => other.id !== item.id);
+    }
+
+    function cited(item) {
+      const own = new Set(item.code.match(/\d{6,}/g) || []);
+      const nums = [...new Set((item.desc.match(/\d{6,}/g) || []).filter((num) => !own.has(num)))];
+      return nums.map((num) => ({
+        num,
+        items: (byNumber.get(num) || []).filter((other) => other.id !== item.id)
+      })).filter((entry) => entry.items.length);
+    }
+
+    function whenLabel(iso) {
+      return new Date(iso).toLocaleString("pt-BR", {
+        day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    function place(item) {
+      return item.label + (item.note ? " · " + item.note : "") + ", posição " + item.loc;
+    }
+
+    function renderChips() {
+      const chips = [];
+      chips.push('<button type="button" class="chip' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso">Em uso</button>');
+      chips.push('<button type="button" class="chip warn' + (state.audit ? " on" : "") + '" data-act="audit">Auditoria</button>');
+      FAMILIES.forEach((family) => {
+        const count = familyCounts.get(family.id) || 0;
+        if (!count) return;
+        chips.push(
+          '<button type="button" class="chip' + (state.family === family.id ? " on" : "") + '" data-act="family" data-family="' + family.id + '">' +
+          esc(family.label) + " " + count + "</button>"
+        );
+      });
+      if (state.q || state.quadro || state.family || state.status !== "todas" || state.audit) {
+        chips.push('<button type="button" class="chip" data-act="reset">Limpar filtros</button>');
+      }
+      document.getElementById("chips").innerHTML = chips.join("");
+    }
+
+    function renderQuadros() {
+      let html = "";
+      let area = "";
+      quadros.forEach((quadro) => {
+        const info = meta(quadro);
+        const list = byQuadro.get(quadro);
+        if (info.area !== area) {
+          area = info.area;
+          html += '<div class="group">' + esc(area) + "</div>";
+        }
+        const uso = outCount(list);
+        html += '<button type="button" class="qbtn' + (state.quadro === quadro ? " on" : "") + '" data-act="quadro" data-quadro="' + esc(quadro) + '">' +
+          "<span><b>" + esc(info.label) + "</b>" +
+          (info.note ? "<small>" + esc(info.note) + "</small>" : "") +
+          "</span><span>" +
+          (uso ? '<i class="uso">' + uso + "</i> " : "") +
+          '<b class="n">' + list.length + "</b></span></button>";
+      });
+      document.getElementById("quadros").innerHTML = html;
+    }
+
+    function renderHome() {
+      const outs = itens.filter((item) => isOut(item.id));
+      let html = '<div class="stage-head"><div><h2>Onde está a ferramenta</h2><p>' +
+        itens.length + " itens na auditoria de " + esc(SRC.atualizado.split("-").reverse().join("/")) +
+        "</p></div></div>";
+      html += '<div class="paths">' +
+        '<button type="button" class="path" data-act="focus"><b>1. Buscar o código</b><span>Digite o número da peça ou um pedaço do nome. O resultado mostra quadro e posição.</span></button>' +
+        '<button type="button" class="path" data-act="hint-quadro"><b>2. Abrir o quadro</b><span>Escolha o QF à esquerda e toque na posição do mapa.</span></button>' +
+        '<button type="button" class="path" data-act="status" data-status="uso"><b>3. Ver o que saiu</b><span>' +
+        (outs.length ? outs.length + (outs.length === 1 ? " ferramenta em uso neste computador." : " ferramentas em uso neste computador.") : "Nada retirado ainda. A saída fica registrada aqui.") +
+        "</span></button></div>";
+      if (outs.length) {
+        html += '<div class="block"><h3>Fora do quadro agora</h3><div class="list">';
+        outs.slice(0, 8).forEach((item) => { html += rowHtml(item); });
+        html += "</div></div>";
+      }
+      let area = "";
+      html += '<div class="block"><h3>Quadros e salas</h3>';
+      quadros.forEach((quadro) => {
+        const info = meta(quadro);
+        const list = byQuadro.get(quadro);
+        if (info.area !== area) {
+          if (area) html += "</div>";
+          area = info.area;
+          html += '<div class="group">' + esc(area) + '</div><div class="boards">';
+        }
+        const uso = outCount(list);
+        const gaps = gapsOf(quadro).length;
+        const lines = [];
+        if (info.note) lines.push(esc(info.note));
+        lines.push(list.length + (list.length === 1 ? " ferramenta" : " ferramentas"));
+        if (gaps) lines.push(gaps + (gaps === 1 ? " vaga" : " vagas"));
+        html += '<button type="button" class="board" data-act="quadro" data-quadro="' + esc(quadro) + '"><b>' + esc(info.label) + "</b><small>" +
+          lines.join("<br>") + "</small>" + (uso ? "<em>" + uso + " em uso</em>" : "") + "</button>";
+      });
+      html += "</div></div>";
+      return html;
+    }
+
+    function rowHtml(item) {
+      const out = store.outs[item.id];
+      return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
+        '<span class="loc">' + esc(item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
+        "<span><b>" + esc(item.code || "Sem código") + '</b><span class="desc">' + esc(item.desc || "Sem descrição") + "</span></span>" +
+        '<span class="tag' + (out ? " out" : "") + '">' + (out ? "Em uso" : "No quadro") + "</span></button>";
+    }
+
+    function renderList() {
+      const list = filtered();
+      const shown = list.slice(0, 120);
+      const quadro = scopedQuadro();
+      let note = list.length + " ferramenta" + (list.length === 1 ? "" : "s");
+      if (state.status === "uso") note += " em uso na filial";
+      else if (quadro) note += " em " + meta(quadro).label;
+      else if (state.quadro && queryIsCode(state.q.trim())) note += " · busca em toda a filial, porque o texto tem código";
+      if (list.length > shown.length) note += " · mostrando " + shown.length;
+      const title = state.status === "uso" && !state.q.trim() ? "Em uso agora" : "Resultado da busca";
+      let html = '<div class="stage-head"><div><h2>' + title + "</h2><p>" + esc(note) + "</p></div></div>";
+      if (!shown.length) {
+        html += '<p class="muted">Nenhuma ferramenta com esse critério. Tente o código, um pedaço da descrição ou outro quadro.</p>';
+        return html;
+      }
+      html += '<div class="list">';
+      shown.forEach((item) => { html += rowHtml(item); });
+      html += "</div>";
+      return html;
+    }
+
+    function renderMap() {
+      const info = meta(state.quadro);
+      const slots = slotsOf(state.quadro);
+      const uso = outCount(byQuadro.get(state.quadro) || []);
+      let html = '<div class="stage-head"><div><h2>' + esc(info.label) + "</h2><p>" +
+        esc(info.note || "Quadro da ferramentaria") + " · " + slots.length + " posições" +
+        (uso ? " · " + uso + " em uso" : "") + "</p></div></div>";
+      html += '<div class="map">';
+      slots.forEach((slot) => {
+        const visible = slot.items.filter(passes);
+        const dim = slot.items.length && !visible.length;
+        const selected = slot.items.some((item) => item.id === state.selected) ||
+          (state.gap && state.gap.quadro === state.quadro && state.gap.loc === slot.loc);
+        const out = slot.items.some((item) => isOut(item.id));
+        const cls = ["slot", slot.items.length ? "" : "empty", out ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+        const code = slot.items[0] ? (slot.items[0].code || "Sem código") : "Vaga";
+        const extra = slot.items.length > 1 ? " +" + (slot.items.length - 1) : "";
+        const act = slot.items.length === 1 ? "pick" : (slot.items.length ? "multi" : "gap");
+        html += '<button type="button" class="' + cls + '" data-act="' + act + '" data-quadro="' + esc(state.quadro) +
+          '" data-loc="' + esc(slot.loc) + '"' +
+          (slot.items.length === 1 ? ' data-id="' + esc(slot.items[0].id) + '"' : "") +
+          '><span class="pos">' + esc(slot.loc) + '</span><span class="code">' + esc(code) + esc(extra) + "</span></button>";
+      });
+      html += "</div>";
+      return html;
+    }
+
+    function renderAudit() {
+      const parts = partDuplicates();
+      const multis = [];
+      const gaps = [];
+      const missingCode = itens.filter((item) => !item.code);
+      quadros.forEach((quadro) => {
+        const byLoc = new Map();
+        (byQuadro.get(quadro) || []).forEach((item) => {
+          if (!byLoc.has(item.loc)) byLoc.set(item.loc, []);
+          byLoc.get(item.loc).push(item);
+        });
+        byLoc.forEach((list, loc) => {
+          if (list.length > 1) multis.push({ quadro, loc, list });
+        });
+        gapsOf(quadro).forEach((loc) => gaps.push({ quadro, loc }));
+      });
+
+      let html = '<div class="stage-head"><div><h2>Auditoria do controle</h2><p>Códigos repetidos, posições compartilhadas, vagas e itens sem código.</p></div></div>';
+      html += '<div class="kpis" style="margin-bottom:14px">';
+      html += kpi("Códigos em mais de um lugar", parts.length, false);
+      html += kpi("Posições com várias peças", multis.length, false);
+      html += kpi("Vagas no intervalo", gaps.length, false);
+      html += kpi("Sem código", missingCode.length, false);
+      html += "</div>";
+
+      html += '<div class="block"><h3>Mesmo código em lugares diferentes</h3>';
+      if (!parts.length) html += '<p class="muted">Nenhum código numérico repetido.</p>';
+      parts.forEach(([code, list]) => {
+        const sample = list[0].code;
+        html += '<button type="button" class="issue" data-act="find" data-code="' + esc(sample) + '"><b>' + esc(sample) +
+          "</b><span>" + list.length + " lugares · " + esc(list.map((item) => item.label + " pos. " + item.loc).join(" · ")) + "</span></button>";
+      });
+      html += "</div>";
+
+      html += '<div class="block"><h3>Mais de uma ferramenta na mesma posição</h3>';
+      if (!multis.length) html += '<p class="muted">Cada posição ocupada tem uma ferramenta.</p>';
+      multis.forEach((entry) => {
+        const info = meta(entry.quadro);
+        html += '<button type="button" class="issue" data-act="multi" data-quadro="' + esc(entry.quadro) + '" data-loc="' + esc(entry.loc) + '"><b>' +
+          esc(info.label) + " · posição " + esc(entry.loc) + "</b><span>" +
+          esc(entry.list.map((item) => item.code || "Sem código").join(" · ")) + "</span></button>";
+      });
+      html += "</div>";
+
+      html += '<div class="block"><h3>Posições vazias entre o primeiro e o último número</h3>';
+      if (!gaps.length) html += '<p class="muted">Os quadros estão contínuos.</p>';
+      gaps.forEach((entry) => {
+        html += '<button type="button" class="issue" data-act="gap" data-quadro="' + esc(entry.quadro) + '" data-loc="' + esc(entry.loc) + '"><b>' +
+          esc(meta(entry.quadro).label) + " · posição " + esc(entry.loc) + "</b><span>Vaga no intervalo do quadro</span></button>";
+      });
+      html += "</div>";
+
+      html += '<div class="block"><h3>Itens sem código</h3>';
+      if (!missingCode.length) html += '<p class="muted">Todos os itens têm código.</p>';
+      missingCode.forEach((item) => {
+        html += '<button type="button" class="issue" data-act="pick" data-id="' + esc(item.id) + '"><b>' + esc(item.label) +
+          " · posição " + esc(item.loc) + "</b><span>" + esc(item.desc || "Sem descrição") + "</span></button>";
+      });
+      html += "</div>";
+      return html;
+    }
+
+    function kpi(label, value) {
+      return '<div class="kpi"><strong>' + value + "</strong><span>" + esc(label) + "</span></div>";
+    }
+
+    function renderStage() {
+      const mode = view();
+      const html = mode === "home" ? renderHome() : mode === "list" ? renderList() : mode === "map" ? renderMap() : renderAudit();
+      document.getElementById("stage").innerHTML = html;
+      const current = document.querySelector(".slot.on, .row.on");
+      if (current && mode !== "home") current.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
+    function renderDetail(force) {
+      const out = state.selected ? store.outs[state.selected] : null;
+      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0"].join("|");
+      if (!force && key === detailKey) return;
+      const who = document.getElementById("who");
+      const typed = who ? who.value : "";
+      detailKey = key;
+      const root = document.getElementById("detail");
+
+      if (state.gap && !state.selected) {
+        const info = meta(state.gap.quadro);
+        root.innerHTML = '<h2>Posição vaga</h2><div class="where"><div><span>Quadro</span><strong>' + esc(info.label) +
+          '</strong></div><div><span>Posição</span><strong>' + esc(state.gap.loc) + "</strong></div></div>" +
+          '<p class="desc">Essa posição está no intervalo do quadro e não tem ferramenta na planilha de auditoria.</p>';
+        return;
+      }
+
+      const item = byId.get(state.selected);
+      if (!item) {
+        root.innerHTML = '<div class="empty-detail"><h2>Consulta da peça</h2>Escolha uma ferramenta na busca ou no mapa. Aqui aparecem o quadro, a posição e o registro de retirada.</div>' +
+          '<p class="foot">Fonte: ' + esc(SRC.origem) + " · " + esc(SRC.filial) + " · " + esc(SRC.atualizado.split("-").reverse().join("/")) +
+          ". A retirada fica salva neste navegador.</p>";
+        return;
+      }
+
+      const others = sameCode(item);
+      const related = cited(item);
+      const people = store.people.map((name) => "<option value=\"" + esc(name) + "\"></option>").join("");
+      let html = "<h2>" + esc(item.label) + "</h2>";
+      html += '<div class="where"><div><span>Quadro</span><strong>' + esc(item.label) + "</strong></div><div><span>Posição</span><strong>" +
+        esc(item.loc) + "</strong></div></div>";
+      if (item.note) html += '<p class="fine" style="margin:8px 0 0">' + esc(item.note) + "</p>";
+      html += '<div class="codebox" style="margin-top:8px"><span>Código</span><strong>' + esc(item.code || "Sem código") + "</strong></div>";
+      html += '<p class="desc">' + esc(item.desc || "Sem descrição") + "</p>";
+      html += '<div class="links"><button type="button" class="ghost" data-act="copy">Copiar localização</button>';
+      if (state.q.trim() || view() !== "map") html += '<button type="button" class="ghost" data-act="board">Mostrar no quadro</button>';
+      html += "</div>";
+
+      const spot = (byQuadro.get(item.quadro) || []).filter((other) => other.loc === item.loc && other.id !== item.id);
+      if (spot.length) {
+        html += '<div class="fine">Nesta mesma posição</div><div class="links">';
+        spot.forEach((other) => {
+          html += '<button type="button" data-act="pick" data-id="' + esc(other.id) + '">' + esc(other.code || "Sem código") + "</button>";
+        });
+        html += "</div>";
+      }
+      if (others.length) {
+        html += '<div class="fine">Mesmo código em outro lugar</div><div class="links">';
+        others.forEach((other) => {
+          html += '<button type="button" data-act="pick" data-id="' + esc(other.id) + '">' + esc(other.label) + " · " + esc(other.loc) + "</button>";
+        });
+        html += "</div>";
+      }
+      if (related.length) {
+        html += '<div class="fine">Citada para usar com</div><div class="links">';
+        related.forEach((entry) => {
+          entry.items.slice(0, 4).forEach((other) => {
+            html += '<button type="button" data-act="pick" data-id="' + esc(other.id) + '">' + esc(entry.num) + " · " + esc(other.label) + "</button>";
+          });
+        });
+        html += "</div>";
+      }
+
+      if (out) {
+        html += '<div class="status"><span class="tag out">Em uso</span><span>' + esc(out.who) + " · " + esc(whenLabel(out.at)) + "</span></div>";
+        html += '<button type="button" class="act backin" data-act="checkin">Devolver ao quadro</button>';
+      } else {
+        html += '<div class="status"><span class="tag">No quadro</span></div>';
+        html += '<label class="who">Técnico<input id="who" list="people" placeholder="Quem está retirando" value="' + esc(typed) + '" autocomplete="off" /></label>';
+        html += '<datalist id="people">' + people + "</datalist>";
+        html += '<button type="button" class="act" data-act="checkout">Registrar retirada</button>';
+      }
+      html += '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
+      html += '<p class="foot">A movimentação vale para este computador. A planilha de auditoria continua como cadastro das posições.</p>';
+      root.innerHTML = html;
+    }
+
+    function render() {
+      clearBtn.hidden = !state.q;
+      renderChips();
+      renderQuadros();
+      renderStage();
+      renderDetail(false);
+    }
+
+    function selectItem(id) {
+      state.selected = id;
+      state.gap = null;
+      state.error = "";
+      state.ok = false;
+      const item = byId.get(id);
+      if (item && view() === "map") state.quadro = item.quadro;
+      render();
+    }
+
+    function resetFilters() {
+      state.q = "";
+      state.quadro = null;
+      state.family = null;
+      state.status = "todas";
+      state.audit = false;
+      state.gap = null;
+      state.error = "";
+      state.ok = false;
+      qInput.value = "";
+      render();
+    }
+
+    document.getElementById("chips").addEventListener("click", onAction);
+    document.getElementById("quadros").addEventListener("click", onAction);
+    document.getElementById("stage").addEventListener("click", onAction);
+    document.getElementById("detail").addEventListener("click", onAction);
+    document.getElementById("detail").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target.id === "who") {
+        event.preventDefault();
+        checkout();
+      }
+    });
+
+    function onAction(event) {
+      const el = event.target.closest("[data-act]");
+      if (!el) return;
+      const act = el.dataset.act;
+      if (act === "family") {
+        state.family = state.family === el.dataset.family ? null : el.dataset.family;
+        state.audit = false;
+        render();
+      } else if (act === "status") {
+        state.status = state.status === el.dataset.status ? "todas" : el.dataset.status;
+        state.audit = false;
+        render();
+      } else if (act === "audit") {
+        state.audit = !state.audit;
+        render();
+      } else if (act === "reset") {
+        resetFilters();
+      } else if (act === "quadro") {
+        const quadro = el.dataset.quadro;
+        state.quadro = state.quadro === quadro ? null : quadro;
+        state.q = "";
+        qInput.value = "";
+        state.audit = false;
+        state.family = null;
+        state.gap = null;
+        render();
+      } else if (act === "pick") {
+        state.audit = false;
+        selectItem(el.dataset.id);
+      } else if (act === "multi") {
+        openSlot(el.dataset.quadro, el.dataset.loc);
+      } else if (act === "gap") {
+        state.audit = false;
+        state.quadro = el.dataset.quadro;
+        state.q = "";
+        qInput.value = "";
+        state.selected = null;
+        state.gap = { quadro: el.dataset.quadro, loc: el.dataset.loc };
+        state.error = "";
+        state.ok = false;
+        render();
+      } else if (act === "find") {
+        state.audit = false;
+        state.quadro = null;
+        state.family = null;
+        state.q = el.dataset.code;
+        qInput.value = el.dataset.code;
+        render();
+      } else if (act === "focus") {
+        qInput.focus();
+      } else if (act === "hint-quadro") {
+        document.querySelector(".qbtn").focus();
+      } else if (act === "copy") {
+        copyPlace();
+      } else if (act === "board") {
+        const item = byId.get(state.selected);
+        if (!item) return;
+        state.q = "";
+        qInput.value = "";
+        state.quadro = item.quadro;
+        state.family = null;
+        state.audit = false;
+        state.status = "todas";
+        render();
+      } else if (act === "checkout") {
+        checkout();
+      } else if (act === "checkin") {
+        delete store.outs[state.selected];
+        saveStore();
+        state.error = "";
+        state.ok = false;
+        render();
+      }
+    }
+
+    function openSlot(quadro, loc) {
+      const items = (byQuadro.get(quadro) || []).filter((item) => item.loc === loc);
+      state.audit = false;
+      state.quadro = quadro;
+      state.q = "";
+      qInput.value = "";
+      state.gap = null;
+      if (items.length) state.selected = items[0].id;
+      render();
+    }
+
+    function checkout() {
+      const item = byId.get(state.selected);
+      if (!item || isOut(item.id)) return;
+      const input = document.getElementById("who");
+      const who = (input ? input.value : "").trim();
+      if (!who) {
+        state.ok = false;
+        state.error = "Informe o técnico para registrar a retirada.";
+        detailKey = "";
+        renderDetail(true);
+        document.getElementById("who").focus();
+        return;
+      }
+      store.outs[item.id] = { who, at: new Date().toISOString() };
+      store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
+      saveStore();
+      state.error = "";
+      state.ok = false;
+      render();
+    }
+
+    async function copyPlace() {
+      const item = byId.get(state.selected);
+      if (!item) return;
+      const text = place(item) + (item.code ? ", código " + item.code : "");
+      try {
+        await navigator.clipboard.writeText(text);
+        state.ok = true;
+        state.error = "Localização copiada.";
+      } catch (error) {
+        state.ok = false;
+        state.error = text;
+      }
+      detailKey = "";
+      renderDetail(true);
+    }
+
+    qInput.addEventListener("input", () => {
+      state.q = qInput.value;
+      state.audit = false;
+      if (queryIsCode(state.q.trim())) state.quadro = state.quadro;
+      render();
+    });
+    clearBtn.addEventListener("click", () => {
+      state.q = "";
+      qInput.value = "";
+      render();
+      qInput.focus();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && document.activeElement !== qInput) {
+        event.preventDefault();
+        qInput.focus();
+      }
+      if (event.key === "Escape") resetFilters();
+    });
+
+    qInput.focus();
+    render();
+  </script>
+</body>
+</html>
