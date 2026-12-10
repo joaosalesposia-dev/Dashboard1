@@ -9,17 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #06110d;
-      --shell: #0c1c16;
-      --card: #12261e;
-      --card-2: #163026;
-      --line: rgba(186, 230, 205, 0.1);
-      --text: #f3fbf6;
-      --muted: #8eaea0;
-      --mint: #3ee0a0;
-      --mint-2: #7dffc2;
-      --amber: #f5b14a;
-      --danger: #ff6b81;
+      --bg: #141820;
+      --shell: #1c2433;
+      --card: #243044;
+      --card-2: #2d3b54;
+      --line: rgba(232, 214, 176, 0.16);
+      --text: #f8f4ec;
+      --muted: #c4b49a;
+      --accent: #f0b429;
+      --accent-2: #ffe08a;
+      --ink: #1c1404;
+      --amber: #ff7a45;
+      --danger: #ff5d73;
       --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
     }
 
@@ -30,7 +31,8 @@
       font-family: "Manrope", "Segoe UI", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(900px 420px at 80% -10%, rgba(46, 140, 96, 0.18), transparent 60%),
+        radial-gradient(980px 460px at 88% -12%, rgba(240, 180, 41, 0.2), transparent 58%),
+        radial-gradient(720px 420px at 0% 100%, rgba(78, 118, 196, 0.18), transparent 52%),
         var(--bg);
     }
 
@@ -58,8 +60,8 @@
       border-radius: 16px;
       display: grid;
       place-items: center;
-      background: linear-gradient(160deg, #2ee59a, #0f8f5b);
-      color: #062117;
+      background: linear-gradient(160deg, #ffe08a, #e39b12);
+      color: var(--ink);
       font-weight: 800;
       letter-spacing: -0.04em;
       text-decoration: none;
@@ -68,24 +70,36 @@
 
     header h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 34px;
       letter-spacing: -0.045em;
       font-weight: 800;
     }
 
-    header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
 
-    .back {
+    .stats {
       margin-left: auto;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 12px;
+      display: flex;
+      gap: 8px;
     }
-    .back:hover { color: var(--text); }
+    .stat {
+      min-width: 104px;
+      text-align: left;
+      background: rgba(20, 24, 32, 0.45);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px 14px;
+    }
+    button.stat { cursor: pointer; }
+    button.stat.on, .stat.on { border-color: rgba(255, 122, 69, 0.7); }
+    .stat strong {
+      display: block;
+      font-size: 26px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--accent-2);
+    }
+    .stat span { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
 
     .search {
       display: flex;
@@ -97,17 +111,17 @@
       padding: 12px 14px;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
-    .search:focus-within { border-color: rgba(62, 224, 160, 0.45); }
+    .search:focus-within { border-color: rgba(240, 180, 41, 0.7); }
     .search input {
       flex: 1;
       min-width: 0;
       border: 0;
       outline: none;
       background: transparent;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 600;
     }
-    .search input::placeholder { color: #6e8b7d; font-weight: 500; }
+    .search input::placeholder { color: #8d7d68; font-weight: 500; }
     .search .x {
       border: 0;
       background: rgba(255, 255, 255, 0.06);
@@ -136,13 +150,13 @@
       font-weight: 700;
     }
     .chip.on {
-      color: #062117;
-      background: var(--mint);
+      color: var(--ink);
+      background: var(--accent);
       border-color: transparent;
     }
     .chip.warn.on { background: var(--amber); }
     .chip:hover { color: var(--text); }
-    .chip.on:hover { color: #062117; }
+    .chip.on:hover { color: var(--ink); }
 
     .kpis {
       display: grid;
@@ -163,7 +177,7 @@
       line-height: 1;
     }
     .kpi span { color: var(--muted); font-size: 12px; font-weight: 600; }
-    .kpi.on { border-color: rgba(62, 224, 160, 0.45); }
+    .kpi.on { border-color: rgba(240, 180, 41, 0.45); }
 
     .layout {
       min-height: 0;
@@ -208,18 +222,18 @@
     }
     .qbtn:hover { background: rgba(255, 255, 255, 0.04); }
     .qbtn.on {
-      background: rgba(62, 224, 160, 0.14);
-      border-color: rgba(62, 224, 160, 0.22);
+      background: rgba(240, 180, 41, 0.14);
+      border-color: rgba(240, 180, 41, 0.22);
     }
-    .qbtn b { display: block; font-size: 14px; letter-spacing: -0.02em; }
+    .qbtn b { display: block; font-size: 16px; letter-spacing: -0.02em; }
     .qbtn small { color: var(--muted); font-size: 11px; }
     .qbtn .n {
-      color: var(--mint-2);
+      color: var(--accent-2);
       font-weight: 800;
       font-size: 13px;
     }
     .qbtn .uso {
-      color: #062117;
+      color: var(--ink);
       background: var(--amber);
       border-radius: 999px;
       padding: 2px 6px;
@@ -236,7 +250,7 @@
     }
     .stage-head h2 {
       margin: 0;
-      font-size: 18px;
+      font-size: 24px;
       letter-spacing: -0.03em;
     }
     .stage-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
@@ -270,12 +284,12 @@
       padding: 12px;
       min-height: 92px;
     }
-    .board:hover { border-color: rgba(62, 224, 160, 0.35); }
-    .board b { display: block; font-size: 16px; letter-spacing: -0.03em; }
+    .board:hover { border-color: rgba(240, 180, 41, 0.35); }
+    .board b { display: block; font-size: 20px; letter-spacing: -0.03em; }
     .board small { color: var(--muted); display: block; margin-top: 4px; font-size: 12px; }
     .board em {
       font-style: normal;
-      color: #062117;
+      color: var(--ink);
       background: var(--amber);
       border-radius: 999px;
       padding: 2px 6px;
@@ -294,18 +308,18 @@
       align-items: flex-start;
       justify-content: center;
       text-align: left;
-      min-height: 68px;
+      min-height: 78px;
       border-radius: 14px;
       border: 1px solid var(--line);
       background: var(--card-2);
       padding: 7px 8px;
     }
-    .slot .pos { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .slot .pos { display: block; color: var(--accent-2); font-size: 16px; font-weight: 800; }
     .slot .code {
       display: block;
       width: 100%;
       margin-top: 4px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: -0.02em;
       white-space: nowrap;
@@ -318,7 +332,7 @@
       color: var(--muted);
     }
     .slot.out { border-color: rgba(245, 177, 74, 0.7); }
-    .slot.on { box-shadow: inset 0 0 0 2px var(--mint); }
+    .slot.on { box-shadow: inset 0 0 0 2px var(--accent); }
     .slot.dim { opacity: 0.28; }
     .slot:hover { filter: brightness(1.08); }
 
@@ -335,7 +349,7 @@
       border-radius: 14px;
       padding: 10px 12px;
     }
-    .row.on { border-color: rgba(62, 224, 160, 0.45); background: rgba(62, 224, 160, 0.08); }
+    .row.on { border-color: rgba(240, 180, 41, 0.45); background: rgba(240, 180, 41, 0.08); }
     .row .loc { font-weight: 800; font-size: 13px; letter-spacing: -0.02em; }
     .row .loc span, .row .desc { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
     .row .desc {
@@ -348,8 +362,8 @@
       padding: 4px 8px;
       font-size: 11px;
       font-weight: 800;
-      background: rgba(62, 224, 160, 0.15);
-      color: var(--mint-2);
+      background: rgba(240, 180, 41, 0.15);
+      color: var(--accent-2);
       white-space: nowrap;
     }
     .tag.out { background: rgba(245, 177, 74, 0.18); color: var(--amber); }
@@ -391,7 +405,7 @@
     .where strong {
       display: block;
       margin-top: 4px;
-      font-size: 28px;
+      font-size: 48px;
       line-height: 1;
       letter-spacing: -0.04em;
     }
@@ -414,7 +428,7 @@
       padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--mint-2);
+      color: var(--accent-2);
     }
     label.who {
       display: block;
@@ -434,7 +448,7 @@
       font-size: 14px;
       outline: none;
     }
-    label.who input:focus { border-color: rgba(62, 224, 160, 0.45); }
+    label.who input:focus { border-color: rgba(240, 180, 41, 0.45); }
     .act {
       width: 100%;
       margin-top: 10px;
@@ -443,8 +457,8 @@
       padding: 12px;
       font-size: 15px;
       font-weight: 800;
-      background: linear-gradient(160deg, #7dffc2, #3ee0a0);
-      color: #062117;
+      background: linear-gradient(160deg, #ffe08a, #e39b12);
+      color: var(--ink);
     }
     .act.backin {
       background: var(--card-2);
@@ -452,7 +466,7 @@
       border: 1px solid var(--line);
     }
     .err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 16px; margin-top: 6px; }
-    .err.ok { color: var(--mint); }
+    .err.ok { color: var(--accent); }
     .status {
       display: flex;
       align-items: center;
@@ -483,23 +497,24 @@
       .paths { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
       header { flex-wrap: wrap; }
-      .back { margin-left: 0; }
+      .stats { margin-left: 0; width: 100%; }
+      .stat { flex: 1; }
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <a class="brand" href="index.html" title="Painel da oficina">T</a>
+      <div class="brand" title="Ferramentaria Cuiabá">F</div>
       <div>
         <h1>Ferramentaria</h1>
-        <p>Filial Cuiabá-MT · achar, retirar e devolver</p>
+        <p>Filial Cuiabá-MT · setor de ferramentas</p>
       </div>
-      <a class="back" href="index.html">Painel da oficina</a>
+      <div class="stats" id="stats"></div>
     </header>
 
     <div class="search">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8eaea0" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c4b49a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" aria-label="Buscar ferramenta por código, nome ou posição" placeholder="Código, nome ou posição — ex. 99360585, mandril, torquímetro" autocomplete="off" />
       <button type="button" class="x" id="clear" hidden>Limpar</button>
     </div>
@@ -1043,8 +1058,17 @@
       root.innerHTML = html;
     }
 
+    function renderStats() {
+      const outs = itens.filter((item) => isOut(item.id)).length;
+      document.getElementById("stats").innerHTML =
+        '<div class="stat"><strong>' + itens.length + '</strong><span>Ferramentas</span></div>' +
+        '<div class="stat"><strong>' + quadros.length + '</strong><span>Quadros</span></div>' +
+        '<button type="button" class="stat' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso"><strong>' + outs + '</strong><span>Em uso</span></button>';
+    }
+
     function render() {
       clearBtn.hidden = !state.q;
+      renderStats();
       renderChips();
       renderQuadros();
       renderStage();
@@ -1074,6 +1098,7 @@
       render();
     }
 
+    document.getElementById("stats").addEventListener("click", onAction);
     document.getElementById("chips").addEventListener("click", onAction);
     document.getElementById("quadros").addEventListener("click", onAction);
     document.getElementById("stage").addEventListener("click", onAction);
