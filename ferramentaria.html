@@ -847,12 +847,13 @@
       alteracao: "Alteração"
     };
 
-    function pushLog(tipo, item, who) {
+    function pushLog(tipo, item, who, os) {
       store.log.unshift({
         id: "mov-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         tipo,
         at: new Date().toISOString(),
         who: who || "",
+        os: os || "",
         toolId: item.id,
         quadro: item.quadro,
         label: item.label || meta(item.quadro).label,
@@ -873,7 +874,7 @@
         }
         if (state.logTipo !== "todas" && entry.tipo !== state.logTipo) return false;
         if (!query) return true;
-        return norm([entry.who, entry.code, entry.desc, entry.label, entry.loc, entry.tipo, TIPOS[entry.tipo]].join(" ")).includes(query);
+        return norm([entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.tipo, TIPOS[entry.tipo]].join(" ")).includes(query);
       });
     }
 
@@ -1019,7 +1020,7 @@
       return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
         '<span class="loc">' + esc(item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
         "<span><b>" + esc(item.code || "Sem código") + '</b><span class="desc">' + esc(item.desc || "Sem descrição") + "</span></span>" +
-        '<span class="tag' + (out ? " out" : "") + '">' + (out ? "Em uso" : "No quadro") + "</span></button>";
+        '<span class="tag' + (out ? " out" : "") + '">' + (out ? "OS " + esc(out.os || "—") : "No quadro") + "</span></button>";
     }
 
     function renderList() {
@@ -1155,7 +1156,7 @@
         Object.entries(TIPOS).map(([value, label]) =>
           '<option value="' + value + '"' + (state.logTipo === value ? " selected" : "") + ">" + label + "</option>"
         ).join("") + "</select></label>";
-      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Técnico, código ou quadro" /></label>';
+      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Técnico, OS, código ou quadro" /></label>';
       html += '<button type="button" class="ghost" data-act="print">Imprimir</button>';
       html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
       html += "</div>";
@@ -1176,10 +1177,10 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada retirada e cada devolução passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Técnico</th><th>Local</th><th>Código</th><th>Descrição</th><th class="no-print"></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Técnico</th><th>Ordem de serviço</th><th>Local</th><th>Código</th><th>Descrição</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
-          "</td><td>" + esc(entry.who || "—") + "</td><td>" + esc((entry.label || entry.quadro) + " · " + entry.loc) +
+          "</td><td>" + esc(entry.who || "—") + "</td><td>" + esc(entry.os || "—") + "</td><td>" + esc((entry.label || entry.quadro) + " · " + entry.loc) +
           "</td><td>" + esc(entry.code || "—") + "</td><td>" + esc(entry.desc || "—") +
           '</td><td class="no-print"><button type="button" class="ghost" data-act="edit-log" data-id="' + esc(entry.id) + '">Corrigir</button></td></tr>';
       });
@@ -1225,6 +1226,8 @@
       if (!force && key === detailKey) return;
       const who = document.getElementById("who");
       const typed = who ? who.value : "";
+      const osField = document.getElementById("os");
+      const typedOs = osField ? osField.value : "";
       detailKey = key;
       const root = document.getElementById("detail");
 
@@ -1235,6 +1238,7 @@
           '<p class="fine">' + esc(TIPOS[editing.tipo] || editing.tipo) + " · " + esc(whenLabel(editing.at)) + "</p>" +
           '<div class="form-grid">' +
           '<label>Técnico<input id="log-who" list="people" value="' + esc(editing.who || "") + '" autocomplete="off" /></label>' +
+          '<label>Ordem de serviço<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
           '<datalist id="people">' + people + "</datalist>" +
           '<label>Quadro<input id="log-quadro" value="' + esc(editing.quadro || "") + '" /></label>' +
           '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" /></label>' +
@@ -1320,11 +1324,12 @@
       }
 
       if (out) {
-        html += '<div class="status"><span class="tag out">Em uso</span><span>' + esc(out.who) + " · " + esc(whenLabel(out.at)) + "</span></div>";
+        html += '<div class="status"><span class="tag out">Em uso</span><span>' + esc(out.who) + " · OS " + esc(out.os || "—") + " · " + esc(whenLabel(out.at)) + "</span></div>";
         html += '<button type="button" class="act backin" data-act="checkin">Devolver ao quadro</button>';
       } else {
         html += '<div class="status"><span class="tag">No quadro</span></div>';
         html += '<label class="who">Técnico<input id="who" list="people" placeholder="Quem está retirando" value="' + esc(typed) + '" autocomplete="off" /></label>';
+        html += '<label class="who">Ordem de serviço<input id="os" placeholder="Número da OS" value="' + esc(typedOs) + '" autocomplete="off" /></label>';
         html += '<datalist id="people">' + people + "</datalist>";
         html += '<button type="button" class="act" data-act="checkout">Registrar retirada</button>';
       }
@@ -1405,9 +1410,9 @@
     });
     document.getElementById("detail").addEventListener("click", onAction);
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "f-who" || event.target.id === "f-desc")) {
+      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || event.target.id === "f-who" || event.target.id === "f-desc")) {
         event.preventDefault();
-        if (event.target.id === "who") checkout();
+        if (event.target.id === "who" || event.target.id === "os") checkout();
         else if (state.editLogId) saveLogEntry();
         else saveTool();
       }
@@ -1544,7 +1549,7 @@
       } else if (act === "checkin") {
         const item = byId.get(state.selected);
         const out = store.outs[state.selected];
-        if (item && out) pushLog("devolucao", item, out.who);
+        if (item && out) pushLog("devolucao", item, out.who, out.os);
         delete store.outs[state.selected];
         saveStore();
         state.error = "";
@@ -1676,6 +1681,7 @@
       const entry = (store.log || []).find((item) => item.id === state.editLogId);
       if (!entry) return;
       const who = fieldValue("log-who");
+      const os = fieldValue("log-os");
       const quadro = fieldValue("log-quadro");
       const loc = fieldValue("log-loc");
       const code = fieldValue("log-code");
@@ -1686,13 +1692,17 @@
       }
       const oldWho = entry.who || "";
       entry.who = who;
+      entry.os = os;
       entry.quadro = quadro || entry.quadro;
       entry.label = meta(entry.quadro).label;
       entry.loc = loc;
       entry.code = code;
       entry.desc = desc;
       const open = entry.toolId && store.outs[entry.toolId];
-      if (open && norm(open.who) === norm(oldWho)) open.who = who;
+      if (open && norm(open.who) === norm(oldWho)) {
+        open.who = who;
+        if (entry.tipo === "retirada") open.os = os;
+      }
       if (who) {
         store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who) && norm(name) !== norm(oldWho))].slice(0, 12);
       }
@@ -1705,12 +1715,13 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Técnico", "Quadro", "Posição", "Código", "Descrição"]];
+      const rows = [["Data", "Movimento", "Técnico", "Ordem de serviço", "Quadro", "Posição", "Código", "Descrição"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
           TIPOS[entry.tipo] || entry.tipo,
           entry.who || "",
+          entry.os || "",
           entry.label || entry.quadro || "",
           entry.loc || "",
           entry.code || "",
@@ -1733,6 +1744,7 @@
       if (!item || isOut(item.id)) return;
       const input = document.getElementById("who");
       const who = (input ? input.value : "").trim();
+      const os = fieldValue("os");
       if (!who) {
         state.ok = false;
         state.error = "Informe o técnico para registrar a retirada.";
@@ -1741,9 +1753,17 @@
         document.getElementById("who").focus();
         return;
       }
-      store.outs[item.id] = { who, at: new Date().toISOString() };
+      if (!os) {
+        state.ok = false;
+        state.error = "Informe a ordem de serviço.";
+        detailKey = "";
+        renderDetail(true);
+        document.getElementById("os").focus();
+        return;
+      }
+      store.outs[item.id] = { who, os, at: new Date().toISOString() };
       store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
-      pushLog("retirada", item, who);
+      pushLog("retirada", item, who, os);
       saveStore();
       state.error = "";
       state.ok = false;
