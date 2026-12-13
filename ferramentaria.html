@@ -746,6 +746,7 @@
       logRange: "30",
       logTipo: "todas",
       logQ: "",
+      editLogId: null,
       selected: null,
       gap: null,
       error: "",
@@ -758,6 +759,22 @@
 
     function saveStore() {
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    }
+
+    function applyNameFix() {
+      const fixes = store.nameFixes || {};
+      if (fixes.fabia) return;
+      const rename = (name) => norm(name) === "fabia" ? "Fabio" : (name || "");
+      (store.log || []).forEach((entry) => { entry.who = rename(entry.who); });
+      Object.values(store.outs || {}).forEach((out) => { out.who = rename(out.who); });
+      const people = [];
+      (store.people || []).forEach((name) => {
+        const next = rename(name);
+        if (next && !people.some((item) => norm(item) === norm(next))) people.push(next);
+      });
+      store.people = people;
+      store.nameFixes = Object.assign({}, fixes, { fabia: true });
+      saveStore();
     }
 
     function isOut(id) {
@@ -1159,11 +1176,12 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada retirada e cada devolução passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Técnico</th><th>Local</th><th>Código</th><th>Descrição</th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Técnico</th><th>Local</th><th>Código</th><th>Descrição</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
           "</td><td>" + esc(entry.who || "—") + "</td><td>" + esc((entry.label || entry.quadro) + " · " + entry.loc) +
-          "</td><td>" + esc(entry.code || "—") + "</td><td>" + esc(entry.desc || "—") + "</td></tr>";
+          "</td><td>" + esc(entry.code || "—") + "</td><td>" + esc(entry.desc || "—") +
+          '</td><td class="no-print"><button type="button" class="ghost" data-act="edit-log" data-id="' + esc(entry.id) + '">Corrigir</button></td></tr>';
       });
       html += "</tbody></table></div>";
       return html;
@@ -1203,12 +1221,32 @@
 
     function renderDetail(force) {
       const out = state.selected ? store.outs[state.selected] : null;
-      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0", state.form || "", state.confirmRemove ? "1" : "0"].join("|");
+      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0", state.form || "", state.confirmRemove ? "1" : "0", state.editLogId || ""].join("|");
       if (!force && key === detailKey) return;
       const who = document.getElementById("who");
       const typed = who ? who.value : "";
       detailKey = key;
       const root = document.getElementById("detail");
+
+      const editing = (store.log || []).find((entry) => entry.id === state.editLogId);
+      if (state.editLogId && editing) {
+        const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
+        root.innerHTML = "<h2>Corrigir lançamento</h2>" +
+          '<p class="fine">' + esc(TIPOS[editing.tipo] || editing.tipo) + " · " + esc(whenLabel(editing.at)) + "</p>" +
+          '<div class="form-grid">' +
+          '<label>Técnico<input id="log-who" list="people" value="' + esc(editing.who || "") + '" autocomplete="off" /></label>' +
+          '<datalist id="people">' + people + "</datalist>" +
+          '<label>Quadro<input id="log-quadro" value="' + esc(editing.quadro || "") + '" /></label>' +
+          '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" /></label>' +
+          '<label>Código<input id="log-code" value="' + esc(editing.code || "") + '" /></label>' +
+          '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" /></label>' +
+          "</div>" +
+          '<button type="button" class="act" data-act="save-log">Salvar correção</button>' +
+          '<button type="button" class="ghost" data-act="cancel-log" style="margin-top:8px">Cancelar</button>' +
+          '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>" +
+          '<p class="foot">A correção fica neste lançamento. Se a ferramenta ainda estiver em uso com o nome anterior, esse nome também é atualizado.</p>';
+        return;
+      }
 
       const itemEarly = byId.get(state.selected);
       if (state.form === "add" || (state.form === "edit" && itemEarly)) {
@@ -1336,6 +1374,7 @@
       state.audit = false;
       state.archive = false;
       state.form = null;
+      state.editLogId = null;
       state.confirmRemove = false;
       state.gap = null;
       state.error = "";
@@ -1369,6 +1408,7 @@
       if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "f-who" || event.target.id === "f-desc")) {
         event.preventDefault();
         if (event.target.id === "who") checkout();
+        else if (state.editLogId) saveLogEntry();
         else saveTool();
       }
     });
@@ -1428,6 +1468,22 @@
         renderDetail(true);
       } else if (act === "remove") {
         removeTool();
+      } else if (act === "edit-log") {
+        state.editLogId = el.dataset.id;
+        state.form = null;
+        state.archive = true;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "cancel-log") {
+        state.editLogId = null;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "save-log") {
+        saveLogEntry();
       } else if (act === "print") {
         window.print();
       } else if (act === "download") {
@@ -1616,6 +1672,38 @@
       render();
     }
 
+    function saveLogEntry() {
+      const entry = (store.log || []).find((item) => item.id === state.editLogId);
+      if (!entry) return;
+      const who = fieldValue("log-who");
+      const quadro = fieldValue("log-quadro");
+      const loc = fieldValue("log-loc");
+      const code = fieldValue("log-code");
+      const desc = fieldValue("log-desc");
+      if ((entry.tipo === "retirada" || entry.tipo === "devolucao") && !who) {
+        showFormError("Informe o técnico deste lançamento.");
+        return;
+      }
+      const oldWho = entry.who || "";
+      entry.who = who;
+      entry.quadro = quadro || entry.quadro;
+      entry.label = meta(entry.quadro).label;
+      entry.loc = loc;
+      entry.code = code;
+      entry.desc = desc;
+      const open = entry.toolId && store.outs[entry.toolId];
+      if (open && norm(open.who) === norm(oldWho)) open.who = who;
+      if (who) {
+        store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who) && norm(name) !== norm(oldWho))].slice(0, 12);
+      }
+      saveStore();
+      state.editLogId = null;
+      state.ok = true;
+      state.error = "Lançamento corrigido.";
+      detailKey = "";
+      render();
+    }
+
     function downloadCsv() {
       const rows = [["Data", "Movimento", "Técnico", "Quadro", "Posição", "Código", "Descrição"]];
       logEntries().forEach((entry) => {
@@ -1698,6 +1786,7 @@
       if (event.key === "Escape") resetFilters();
     });
 
+    applyNameFix();
     qInput.focus();
     render();
   </script>
