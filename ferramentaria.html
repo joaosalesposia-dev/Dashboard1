@@ -492,6 +492,72 @@
       font-size: 11px;
       line-height: 1.4;
     }
+    .form-grid { display: grid; gap: 8px; margin-top: 8px; }
+    .form-grid label, .archive-tools label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .form-grid input, .archive-tools input, .archive-tools select {
+      width: 100%;
+      margin-top: 4px;
+      border: 1px solid var(--line);
+      background: var(--shell);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-grid input:focus, .archive-tools input:focus, .archive-tools select:focus {
+      border-color: rgba(240, 180, 41, 0.55);
+    }
+    .danger-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid rgba(255, 93, 115, 0.5);
+      background: transparent;
+      color: #ffb3be;
+      border-radius: 14px;
+      padding: 10px;
+      font-weight: 800;
+    }
+    .archive-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: end; }
+    .archive-tools label { flex: 1 1 140px; }
+    .archive-tools .act, .archive-tools .ghost { width: auto; margin-top: 18px; }
+    .table-wrap { overflow: auto; }
+    .moves { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .moves th, .moves td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .moves th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .sheet-head { display: none; }
+    .who-bars { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 14px; }
+    .who-bar { display: grid; grid-template-columns: 120px 1fr auto; gap: 8px; align-items: center; font-size: 13px; }
+    .who-bar i {
+      display: block;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d5deea, #e4b34a);
+    }
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      .app { display: block; height: auto; padding: 0; }
+      header, .search, .chips, .quadros, .detail, .no-print { display: none !important; }
+      .layout, .panel, .stage { display: block; height: auto; overflow: visible; background: #fff; box-shadow: none; border: 0; }
+      .sheet-head { display: block; margin-bottom: 12px; }
+      .sheet-head h2, .moves, .moves th, .moves td, .kpi, .kpi strong, .kpi span { color: #111 !important; }
+      .moves th, .moves td { border-bottom: 1px solid #ccc; }
+    }
 
     @media (max-width: 1100px) {
       .app { height: auto; min-height: 100%; }
@@ -555,8 +621,10 @@
     ];
     const AREAS = ["Quadros", "Sala de montagem", "Ferramentas agregadas", "Elétrica", "Chefe de oficina", "Bancada", "Outros"];
 
-    const itens = SRC.itens.slice();
-    const byId = new Map(itens.map((item) => [item.id, item]));
+    let itens = [];
+    let quadros = [];
+    let familyCounts = new Map();
+    const byId = new Map();
     const byQuadro = new Map();
     const byCode = new Map();
     const byNumber = new Map();
@@ -591,37 +659,56 @@
       byNumber.get(num).push(item);
     }
 
-    itens.forEach((item) => {
+    function decorate(item) {
       const info = meta(item.quadro);
       item.label = info.label;
       item.note = info.note;
       item.area = info.area;
       item.order = info.n;
+      item.code = item.code || "";
+      item.desc = item.desc || "";
+      item.loc = String(item.loc || "");
       item.blob = norm(item.code + " " + item.desc + " " + item.quadro + " " + item.loc + " " + info.label + " " + info.note);
       item.compact = norm(item.code).replace(/[^a-z0-9]/g, "");
       item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
-      if (!byQuadro.has(item.quadro)) byQuadro.set(item.quadro, []);
-      byQuadro.get(item.quadro).push(item);
-      const codeKey = norm(item.code);
-      if (codeKey) {
-        if (!byCode.has(codeKey)) byCode.set(codeKey, []);
-        byCode.get(codeKey).push(item);
-      }
-      [...new Set(item.code.match(/\d{6,}/g) || [])].forEach((num) => rememberNumber(num, item));
-    });
+      return item;
+    }
 
-    const quadros = [...byQuadro.keys()].sort((a, b) => {
-      const ma = meta(a);
-      const mb = meta(b);
-      const ai = AREAS.indexOf(ma.area);
-      const bi = AREAS.indexOf(mb.area);
-      if (ai !== bi) return ai - bi;
-      if (ma.n !== mb.n) return ma.n - mb.n;
-      return ma.label.localeCompare(mb.label, "pt-BR");
-    });
-
-    const familyCounts = new Map(FAMILIES.map((family) => [family.id, 0]));
-    itens.forEach((item) => item.families.forEach((id) => familyCounts.set(id, familyCounts.get(id) + 1)));
+    function rebuild() {
+      const removed = new Set(store.removed || []);
+      const overrides = store.overrides || {};
+      const base = SRC.itens
+        .filter((item) => !removed.has(item.id))
+        .map((item) => decorate(Object.assign({ custom: false }, item, overrides[item.id] || {})));
+      const added = (store.added || []).map((item) => decorate(Object.assign({ custom: true }, item)));
+      itens = base.concat(added);
+      byId.clear();
+      byQuadro.clear();
+      byCode.clear();
+      byNumber.clear();
+      itens.forEach((item) => {
+        byId.set(item.id, item);
+        if (!byQuadro.has(item.quadro)) byQuadro.set(item.quadro, []);
+        byQuadro.get(item.quadro).push(item);
+        const codeKey = norm(item.code);
+        if (codeKey) {
+          if (!byCode.has(codeKey)) byCode.set(codeKey, []);
+          byCode.get(codeKey).push(item);
+        }
+        [...new Set(String(item.code).match(/\d{6,}/g) || [])].forEach((num) => rememberNumber(num, item));
+      });
+      quadros = [...byQuadro.keys()].sort((a, b) => {
+        const ma = meta(a);
+        const mb = meta(b);
+        const ai = AREAS.indexOf(ma.area);
+        const bi = AREAS.indexOf(mb.area);
+        if (ai !== bi) return ai - bi;
+        if (ma.n !== mb.n) return ma.n - mb.n;
+        return ma.label.localeCompare(mb.label, "pt-BR");
+      });
+      familyCounts = new Map(FAMILIES.map((family) => [family.id, 0]));
+      itens.forEach((item) => item.families.forEach((id) => familyCounts.set(id, familyCounts.get(id) + 1)));
+    }
 
     function partDuplicates() {
       return [...byCode.entries()]
@@ -632,19 +719,33 @@
     function loadStore() {
       try {
         const data = JSON.parse(localStorage.getItem(STORE_KEY) || "");
-        return { outs: data.outs || {}, people: data.people || [] };
+        return {
+          outs: data.outs || {},
+          people: data.people || [],
+          log: data.log || [],
+          added: data.added || [],
+          removed: data.removed || [],
+          overrides: data.overrides || {}
+        };
       } catch (error) {
-        return { outs: {}, people: [] };
+        return { outs: {}, people: [], log: [], added: [], removed: [], overrides: {} };
       }
     }
 
     let store = loadStore();
+    rebuild();
     const state = {
       q: "",
       quadro: null,
       family: null,
       status: "todas",
       audit: false,
+      archive: false,
+      form: null,
+      confirmRemove: false,
+      logRange: "30",
+      logTipo: "todas",
+      logQ: "",
       selected: null,
       gap: null,
       error: "",
@@ -713,11 +814,50 @@
     }
 
     function view() {
+      if (state.archive) return "archive";
       if (state.audit) return "audit";
       if (state.status === "uso" || state.q.trim()) return "list";
       if (state.quadro) return "map";
       if (state.family) return "list";
       return "home";
+    }
+
+    const TIPOS = {
+      retirada: "Retirada",
+      devolucao: "Devolução",
+      inclusao: "Inclusão",
+      exclusao: "Exclusão",
+      alteracao: "Alteração"
+    };
+
+    function pushLog(tipo, item, who) {
+      store.log.unshift({
+        id: "mov-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        tipo,
+        at: new Date().toISOString(),
+        who: who || "",
+        toolId: item.id,
+        quadro: item.quadro,
+        label: item.label || meta(item.quadro).label,
+        loc: item.loc,
+        code: item.code || "",
+        desc: item.desc || ""
+      });
+      store.log = store.log.slice(0, 5000);
+    }
+
+    function logEntries() {
+      const now = Date.now();
+      const days = state.logRange === "all" ? Infinity : Number(state.logRange);
+      const query = norm(state.logQ);
+      return (store.log || []).filter((entry) => {
+        if (Number.isFinite(days)) {
+          if (now - new Date(entry.at).getTime() > days * 86400000) return false;
+        }
+        if (state.logTipo !== "todas" && entry.tipo !== state.logTipo) return false;
+        if (!query) return true;
+        return norm([entry.who, entry.code, entry.desc, entry.label, entry.loc, entry.tipo, TIPOS[entry.tipo]].join(" ")).includes(query);
+      });
     }
 
     function slotsOf(quadro) {
@@ -780,6 +920,8 @@
     function renderChips() {
       const chips = [];
       chips.push('<button type="button" class="chip' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso">Em uso</button>');
+      chips.push('<button type="button" class="chip' + (state.archive ? " on" : "") + '" data-act="archive">Arquivo</button>');
+      chips.push('<button type="button" class="chip' + (state.form === "add" ? " on" : "") + '" data-act="add">Incluir ferramenta</button>');
       chips.push('<button type="button" class="chip warn' + (state.audit ? " on" : "") + '" data-act="audit">Auditoria</button>');
       FAMILIES.forEach((family) => {
         const count = familyCounts.get(family.id) || 0;
@@ -789,7 +931,7 @@
           esc(family.label) + " " + count + "</button>"
         );
       });
-      if (state.q || state.quadro || state.family || state.status !== "todas" || state.audit) {
+      if (state.q || state.quadro || state.family || state.status !== "todas" || state.audit || state.archive || state.form) {
         chips.push('<button type="button" class="chip" data-act="reset">Limpar filtros</button>');
       }
       document.getElementById("chips").innerHTML = chips.join("");
@@ -973,40 +1115,131 @@
       return html;
     }
 
+    function renderArchive() {
+      const list = logEntries();
+      const count = (tipo) => list.filter((entry) => entry.tipo === tipo).length;
+      const open = Object.keys(store.outs).length;
+      const byWho = new Map();
+      list.filter((entry) => entry.tipo === "retirada").forEach((entry) => {
+        const name = entry.who || "Sem nome";
+        byWho.set(name, (byWho.get(name) || 0) + 1);
+      });
+      const ranking = [...byWho.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const max = ranking.length ? ranking[0][1] : 1;
+      const stamp = new Date().toLocaleString("pt-BR");
+      let html = '<div class="sheet-head"><h2>Arquivo da ferramentaria · Cuiabá-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
+      html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
+      html += '<div class="archive-tools no-print">';
+      html += '<label>Período<select id="log-range">' +
+        [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["all", "Tudo"]].map(([value, label]) =>
+          '<option value="' + value + '"' + (state.logRange === value ? " selected" : "") + ">" + label + "</option>"
+        ).join("") + "</select></label>";
+      html += '<label>Movimento<select id="log-tipo"><option value="todas"' + (state.logTipo === "todas" ? " selected" : "") + ">Todos</option>" +
+        Object.entries(TIPOS).map(([value, label]) =>
+          '<option value="' + value + '"' + (state.logTipo === value ? " selected" : "") + ">" + label + "</option>"
+        ).join("") + "</select></label>";
+      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Técnico, código ou quadro" /></label>';
+      html += '<button type="button" class="ghost" data-act="print">Imprimir</button>';
+      html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
+      html += "</div>";
+      html += '<div class="kpis" style="margin-bottom:14px">';
+      html += kpi("Retiradas", count("retirada"));
+      html += kpi("Devoluções", count("devolucao"));
+      html += kpi("Em aberto agora", open);
+      html += kpi("Cadastro alterado", count("inclusao") + count("exclusao") + count("alteracao"));
+      html += "</div>";
+      if (ranking.length) {
+        html += '<h3>Quem mais retirou no período</h3><div class="who-bars">';
+        ranking.forEach(([name, total]) => {
+          html += '<div class="who-bar"><b>' + esc(name) + '</b><i style="width:' + Math.round((total / max) * 100) + '%"></i><span>' + total + "</span></div>";
+        });
+        html += "</div>";
+      }
+      if (!list.length) {
+        html += '<p class="muted">Nenhum lançamento nesse período. Cada retirada e cada devolução passa a entrar aqui.</p>';
+        return html;
+      }
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Técnico</th><th>Local</th><th>Código</th><th>Descrição</th></tr></thead><tbody>';
+      list.forEach((entry) => {
+        html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
+          "</td><td>" + esc(entry.who || "—") + "</td><td>" + esc((entry.label || entry.quadro) + " · " + entry.loc) +
+          "</td><td>" + esc(entry.code || "—") + "</td><td>" + esc(entry.desc || "—") + "</td></tr>";
+      });
+      html += "</tbody></table></div>";
+      return html;
+    }
+
     function kpi(label, value) {
       return '<div class="kpi"><strong>' + value + "</strong><span>" + esc(label) + "</span></div>";
     }
 
     function renderStage() {
       const mode = view();
-      const html = mode === "home" ? renderHome() : mode === "list" ? renderList() : mode === "map" ? renderMap() : renderAudit();
+      const html = mode === "home" ? renderHome()
+        : mode === "list" ? renderList()
+        : mode === "map" ? renderMap()
+        : mode === "archive" ? renderArchive()
+        : renderAudit();
       document.getElementById("stage").innerHTML = html;
       const current = document.querySelector(".slot.on, .row.on");
       if (current && mode !== "home") current.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
 
+    function toolForm(values) {
+      const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
+      const options = quadros.map((quadro) => '<option value="' + esc(quadro) + '"></option>').join("");
+      return '<div class="form-grid">' +
+        '<label>Quadro<input id="f-quadro" list="quadros-list" value="' + esc(values.quadro || "") + '" placeholder="QF1 ou nome da sala" /></label>' +
+        '<datalist id="quadros-list">' + options + "</datalist>" +
+        '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" inputmode="numeric" /></label>' +
+        '<label>Código<input id="f-code" value="' + esc(values.code || "") + '" /></label>' +
+        '<label>Descrição<input id="f-desc" value="' + esc(values.desc || "") + '" /></label>' +
+        '<label>Responsável<input id="f-who" list="people" value="' + esc(values.who || "") + '" placeholder="Quem registrou" autocomplete="off" /></label>' +
+        '<datalist id="people">' + people + "</datalist>" +
+        "</div>" +
+        '<button type="button" class="act" data-act="save-tool">' + (state.form === "edit" ? "Salvar alteração" : "Incluir no quadro") + "</button>" +
+        '<button type="button" class="ghost" data-act="cancel-form" style="margin-top:8px">Cancelar</button>';
+    }
+
     function renderDetail(force) {
       const out = state.selected ? store.outs[state.selected] : null;
-      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0"].join("|");
+      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0", state.form || "", state.confirmRemove ? "1" : "0"].join("|");
       if (!force && key === detailKey) return;
       const who = document.getElementById("who");
       const typed = who ? who.value : "";
       detailKey = key;
       const root = document.getElementById("detail");
 
+      const itemEarly = byId.get(state.selected);
+      if (state.form === "add" || (state.form === "edit" && itemEarly)) {
+        const values = state.form === "edit" ? itemEarly : {
+          quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "",
+          loc: (state.gap && state.gap.loc) || "",
+          code: "",
+          desc: "",
+          who: ""
+        };
+        root.innerHTML = "<h2>" + (state.form === "edit" ? "Alterar cadastro" : "Incluir ferramenta") + "</h2>" +
+          toolForm(values) +
+          '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
+        return;
+      }
+
       if (state.gap && !state.selected) {
         const info = meta(state.gap.quadro);
         root.innerHTML = '<h2>Posição vaga</h2><div class="where"><div><span>Quadro</span><strong>' + esc(info.label) +
           '</strong></div><div><span>Posição</span><strong>' + esc(state.gap.loc) + "</strong></div></div>" +
-          '<p class="desc">Essa posição está no intervalo do quadro e não tem ferramenta na planilha de auditoria.</p>';
+          '<p class="desc">Essa posição está no intervalo do quadro e não tem ferramenta na planilha de auditoria.</p>' +
+          '<button type="button" class="act" data-act="add">Incluir ferramenta nesta posição</button>';
         return;
       }
 
       const item = byId.get(state.selected);
       if (!item) {
         root.innerHTML = '<div class="empty-detail"><h2>Consulta da peça</h2>Escolha uma ferramenta na busca ou no mapa. Aqui aparecem o quadro, a posição e o registro de retirada.</div>' +
+          '<button type="button" class="act" data-act="add">Incluir ferramenta</button>' +
           '<p class="foot">Fonte: ' + esc(SRC.origem) + " · " + esc(SRC.filial) + " · " + esc(SRC.atualizado.split("-").reverse().join("/")) +
-          ". A retirada fica salva neste navegador.</p>";
+          ". O arquivo de retiradas e o cadastro editado ficam neste navegador. Baixe o CSV para guardar a evidência.</p>";
         return;
       }
 
@@ -1057,8 +1290,14 @@
         html += '<datalist id="people">' + people + "</datalist>";
         html += '<button type="button" class="act" data-act="checkout">Registrar retirada</button>';
       }
+      html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar quadro, posição ou descrição</button>';
+      if (state.confirmRemove) {
+        html += '<button type="button" class="danger-btn" data-act="remove">Confirmar remoção deste quadro</button>';
+      } else {
+        html += '<button type="button" class="danger-btn" data-act="ask-remove">Remover do quadro</button>';
+      }
       html += '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
-      html += '<p class="foot">A movimentação vale para este computador. A planilha de auditoria continua como cadastro das posições.</p>';
+      html += '<p class="foot">Retirada, devolução e mudança de cadastro entram no Arquivo. Baixe o CSV quando precisar de evidência fora deste computador.</p>';
       root.innerHTML = html;
     }
 
@@ -1095,6 +1334,9 @@
       state.family = null;
       state.status = "todas";
       state.audit = false;
+      state.archive = false;
+      state.form = null;
+      state.confirmRemove = false;
       state.gap = null;
       state.error = "";
       state.ok = false;
@@ -1106,11 +1348,28 @@
     document.getElementById("chips").addEventListener("click", onAction);
     document.getElementById("quadros").addEventListener("click", onAction);
     document.getElementById("stage").addEventListener("click", onAction);
+    document.getElementById("stage").addEventListener("change", (event) => {
+      if (event.target.id === "log-range") state.logRange = event.target.value;
+      if (event.target.id === "log-tipo") state.logTipo = event.target.value;
+      if (event.target.id === "log-range" || event.target.id === "log-tipo") renderStage();
+    });
+    document.getElementById("stage").addEventListener("input", (event) => {
+      if (event.target.id !== "log-q") return;
+      state.logQ = event.target.value;
+      const pos = event.target.selectionStart;
+      renderStage();
+      const again = document.getElementById("log-q");
+      if (again) {
+        again.focus();
+        again.setSelectionRange(pos, pos);
+      }
+    });
     document.getElementById("detail").addEventListener("click", onAction);
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && event.target.id === "who") {
+      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "f-who" || event.target.id === "f-desc")) {
         event.preventDefault();
-        checkout();
+        if (event.target.id === "who") checkout();
+        else saveTool();
       }
     });
 
@@ -1121,14 +1380,58 @@
       if (act === "family") {
         state.family = state.family === el.dataset.family ? null : el.dataset.family;
         state.audit = false;
+        state.archive = false;
         render();
       } else if (act === "status") {
         state.status = state.status === el.dataset.status ? "todas" : el.dataset.status;
         state.audit = false;
+        state.archive = false;
         render();
       } else if (act === "audit") {
         state.audit = !state.audit;
+        state.archive = false;
+        state.form = null;
         render();
+      } else if (act === "archive") {
+        state.archive = !state.archive;
+        state.audit = false;
+        state.form = null;
+        render();
+      } else if (act === "add") {
+        state.form = "add";
+        state.confirmRemove = false;
+        state.archive = false;
+        state.audit = false;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "edit") {
+        state.form = "edit";
+        state.confirmRemove = false;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "cancel-form") {
+        state.form = null;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "save-tool") {
+        saveTool();
+      } else if (act === "ask-remove") {
+        state.confirmRemove = true;
+        state.error = "";
+        detailKey = "";
+        renderDetail(true);
+      } else if (act === "remove") {
+        removeTool();
+      } else if (act === "print") {
+        window.print();
+      } else if (act === "download") {
+        downloadCsv();
       } else if (act === "reset") {
         resetFilters();
       } else if (act === "quadro") {
@@ -1137,6 +1440,8 @@
         state.q = "";
         qInput.value = "";
         state.audit = false;
+        state.archive = false;
+        state.form = null;
         state.family = null;
         state.gap = null;
         render();
@@ -1181,10 +1486,15 @@
       } else if (act === "checkout") {
         checkout();
       } else if (act === "checkin") {
+        const item = byId.get(state.selected);
+        const out = store.outs[state.selected];
+        if (item && out) pushLog("devolucao", item, out.who);
         delete store.outs[state.selected];
         saveStore();
         state.error = "";
-        state.ok = false;
+        state.ok = true;
+        state.error = "Devolução registrada no arquivo.";
+        detailKey = "";
         render();
       }
     }
@@ -1198,6 +1508,136 @@
       state.gap = null;
       if (items.length) state.selected = items[0].id;
       render();
+    }
+
+    function showFormError(message) {
+      state.ok = false;
+      state.error = message;
+      const err = document.querySelector("#detail .err");
+      if (!err) {
+        detailKey = "";
+        renderDetail(true);
+        return;
+      }
+      err.classList.remove("ok");
+      err.textContent = message;
+    }
+
+    function fieldValue(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    }
+
+    function rememberPerson(who) {
+      if (!who) return;
+      store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
+    }
+
+    function saveTool() {
+      const quadro = fieldValue("f-quadro");
+      const loc = fieldValue("f-loc");
+      const code = fieldValue("f-code");
+      const desc = fieldValue("f-desc");
+      const who = fieldValue("f-who");
+      if (!quadro || !loc || (!code && !desc)) {
+        showFormError("Informe o quadro, a posição e o código ou a descrição.");
+        return;
+      }
+      if (state.form === "edit") {
+        const current = byId.get(state.selected);
+        if (!current) return;
+        if (isOut(current.id)) {
+          showFormError("Devolva a ferramenta antes de mudar o cadastro.");
+          return;
+        }
+        const next = { quadro, loc, code, desc };
+        if (current.custom) {
+          const found = (store.added || []).find((entry) => entry.id === current.id);
+          if (found) Object.assign(found, next);
+        } else {
+          store.overrides[current.id] = next;
+        }
+        pushLog("alteracao", Object.assign({}, current, next, { label: meta(quadro).label }), who);
+        rememberPerson(who);
+        rebuild();
+        state.form = null;
+        state.quadro = quadro;
+        state.ok = true;
+        state.error = "Cadastro atualizado e lançado no arquivo.";
+        saveStore();
+        detailKey = "";
+        render();
+        return;
+      }
+      const item = {
+        id: "local|" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        quadro,
+        loc,
+        code,
+        desc,
+        custom: true
+      };
+      store.added.push(item);
+      pushLog("inclusao", Object.assign({ label: meta(quadro).label }, item), who);
+      rememberPerson(who);
+      rebuild();
+      state.form = null;
+      state.selected = item.id;
+      state.quadro = quadro;
+      state.gap = null;
+      state.archive = false;
+      state.ok = true;
+      state.error = "Ferramenta incluída no quadro e lançada no arquivo.";
+      saveStore();
+      detailKey = "";
+      render();
+    }
+
+    function removeTool() {
+      const item = byId.get(state.selected);
+      if (!item) return;
+      if (isOut(item.id)) {
+        state.confirmRemove = false;
+        showFormError("Devolva a ferramenta antes de remover do quadro.");
+        return;
+      }
+      if (item.custom) store.added = store.added.filter((entry) => entry.id !== item.id);
+      else if (!store.removed.includes(item.id)) store.removed.push(item.id);
+      delete store.overrides[item.id];
+      pushLog("exclusao", item, "");
+      rebuild();
+      state.selected = null;
+      state.confirmRemove = false;
+      state.form = null;
+      state.ok = true;
+      state.error = "";
+      saveStore();
+      detailKey = "";
+      render();
+    }
+
+    function downloadCsv() {
+      const rows = [["Data", "Movimento", "Técnico", "Quadro", "Posição", "Código", "Descrição"]];
+      logEntries().forEach((entry) => {
+        rows.push([
+          new Date(entry.at).toLocaleString("pt-BR"),
+          TIPOS[entry.tipo] || entry.tipo,
+          entry.who || "",
+          entry.label || entry.quadro || "",
+          entry.loc || "",
+          entry.code || "",
+          entry.desc || ""
+        ]);
+      });
+      const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "ferramentaria-cuiaba-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1500);
     }
 
     function checkout() {
@@ -1215,6 +1655,7 @@
       }
       store.outs[item.id] = { who, at: new Date().toISOString() };
       store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
+      pushLog("retirada", item, who);
       saveStore();
       state.error = "";
       state.ok = false;
