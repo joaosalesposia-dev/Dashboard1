@@ -55,19 +55,18 @@
       gap: 14px;
     }
 
-    .brand {
-      width: 46px;
-      height: 46px;
-      border-radius: 16px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(145deg, #f8fafc 0%, #d5deea 28%, #f8dc8a 62%, #c8922a 100%);
-      color: var(--ink);
-      box-shadow: 0 0 0 1px rgba(228, 235, 243, 0.7), 0 8px 18px rgba(8, 24, 56, 0.35);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      text-decoration: none;
+    .logo {
+      height: 38px;
+      width: auto;
+      display: block;
       flex: 0 0 auto;
+    }
+
+    .sheet-logo {
+      height: 28px;
+      width: auto;
+      display: block;
+      margin: 0 0 8px;
     }
 
     header h1 {
@@ -575,7 +574,7 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand" title="Ferramentaria Várzea Grande">F</div>
+      <img class="logo" src="assets/iveco-torino.png" alt="Iveco Torino" />
       <div>
         <h1>Ferramentaria</h1>
         <p>Filial Várzea Grande-MT · setor de ferramentas</p>
@@ -1145,7 +1144,7 @@
       const ranking = [...byWho.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
       const max = ranking.length ? ranking[0][1] : 1;
       const stamp = new Date().toLocaleString("pt-BR");
-      let html = '<div class="sheet-head"><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
+      let html = '<div class="sheet-head"><img class="sheet-logo" src="assets/iveco-torino-print.png" alt="Iveco Torino" /><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
       html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
       html += '<div class="archive-tools no-print">';
       html += '<label>Período<select id="log-range">' +
