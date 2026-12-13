@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ferramentaria · Cuiabá</title>
+  <title>Ferramentaria · Várzea Grande</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -575,10 +575,10 @@
 <body>
   <div class="app">
     <header>
-      <div class="brand" title="Ferramentaria Cuiabá">F</div>
+      <div class="brand" title="Ferramentaria Várzea Grande">F</div>
       <div>
         <h1>Ferramentaria</h1>
-        <p>Filial Cuiabá-MT · setor de ferramentas</p>
+        <p>Filial Várzea Grande-MT · setor de ferramentas</p>
       </div>
       <div class="stats" id="stats"></div>
     </header>
@@ -1127,7 +1127,7 @@
       const ranking = [...byWho.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
       const max = ranking.length ? ranking[0][1] : 1;
       const stamp = new Date().toLocaleString("pt-BR");
-      let html = '<div class="sheet-head"><h2>Arquivo da ferramentaria · Cuiabá-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
+      let html = '<div class="sheet-head"><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
       html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
       html += '<div class="archive-tools no-print">';
       html += '<label>Período<select id="log-range">' +
@@ -1633,7 +1633,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
-      link.download = "ferramentaria-cuiaba-" + new Date().toISOString().slice(0, 10) + ".csv";
+      link.download = "ferramentaria-varzea-grande-" + new Date().toISOString().slice(0, 10) + ".csv";
       document.body.appendChild(link);
       link.click();
       link.remove();
