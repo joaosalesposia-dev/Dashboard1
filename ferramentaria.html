@@ -50,24 +50,47 @@
     }
 
     header {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title marque"
+        "stats stats";
+      align-items: start;
+      column-gap: 18px;
+      row-gap: 12px;
     }
 
-    .logo {
-      height: 38px;
-      width: auto;
-      display: block;
-      flex: 0 0 auto;
+    .marque {
+      grid-area: marque;
+      justify-self: end;
+      margin: 0 -0.22em 0 0;
+      font-size: 54px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      line-height: 0.8;
+      color: #fff;
+      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
-    .sheet-logo {
-      height: 28px;
-      width: auto;
+    .marque::after {
+      content: "";
       display: block;
+      height: 4px;
+      margin: 10px 0.22em 0 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(248, 220, 138, 0.2), #f8dc8a 28%, #e4b34a);
+      box-shadow: 0 0 16px rgba(228, 179, 74, 0.7);
+    }
+
+    .sheet-marque {
       margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      line-height: 1;
     }
+
+    header > div { grid-area: title; min-width: 0; }
 
     header h1 {
       margin: 0;
@@ -79,7 +102,8 @@
     header p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
 
     .stats {
-      margin-left: auto;
+      grid-area: stats;
+      justify-self: end;
       display: flex;
       gap: 8px;
     }
@@ -554,7 +578,8 @@
       header, .search, .chips, .quadros, .detail, .no-print { display: none !important; }
       .layout, .panel, .stage { display: block; height: auto; overflow: visible; background: #fff; box-shadow: none; border: 0; }
       .sheet-head { display: block; margin-bottom: 12px; }
-      .sheet-head h2, .moves, .moves th, .moves td, .kpi, .kpi strong, .kpi span { color: #111 !important; }
+      .sheet-head h2, .sheet-marque, .moves, .moves th, .moves td, .kpi, .kpi strong, .kpi span { color: #111 !important; }
+      .sheet-marque { border-bottom: 2px solid #111; padding-bottom: 4px; display: inline-block; }
       .moves th, .moves td { border-bottom: 1px solid #ccc; }
     }
 
@@ -565,8 +590,10 @@
       .quadros { max-height: 240px; }
       .paths { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
-      header { flex-wrap: wrap; }
-      .stats { margin-left: 0; width: 100%; }
+      header h1 { font-size: 28px; }
+      .marque { font-size: 32px; letter-spacing: 0.16em; margin-right: -0.16em; }
+      .marque::after { margin-right: 0.16em; }
+      .stats { justify-self: stretch; width: 100%; }
       .stat { flex: 1; }
     }
   </style>
@@ -574,11 +601,11 @@
 <body>
   <div class="app">
     <header>
-      <img class="logo" src="assets/iveco-torino.png" alt="Iveco Torino" />
       <div>
         <h1>Ferramentaria</h1>
         <p>Filial Várzea Grande-MT · setor de ferramentas</p>
       </div>
+      <p class="marque">TORINO</p>
       <div class="stats" id="stats"></div>
     </header>
 
@@ -1144,7 +1171,7 @@
       const ranking = [...byWho.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
       const max = ranking.length ? ranking[0][1] : 1;
       const stamp = new Date().toLocaleString("pt-BR");
-      let html = '<div class="sheet-head"><img class="sheet-logo" src="assets/iveco-torino-print.png" alt="Iveco Torino" /><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
+      let html = '<div class="sheet-head"><p class="sheet-marque">TORINO</p><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
       html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
       html += '<div class="archive-tools no-print">';
       html += '<label>Período<select id="log-range">' +
