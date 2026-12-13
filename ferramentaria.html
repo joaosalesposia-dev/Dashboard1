@@ -56,21 +56,17 @@
     }
 
     .marque {
-      margin: 0 0 4px;
-      font-size: 46px;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      line-height: 0.9;
-      color: #fff;
-      text-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      display: block;
+      height: 36px;
+      width: auto;
+      margin: 0 0 8px;
     }
 
     .sheet-marque {
+      display: block;
+      height: 22px;
+      width: auto;
       margin: 0 0 8px;
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 0.22em;
-      line-height: 1;
     }
 
     header > div { min-width: 0; }
@@ -573,7 +569,7 @@
       .row { grid-template-columns: 1fr; }
       header { flex-wrap: wrap; }
       header h1 { font-size: 28px; }
-      .marque { font-size: 32px; letter-spacing: 0.14em; }
+      .marque { height: 28px; }
       .stats { margin-left: 0; width: 100%; }
       .stat { flex: 1; }
     }
@@ -583,7 +579,7 @@
   <div class="app">
     <header>
       <div>
-        <p class="marque">TORINO</p>
+        <img class="marque" src="assets/torino.png" alt="TORINO" />
         <h1>Ferramentaria</h1>
         <p>Filial Várzea Grande-MT · setor de ferramentas</p>
       </div>
@@ -1152,7 +1148,7 @@
       const ranking = [...byWho.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
       const max = ranking.length ? ranking[0][1] : 1;
       const stamp = new Date().toLocaleString("pt-BR");
-      let html = '<div class="sheet-head"><p class="sheet-marque">TORINO</p><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
+      let html = '<div class="sheet-head"><img class="sheet-marque" src="assets/torino-print.png" alt="TORINO" /><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
       html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
       html += '<div class="archive-tools no-print">';
       html += '<label>Período<select id="log-range">' +
