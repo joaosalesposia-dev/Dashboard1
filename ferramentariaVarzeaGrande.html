@@ -79,6 +79,20 @@
     }
 
     header p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+    .live i { width: 8px; height: 8px; border-radius: 50%; background: #37d67a; display: inline-block; }
+    .live.off { color: var(--muted); }
+    .live.off i { background: var(--amber); }
 
     .stats {
       margin-left: auto;
@@ -581,7 +595,7 @@
       <div>
         <img class="marque" src="assets/torino.png" alt="TORINO" />
         <h1>Ferramentaria</h1>
-        <p>Filial Várzea Grande-MT · setor de ferramentas</p>
+        <p>Filial Várzea Grande-MT · setor de ferramentas <span class="live off" id="live"><i></i>Conectando</span></p>
       </div>
       <div class="stats" id="stats"></div>
     </header>
@@ -605,6 +619,8 @@
   <script>
     const SRC = window.FERRAMENTARIA;
     const STORE_KEY = "torino-ferramentaria-cuiaba";
+    const SYNC_URL = "https://nghxtbjwwieumuhbmsyk.supabase.co";
+    const SYNC_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5naHh0Ymp3d2lldW11aGJtc3lrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNzA4MzQsImV4cCI6MjExMjg0NjgzNH0.sA-YQY4uQ0pkT1JJFCqkEdQa1PpOrvcFlecsEIBBNO8";
     const FAMILIES = [
       { id: "motor", label: "Motor", re: /motor|biela|pistao|virabrequim|cabecote|injetor|turbo|carter|cursor|fasagem/ },
       { id: "cambio", label: "Câmbio", re: /cambio|marcha|sincron|engrenag|embreagem|inversor|planetari/ },
@@ -719,19 +735,29 @@
         .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     }
 
+    function emptyStore() {
+      return { rev: 1, outs: {}, people: [], log: [], added: [], removed: [], overrides: {}, nameFixes: {} };
+    }
+
+    function normalizeStore(data) {
+      data = data || {};
+      return {
+        rev: Number(data.rev) || 1,
+        outs: data.outs || {},
+        people: data.people || [],
+        log: data.log || [],
+        added: data.added || [],
+        removed: data.removed || [],
+        overrides: data.overrides || {},
+        nameFixes: data.nameFixes || {}
+      };
+    }
+
     function loadStore() {
       try {
-        const data = JSON.parse(localStorage.getItem(STORE_KEY) || "");
-        return {
-          outs: data.outs || {},
-          people: data.people || [],
-          log: data.log || [],
-          added: data.added || [],
-          removed: data.removed || [],
-          overrides: data.overrides || {}
-        };
+        return normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || ""));
       } catch (error) {
-        return { outs: {}, people: [], log: [], added: [], removed: [], overrides: {} };
+        return emptyStore();
       }
     }
 
@@ -760,8 +786,219 @@
     const qInput = document.getElementById("q");
     const clearBtn = document.getElementById("clear");
 
-    function saveStore() {
+    function saveLocal() {
       localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    }
+
+    function saveStore() {
+      saveLocal();
+      schedulePush();
+    }
+
+    let remoteRev = 1;
+    let syncState = "wait";
+    let syncing = false;
+    let pushTimer = 0;
+
+    function syncHeaders(extra) {
+      return Object.assign({
+        apikey: SYNC_KEY,
+        Authorization: "Bearer " + SYNC_KEY,
+        Accept: "application/json"
+      }, extra || {});
+    }
+
+    function mergeLog(a, b) {
+      const map = new Map();
+      [...(a || []), ...(b || [])].forEach((entry) => {
+        if (!entry || !entry.id) return;
+        const prev = map.get(entry.id);
+        if (!prev || Number(entry.rev || 0) >= Number(prev.rev || 0)) map.set(entry.id, entry);
+      });
+      return [...map.values()]
+        .sort((x, y) => String(y.at).localeCompare(String(x.at)) || String(y.id).localeCompare(String(x.id)))
+        .slice(0, 5000);
+    }
+
+    function deriveOuts(log) {
+      const latest = new Map();
+      (log || []).forEach((entry) => {
+        if (entry.tipo !== "retirada" && entry.tipo !== "devolucao") return;
+        if (!entry.toolId) return;
+        const prev = latest.get(entry.toolId);
+        if (!prev || String(entry.at) >= String(prev.at)) latest.set(entry.toolId, entry);
+      });
+      const outs = {};
+      latest.forEach((entry, id) => {
+        if (entry.tipo === "retirada") outs[id] = { who: entry.who || "", os: entry.os || "", at: entry.at };
+      });
+      return outs;
+    }
+
+    function mergePeople(a, b) {
+      const out = [];
+      [...(a || []), ...(b || [])].forEach((name) => {
+        if (name && !out.some((item) => norm(item) === norm(name))) out.push(name);
+      });
+      return out.slice(0, 24);
+    }
+
+    function mergeRemoved(a, b) {
+      return [...new Set([...(a || []), ...(b || [])])];
+    }
+
+    function mergeAdded(a, b, removed) {
+      const map = new Map();
+      [...(a || []), ...(b || [])].forEach((item) => {
+        if (!item || !item.id || removed.includes(item.id)) return;
+        const prev = map.get(item.id);
+        if (!prev || Number(item.rev || 0) >= Number(prev.rev || 0)) map.set(item.id, item);
+      });
+      return [...map.values()];
+    }
+
+    function mergeOverrides(a, b, removed) {
+      const out = {};
+      [a || {}, b || {}].forEach((group) => {
+        Object.entries(group).forEach(([id, value]) => {
+          if (removed.includes(id)) return;
+          const prev = out[id];
+          if (!prev || Number((value && value.rev) || 0) >= Number((prev && prev.rev) || 0)) out[id] = value;
+        });
+      });
+      return out;
+    }
+
+    function mergeStores(local, remote) {
+      const log = mergeLog(local.log, remote.log);
+      const removed = mergeRemoved(local.removed, remote.removed);
+      const outs = deriveOuts(log);
+      [local.outs, remote.outs].forEach((map) => {
+        Object.entries(map || {}).forEach(([id, out]) => {
+          const hasMove = log.some((entry) => entry.toolId === id && (entry.tipo === "retirada" || entry.tipo === "devolucao"));
+          if (!hasMove) {
+            const prev = outs[id];
+            if (!prev || String((out && out.at) || "") >= String((prev && prev.at) || "")) outs[id] = out;
+          }
+        });
+      });
+      return {
+        rev: Math.max(Number(local.rev) || 0, Number(remote.rev) || 0),
+        outs,
+        people: mergePeople(local.people, remote.people),
+        log,
+        added: mergeAdded(local.added, remote.added, removed),
+        removed,
+        overrides: mergeOverrides(local.overrides, remote.overrides, removed),
+        nameFixes: Object.assign({}, remote.nameFixes || {}, local.nameFixes || {})
+      };
+    }
+
+    function stable(value) {
+      if (Array.isArray(value)) return value.map(stable);
+      if (value && typeof value === "object") {
+        return Object.keys(value).sort().reduce((acc, key) => {
+          acc[key] = stable(value[key]);
+          return acc;
+        }, {});
+      }
+      return value;
+    }
+
+    function storeSignature(data) {
+      const copy = normalizeStore(data);
+      delete copy.rev;
+      return JSON.stringify(stable(copy));
+    }
+
+    async function fetchRemote() {
+      const res = await fetch(SYNC_URL + "/rest/v1/painel?id=eq.ferramentaria&select=doc,rev", { headers: syncHeaders() });
+      if (!res.ok) throw new Error("sync");
+      const rows = await res.json();
+      if (!rows.length) return { doc: emptyStore(), rev: 0 };
+      return { doc: normalizeStore(rows[0].doc), rev: Number(rows[0].rev) || 1 };
+    }
+
+    async function patchRemote(doc, prevRev) {
+      const next = prevRev + 1;
+      const res = await fetch(SYNC_URL + "/rest/v1/painel?id=eq.ferramentaria&rev=eq." + prevRev, {
+        method: "PATCH",
+        headers: syncHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+        body: JSON.stringify({ doc: Object.assign({}, doc, { rev: next }), rev: next })
+      });
+      if (!res.ok) throw new Error("sync");
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length === 1;
+    }
+
+    function renderLive() {
+      const el = document.getElementById("live");
+      if (!el) return;
+      if (syncState === "live") {
+        el.className = "live";
+        el.innerHTML = "<i></i>Ao vivo";
+      } else if (syncState === "error") {
+        el.className = "live off";
+        el.innerHTML = "<i></i>Sem conexão";
+      } else {
+        el.className = "live off";
+        el.innerHTML = "<i></i>Conectando";
+      }
+    }
+
+    function renderFromSync() {
+      if (state.form || state.editLogId || state.confirmRemove) {
+        renderStats();
+        renderChips();
+        renderQuadros();
+        renderStage();
+        renderLive();
+        return;
+      }
+      detailKey = "";
+      render();
+    }
+
+    function schedulePush() {
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => { syncNow(); }, 400);
+    }
+
+    async function syncNow() {
+      if (syncing) {
+        schedulePush();
+        return;
+      }
+      syncing = true;
+      try {
+        let remote = await fetchRemote();
+        let merged = mergeStores(store, remote.doc);
+        let guard = 0;
+        while (storeSignature(merged) !== storeSignature(remote.doc) && guard < 3) {
+          const ok = await patchRemote(merged, remote.rev);
+          if (ok) {
+            merged.rev = remote.rev + 1;
+            remote = { doc: merged, rev: remote.rev + 1 };
+            break;
+          }
+          remote = await fetchRemote();
+          merged = mergeStores(merged, remote.doc);
+          guard += 1;
+        }
+        const changed = storeSignature(store) !== storeSignature(merged);
+        store = merged;
+        remoteRev = remote.rev;
+        saveLocal();
+        if (changed) rebuild();
+        syncState = "live";
+        if (changed) renderFromSync();
+        else renderLive();
+      } catch (error) {
+        syncState = "error";
+        renderLive();
+      } finally {
+        syncing = false;
+      }
     }
 
     function applyNameFix() {
@@ -855,6 +1092,7 @@
         id: "mov-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         tipo,
         at: new Date().toISOString(),
+        rev: Date.now(),
         who: who || "",
         os: os || "",
         toolId: item.id,
@@ -1149,7 +1387,7 @@
       const max = ranking.length ? ranking[0][1] : 1;
       const stamp = new Date().toLocaleString("pt-BR");
       let html = '<div class="sheet-head"><img class="sheet-marque" src="assets/torino-print.png" alt="TORINO" /><h2>Arquivo da ferramentaria · Várzea Grande-MT</h2><p>Emitido em ' + esc(stamp) + "</p></div>";
-      html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro neste computador. Sirva de evidência na impressão ou no arquivo baixado.</p></div></div>';
+      html += '<div class="stage-head no-print"><div><h2>Arquivo de movimentação</h2><p>Retiradas, devoluções e mudanças de cadastro de todos os computadores ligados a este painel.</p></div></div>';
       html += '<div class="archive-tools no-print">';
       html += '<label>Período<select id="log-range">' +
         [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["all", "Tudo"]].map(([value, label]) =>
@@ -1284,7 +1522,7 @@
         root.innerHTML = '<div class="empty-detail"><h2>Consulta da peça</h2>Escolha uma ferramenta na busca ou no mapa. Aqui aparecem o quadro, a posição e o registro de retirada.</div>' +
           '<button type="button" class="act" data-act="add">Incluir ferramenta</button>' +
           '<p class="foot">Fonte: ' + esc(SRC.origem) + " · " + esc(SRC.filial) + " · " + esc(SRC.atualizado.split("-").reverse().join("/")) +
-          ". O arquivo de retiradas e o cadastro editado ficam neste navegador. Baixe o CSV para guardar a evidência.</p>";
+          ". O histórico de retiradas é o mesmo em todos os computadores que usam este painel. Baixe o CSV para guardar uma cópia.</p>";
         return;
       }
 
@@ -1357,6 +1595,7 @@
 
     function render() {
       clearBtn.hidden = !state.q;
+      renderLive();
       renderStats();
       renderChips();
       renderQuadros();
@@ -1615,6 +1854,7 @@
           return;
         }
         const next = { quadro, loc, code, desc };
+        next.rev = Date.now();
         if (current.custom) {
           const found = (store.added || []).find((entry) => entry.id === current.id);
           if (found) Object.assign(found, next);
@@ -1639,7 +1879,8 @@
         loc,
         code,
         desc,
-        custom: true
+        custom: true,
+        rev: Date.now()
       };
       store.added.push(item);
       pushLog("inclusao", Object.assign({ label: meta(quadro).label }, item), who);
@@ -1666,7 +1907,7 @@
         return;
       }
       if (item.custom) store.added = store.added.filter((entry) => entry.id !== item.id);
-      else if (!store.removed.includes(item.id)) store.removed.push(item.id);
+      if (!store.removed.includes(item.id)) store.removed.push(item.id);
       delete store.overrides[item.id];
       pushLog("exclusao", item, "");
       rebuild();
@@ -1694,6 +1935,7 @@
         return;
       }
       const oldWho = entry.who || "";
+      entry.rev = Date.now();
       entry.who = who;
       entry.os = os;
       entry.quadro = quadro || entry.quadro;
@@ -1812,6 +2054,9 @@
     applyNameFix();
     qInput.focus();
     render();
+    syncNow();
+    setInterval(() => { if (!document.hidden) syncNow(); }, 5000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) syncNow(); });
   </script>
 </body>
 </html>
