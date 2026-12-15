@@ -380,8 +380,9 @@ window.DADOS = {
     }
     function situacao(atual, meta, unidade) {
       const diff = atual - meta;
-      if (diff >= -0.005) return `<span class="ok">acima da meta em ${num.format(diff)} ${unidade}</span>`;
-      return `<span class="gap">faltam ${num.format(-diff)} ${unidade}</span>`;
+      const valor = num.format(Math.abs(diff)) + (unidade === "%" ? "%" : " " + unidade);
+      if (diff >= -0.005) return `<span class="ok">acima da meta em ${valor}</span>`;
+      return `<span class="gap">faltam ${valor}</span>`;
     }
     function barrasComMeta() {
       const teto = metaEfic * 100;
@@ -396,9 +397,10 @@ window.DADOS = {
     function tabelaTempo(ordem) {
       const linhas = ordem.map((p) => {
         const prodPct = p.produtividade * 100;
-        return `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td class="n">${num.format(prodPct)}%</td><td class="n">${num.format(metaProd * 100)}%</td><td class="n">${situacao(prodPct, metaProd * 100, "pontos")}</td><td class="n">${num.format(p.eficiencia)} h</td><td class="n">${num.format(metaEficHoras)} h</td><td class="n">${situacao(p.eficiencia, metaEficHoras, "h")}</td></tr>`;
+        const eficPct = (p.eficiencia / disponiveis) * 100;
+        return `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td class="n">${num.format(prodPct)}%</td><td class="n">${num.format(metaProd * 100)}%</td><td class="n">${situacao(prodPct, metaProd * 100, "%")}</td><td class="n">${num.format(eficPct)}%</td><td class="n">${num.format(metaEfic * 100)}%</td><td class="n">${situacao(eficPct, metaEfic * 100, "%")}</td></tr>`;
       }).join("");
-      return `<table><thead><tr><th>Nome</th><th class="n">Produtividade</th><th class="n">Meta</th><th class="n">Para a meta</th><th class="n">Eficiência</th><th class="n">Meta ${num.format(metaEfic * 100)}%</th><th class="n">Para a meta</th></tr></thead><tbody>${linhas}</tbody></table>`;
+      return `<table><thead><tr><th>Nome</th><th class="n">Produtividade</th><th class="n">Meta</th><th class="n">Falta</th><th class="n">Eficiência</th><th class="n">Meta</th><th class="n">Falta</th></tr></thead><tbody>${linhas}</tbody></table>`;
     }
     function painelEficiencia() {
       const prodPct = prodOficina * 100;
@@ -409,12 +411,12 @@ window.DADOS = {
         <section class="meta-card">
           <div class="ref">Referência · produtividade</div>
           <strong>${num.format(metaProd * 100)}%</strong>
-          <p>Oficina em ${num.format(prodPct)}%. ${situacao(prodPct, metaProd * 100, "pontos")}. Em horas, a meta por mecânico é ${num.format(metaProdHoras)} h e a da oficina é ${num.format(metaProdOficina)} h: ${situacao(eficHorasOficina, metaProdOficina, "h")}.</p>
+          <p>Oficina em ${num.format(prodPct)}%. ${situacao(prodPct, metaProd * 100, "%")}. Em horas, a meta por mecânico é ${num.format(metaProdHoras)} h e a da oficina é ${num.format(metaProdOficina)} h: ${situacao(eficHorasOficina, metaProdOficina, "h")}.</p>
         </section>
         <section class="meta-card">
           <div class="ref">Referência · eficiência</div>
           <strong>${num.format(metaEfic * 100)}%</strong>
-          <p>${num.format(metaEfic * 100)}% de ${num.format(disponiveis)} h = ${num.format(metaEficHoras)} h por mecânico. Oficina: ${num.format(eficHorasOficina)} h vendidas diante de ${num.format(metaEficOficina)} h. ${situacao(eficHorasOficina, metaEficOficina, "h")}.</p>
+          <p>Oficina em ${num.format(prodPct)}%. ${situacao(prodPct, metaEfic * 100, "%")}. A meta de ${num.format(metaEfic * 100)}% equivale a ${num.format(metaEficHoras)} h por mecânico.</p>
         </section>
       </div>`;
       return `<div class="eficiencia-wrap">${metas}<div class="grid horas">
@@ -451,10 +453,10 @@ window.DADOS = {
         <div class="kpis tempo">
           <div><span>Horas disponíveis</span><b>${num.format(disponiveis)} h</b></div>
           <div><span>Produtividade · meta ${num.format(metaProd * 100)}%</span><b>${num.format(p.produtividade * 100)}%</b></div>
-          <div><span>Para a meta de produtividade</span><b>${situacao(p.produtividade * 100, metaProd * 100, "pontos")}</b></div>
-          <div><span>Eficiência · meta ${num.format(metaEficHoras)} h</span><b>${num.format(p.eficiencia)} h</b></div>
+          <div><span>Para a meta de produtividade</span><b>${situacao(p.produtividade * 100, metaProd * 100, "%")}</b></div>
+          <div><span>Eficiência · meta ${num.format(metaEfic * 100)}%</span><b>${num.format((p.eficiencia / disponiveis) * 100)}%</b></div>
         </div>
-        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h). Com ${num.format(disponiveis)} h disponíveis, a produtividade é ${num.format(p.produtividade * 100)}% diante da meta de ${num.format(metaProd * 100)}% (${situacao(p.produtividade * 100, metaProd * 100, "pontos")}, ${situacao(p.vendido, metaProdHoras, "h")}). A eficiência é ${num.format(p.eficiencia)} h diante da meta de ${num.format(metaEfic * 100)}% (${num.format(metaEficHoras)} h): ${situacao(p.eficiencia, metaEficHoras, "h")}.${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
+        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h). Com ${num.format(disponiveis)} h disponíveis, a produtividade é ${num.format(p.produtividade * 100)}% diante da meta de ${num.format(metaProd * 100)}% (${situacao(p.produtividade * 100, metaProd * 100, "%")}, ${situacao(p.vendido, metaProdHoras, "h")}). A eficiência é ${num.format((p.eficiencia / disponiveis) * 100)}% diante da meta de ${num.format(metaEfic * 100)}%: ${situacao((p.eficiencia / disponiveis) * 100, metaEfic * 100, "%")}.${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
         <table><thead><tr><th>Tipo OS</th><th class="n">Qtd.</th><th class="n">Horas</th><th class="n">Valor líquido</th></tr></thead>
         <tbody>${p.linhas.map((l) => `<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join("")}</tbody></table>
       </section>`;
