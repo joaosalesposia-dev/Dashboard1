@@ -2099,7 +2099,8 @@
       qInput.focus();
     });
     document.addEventListener("keydown", (event) => {
-      if (event.key === "/" && document.activeElement !== qInput) {
+      const typing = event.target && (event.target.closest("input, textarea, select") || event.target.isContentEditable);
+      if (event.key === "/" && !typing) {
         event.preventDefault();
         qInput.focus();
       }
