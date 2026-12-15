@@ -747,9 +747,9 @@
       data = data || {};
       return {
         rev: Number(data.rev) || 1,
-        outs: Object.fromEntries(Object.entries(data.outs || {}).filter((pair) => !isTestName(pair[1] && pair[1].who))),
-        people: (data.people || []).filter((name) => !isTestName(name)),
-        log: (data.log || []).filter((entry) => entry && !isTestName(entry.who)),
+        outs: data.outs || {},
+        people: data.people || [],
+        log: data.log || [],
         added: data.added || [],
         removed: data.removed || [],
         overrides: data.overrides || {},
@@ -757,9 +757,17 @@
       };
     }
 
+    function dropTests(data) {
+      const next = normalizeStore(data);
+      next.outs = Object.fromEntries(Object.entries(next.outs).filter((pair) => !isTestName(pair[1] && pair[1].who)));
+      next.people = next.people.filter((name) => !isTestName(name));
+      next.log = next.log.filter((entry) => entry && !isTestName(entry.who));
+      return next;
+    }
+
     function loadStore() {
       try {
-        return normalizeStore(JSON.parse(localStorage.getItem(STORE_KEY) || ""));
+        return dropTests(JSON.parse(localStorage.getItem(STORE_KEY) || ""));
       } catch (error) {
         return emptyStore();
       }
@@ -976,7 +984,7 @@
       syncing = true;
       try {
         let remote = await fetchRemote();
-        let merged = mergeStores(store, remote.doc);
+        let merged = dropTests(mergeStores(dropTests(store), remote.doc));
         let guard = 0;
         while (storeSignature(merged) !== storeSignature(remote.doc) && guard < 3) {
           const ok = await patchRemote(merged, remote.rev);
@@ -986,7 +994,7 @@
             break;
           }
           remote = await fetchRemote();
-          merged = mergeStores(merged, remote.doc);
+          merged = dropTests(mergeStores(merged, remote.doc));
           guard += 1;
         }
         const changed = storeSignature(store) !== storeSignature(merged);
