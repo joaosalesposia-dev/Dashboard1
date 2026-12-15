@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Oficina · Várzea Grande</title>
+<title>Faturamento da filial · TORINO</title>
 <style>
   :root {
     --bg: #09090b;
@@ -28,14 +28,7 @@
   }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 20px 36px; }
   header { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-  .marque {
-    display: block;
-    height: 36px;
-    width: auto;
-    margin: 0 0 8px;
-  }
-  header h1 { margin: 0; font-size: 36px; letter-spacing: -0.03em; font-weight: 700; color: #eef3f8; text-shadow: none; }
-  .ident p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .mark { font-weight: 800; font-size: 22px; letter-spacing: 0.08em; color: var(--accent); }
   .sub { color: var(--muted); font-size: 13px; margin-left: auto; }
   .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
   .card, .kpi {
@@ -156,36 +149,32 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="ident">
-        <img class="marque" src="assets/torino.png" alt="TORINO" />
-        <h1>Oficina</h1>
-        <p>Filial Várzea Grande-MT · setor de Oficina</p>
-      </div>
-      <div class="sub">01/12/2026 a 07/12/2026</div>
+      <div class="mark">TORINO</div>
+      <div class="sub">Empresa 01 · MATRIZ · 01/12/2026 a 15/12/2026</div>
     </header>
     <section class="kpis">
       <button class="kpi on" id="card-total" type="button">
         <h2>Faturamento da filial</h2>
-        <div class="hero">R$ 106.411,40</div>
+        <div class="hero">R$ 319.477,96</div>
         <div class="barra" aria-hidden="true">
-          <i class="pecas" style="width:56.15%"></i>
-          <i class="servicos" style="width:43.85%"></i>
+          <i class="pecas" style="width:64.63%"></i>
+          <i class="servicos" style="width:35.37%"></i>
         </div>
         <div class="legenda">
-          <span><i class="dot pecas"></i>Peças <b>56,15%</b></span>
-          <span><i class="dot servicos"></i>Serviços <b>43,85%</b></span>
+          <span><i class="dot pecas"></i>Peças <b>64,63%</b></span>
+          <span><i class="dot servicos"></i>Serviços <b>35,37%</b></span>
         </div>
-        <p class="muted">Margem R$ 57.370,56 · 53,91% sobre o total. Notas emitidas.</p>
+        <p class="muted">Margem R$ 132.573,98 · 41,50% sobre o total. Notas emitidas.</p>
       </button>
       <button class="kpi" id="card-pecas" type="button">
         <h2>Peças</h2>
-        <div class="valor">R$ 59.748,41</div>
-        <p class="muted">Margem R$ 18.752,17 · 31,39%<br>22 O.S. com peça no período</p>
+        <div class="valor">R$ 206.465,56</div>
+        <p class="muted">Margem R$ 57.388,70 · 27,80%<br>53 O.S. com peça no período</p>
       </button>
       <button class="kpi" id="card-serv" type="button">
         <h2>Serviços</h2>
-        <div class="valor">R$ 46.662,99</div>
-        <p class="muted">Margem R$ 38.618,39 · 82,76%<br>22 O.S. de serviço no período</p>
+        <div class="valor">R$ 113.012,40</div>
+        <p class="muted">Margem R$ 75.185,28 · 66,53%<br>68 O.S. de serviço no período</p>
       </button>
     </section>
     <section class="card">
@@ -208,7 +197,7 @@
       <div id="detalhe" hidden></div>
     </section>
     <footer>
-      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 07/12/2026. Lido em 07/12/2026 às 13:35. Os números OS- são do relatório Faturamento de O.S. por Período, no mesmo intervalo. Em Saneamento a página inteira foi lida: OS-71217, OS-71283, OS-71347, OS-71421, OS-71425 e OS-71444. Nos demais tipos, a lista é a que coube na tela; a página continuava abaixo. A coluna O.S. serviços é a quantidade do bloco Serviços (Qtd. Os); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
+      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 15/12/2026. Lido em 15/12/2026. A coluna O.S. serviços é a quantidade do bloco Serviços (Qtd. Os); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
     </footer>
   </div>
   <script>
@@ -845,13 +834,15 @@ window.OS = {
   <script>
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const tipos = [
-      { id: "V1", nome: "Serviço a cliente", pecas: 33779.96, servicos: 11084.46, total: 44864.42, os: 5, ordens: ["71217", "71445", "71447"] },
-      { id: "C1", nome: "Saneamento", pecas: 11.40, servicos: 21358.65, total: 21370.05, os: 6, ordens: ["71217", "71283", "71347", "71421", "71425", "71444"] },
-      { id: "V8", nome: "Revisão paga", pecas: 14247.80, servicos: 3185.00, total: 17432.80, os: 3, ordens: ["71217"] },
-      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 6859.20, servicos: 2243.18, total: 9102.38, os: 2, ordens: ["71415"] },
-      { id: "V2", nome: "Garantia Iveco", pecas: 3060.55, servicos: 5501.37, total: 8561.92, os: 2, ordens: ["71403"] },
-      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 1402.80, servicos: 1585.05, total: 2987.85, os: 3, ordens: ["71399", "71400"] },
-      { id: "D2", nome: "Serviços depto VU", pecas: 0, servicos: 1705.28, total: 1705.28, os: 1, ordens: [] },
+      { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, ordens: [] },
+      { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500.00, total: 69610.58, os: 11, ordens: [] },
+      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, ordens: [] },
+      { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, ordens: [] },
+      { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, ordens: [] },
+      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 11372.97, servicos: 5265.12, total: 16638.09, os: 5, ordens: [] },
+      { id: "V2", nome: "Garantia Iveco", pecas: 5863.09, servicos: 5638.05, total: 11501.14, os: 3, ordens: [] },
+      { id: "D1", nome: "Serviços depto VN", pecas: 3996.60, servicos: 1025.22, total: 5021.82, os: 1, ordens: [] },
+      { id: "R1", nome: "Revisão de entrega (novos)", pecas: 0, servicos: 2357.73, total: 2357.73, os: 5, ordens: [] },
       { id: "V9", nome: "Cliente externo", pecas: 386.70, servicos: 0, total: 386.70, os: 0, ordens: [] }
     ];
     function osNumero(codigo) {
@@ -898,7 +889,7 @@ window.OS = {
       const corpo = document.getElementById("corpo");
       corpo.innerHTML = ordenados().map((p) => `
         <button class="linha grade${escolhido === p.id ? " on" : ""}" type="button" data-id="${p.id}">
-          <span>${p.id} · ${p.nome}<span class="nums">${p.ordens.length ? p.ordens.map((n) => "OS-" + n).join(" · ") : "O.S. abaixo da área lida"}</span></span>
+          <span>${p.id} · ${p.nome}${p.ordens.length ? `<span class="nums">${p.ordens.map((n) => "OS-" + n).join(" · ")}</span>` : ""}</span>
           <span class="os">${p.os}</span>
           <span>${brl.format(p.pecas)}</span>
           <span>${brl.format(p.servicos)}</span>
@@ -907,11 +898,11 @@ window.OS = {
         </button>`).join("") + `
         <div class="grade total">
           <span>Total da empresa 01</span>
-          <span>22</span>
-          <span>${brl.format(59748.41)}</span>
-          <span>${brl.format(46662.99)}</span>
-          <span>${brl.format(106411.40)}</span>
-          <span><div class="stack"><i class="pecas" style="width:56.15%"></i><i class="servicos" style="width:43.85%"></i></div></span>
+          <span>68</span>
+          <span>${brl.format(206465.56)}</span>
+          <span>${brl.format(113012.40)}</span>
+          <span>${brl.format(319477.96)}</span>
+          <span><div class="stack"><i class="pecas" style="width:64.63%"></i><i class="servicos" style="width:35.37%"></i></div></span>
         </div>`;
       document.getElementById("card-total").classList.toggle("on", foco === "total" && !escolhido);
       document.getElementById("card-pecas").classList.toggle("on", foco === "pecas");
@@ -926,11 +917,10 @@ window.OS = {
       else {
         const abertas = window.OS.os.filter((ordem) => tipoDa(ordem) === item.id).length;
         const lidas = item.ordens.map((n) => "OS-" + n).join(", ");
-        const corte = item.ordens.length < item.os ? " A página seguia abaixo da área visível, então ainda falta ordem neste tipo." : "";
         detalhe.hidden = false;
         detalhe.innerHTML = `
           <h3>${item.id} · ${item.nome}</h3>
-          <p><b>${lidas || "Número não visível na área lida"}</b>${corte}<br><b>${item.os}</b> O.S. de serviço faturadas · ${brl.format(item.servicos)} em serviços · ${brl.format(item.pecas)} em peças · total ${brl.format(item.total)}. ${abertas} em aberto nesta lista.</p>
+          <p>${lidas ? "<b>" + lidas + "</b><br>" : ""}<b>${item.os}</b> O.S. de serviço faturadas · ${brl.format(item.servicos)} em serviços · ${brl.format(item.pecas)} em peças · total ${brl.format(item.total)}. ${abertas} em aberto nesta lista.</p>
           <button class="acao" id="ver-deste" type="button">Mostrar cada O.S. ${item.id}</button>
           <button class="limpar" id="limpar" type="button">Limpar seleção</button>`;
         document.getElementById("ver-deste").addEventListener("click", () => { mostrarOs = true; render(); });
