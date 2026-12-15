@@ -739,13 +739,17 @@
       return { rev: 1, outs: {}, people: [], log: [], added: [], removed: [], overrides: {}, nameFixes: {} };
     }
 
+    function isTestName(name) {
+      return norm(name).replace(/[^a-z0-9]/g, "").startsWith("teste");
+    }
+
     function normalizeStore(data) {
       data = data || {};
       return {
         rev: Number(data.rev) || 1,
-        outs: data.outs || {},
-        people: data.people || [],
-        log: data.log || [],
+        outs: Object.fromEntries(Object.entries(data.outs || {}).filter((pair) => !isTestName(pair[1] && pair[1].who))),
+        people: (data.people || []).filter((name) => !isTestName(name)),
+        log: (data.log || []).filter((entry) => entry && !isTestName(entry.who)),
         added: data.added || [],
         removed: data.removed || [],
         overrides: data.overrides || {},
