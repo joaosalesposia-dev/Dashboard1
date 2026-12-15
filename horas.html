@@ -269,9 +269,11 @@ window.DADOS = {
     const totalLiq = DADOS.totalLiq;
     const mediaHoras = totalHoras / DADOS.pessoas.length;
     const mediaLiq = totalLiq / DADOS.pessoas.length;
+    DADOS.pessoas.sort((a, b) => b.horas - a.horas || b.liquido - a.liquido);
     const pessoas = DADOS.pessoas;
     const maxHoras = Math.max(...pessoas.map((p) => p.horas));
     const maxLiq = Math.max(...pessoas.map((p) => p.liquido));
+    const maxParte = Math.max(...pessoas.map((p) => p.parte));
     const disponiveis = DADOS.disponiveis;
     pessoas.forEach((p) => {
       p.produtividade = p.vendido / disponiveis;
@@ -315,18 +317,17 @@ window.DADOS = {
         ${card("composicao", "Composição do total", `<table><tbody>
           ${[["Valor bruto", DADOS.bruto], ["Desconto", DADOS.desconto], ["Valor líquido", DADOS.liquidoLabel], ["Horas vendidas", DADOS.horasLabel + " h"], ["Quantidade", DADOS.qtd], ["NTI", DADOS.nti]].filter((par) => par[1] && par[1] !== "—").map((par) => `<tr><td>${par[0]}</td><td class="n">${par[1]}</td></tr>`).join("")}
         </tbody></table>`)}
-        ${card("parte", "Participação no líquido", hbars("parte", pessoas[0].parte, (p) => num.format(p.parte) + "%"))}
-        ${card("horaslinha", "Horas por mecânico", hbars("horas", maxHoras, (p) => p.horasLabel + " h"), "Ordem do valor líquido, do maior faturamento para o menor.")}
+        ${card("parte", "Participação no líquido", hbars("parte", maxParte, (p) => num.format(p.parte) + "%"), "Mesma ordem: da maior quantidade de horas faturadas para a menor.")}
+        ${card("horaslinha", "Horas por mecânico", hbars("horas", maxHoras, (p) => p.horasLabel + " h"), "Da maior quantidade de horas faturadas para a menor.")}
         ${card("lista", "Colaboradores", tabela(pessoas))}
         ${card("gauges", "Referências", `<div class="gauge"><span>${num.format(pessoas[0].parte)}%<small>líder</small></span></div><div class="gauge alt"><span>${DADOS.horasLabel}<small>horas</small></span></div>`)}
         ${card("barras", "Valor líquido por mecânico", vbars("liquido", maxLiq), "Eixo: mecânico. Unidade: reais líquidos de serviços.")}
       </div>`;
     }
     function painelHoras() {
-      const ordem = pessoas.slice().sort((a, b) => b.horas - a.horas);
       return `<div class="grid horas">
-        ${card("horas", "Horas vendidas", vbars("horas", maxHoras), "Total Geral: " + DADOS.horasLabel + " h. Média dos " + pessoas.length + " produtivos: " + num.format(mediaHoras) + " h.")}
-        ${card("lista", "Ranking por horas", tabela(ordem))}
+        ${card("horas", "Horas vendidas", vbars("horas", maxHoras), "Total Geral: " + DADOS.horasLabel + " h. Média dos " + pessoas.length + " produtivos: " + num.format(mediaHoras) + " h. Da maior quantidade de horas faturadas para a menor.")}
+        ${card("lista", "Ranking por horas", tabela(pessoas))}
         ${card("horaslinha", "Horas de cada mecânico", hbars("horas", maxHoras, (p) => p.horasLabel + " h"))}
         ${card("gauges", "Total vendido", `<div class="gauge alt"><span>${DADOS.horasLabel}<small>horas</small></span></div><p class="sub">Clique em um nome para ver a análise.</p>`)}
       </div>`;
@@ -339,8 +340,8 @@ window.DADOS = {
           <button class="side" type="button" data-codigo="${pessoas[1].codigo}"><strong>${num.format(pessoas[1].parte)}%</strong><span>${pessoas[1].curto}</span></button>
         </div>`, "Média dos " + pessoas.length + " produtivos: " + brl.format(mediaLiq) + ".")}
         ${card("barras", "Valor líquido por mecânico", vbars("liquido", maxLiq))}
-        ${card("parte", "Participação no líquido", hbars("parte", pessoas[0].parte, (p) => num.format(p.parte) + "%"))}
-        ${card("lista", "Ranking por valor líquido", tabela(pessoas))}
+        ${card("parte", "Participação no líquido", hbars("parte", maxParte, (p) => num.format(p.parte) + "%"), "Mesma ordem das horas faturadas, da maior para a menor.")}
+        ${card("lista", "Colaboradores", tabela(pessoas), "Da maior quantidade de horas faturadas para a menor.")}
       </div>`;
     }
     function tabelaTempo(ordem) {
@@ -348,10 +349,9 @@ window.DADOS = {
       return `<table><thead><tr><th>Nome</th><th class="n">Disponíveis</th><th class="n">Produtividade</th><th class="n">Eficiência</th></tr></thead><tbody>${linhas}</tbody></table>`;
     }
     function painelEficiencia() {
-      const ordem = pessoas.slice().sort((a, b) => b.produtividade - a.produtividade);
       return `<div class="grid horas">
-        ${card("horas", "Produtividade por mecânico", vbars("produtividade", maxProd), "Produtividade = tempo vendido ÷ " + num.format(disponiveis) + " h disponíveis. Oficina: " + num.format(prodOficina * 100) + "%.")}
-        ${card("lista", "Disponíveis × produtividade", tabelaTempo(ordem), "Eficiência em horas = " + num.format(disponiveis) + " h × produtividade.")}
+        ${card("horas", "Produtividade por mecânico", vbars("produtividade", maxProd), "Produtividade = tempo vendido ÷ " + num.format(disponiveis) + " h disponíveis. Oficina: " + num.format(prodOficina * 100) + "%. Ordem das horas faturadas, da maior para a menor.")}
+        ${card("lista", "Disponíveis × produtividade", tabelaTempo(pessoas), "Eficiência em horas = " + num.format(disponiveis) + " h × produtividade. Mesma ordem das horas faturadas.")}
         ${card("horaslinha", "Eficiência em horas", hbars("eficiencia", Math.max(...pessoas.map((p) => p.eficiencia)), (p) => num.format(p.eficiencia) + " h"), "De " + DADOS.periodoTempo + ". Semana de " + DADOS.horasSemana + " h, " + DADOS.horasDia + " h por dia de segunda a sexta e 4 h no sábado.")}
         ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${(prodOficina * 100).toFixed(2)}%, rgba(255,255,255,0.08) ${(prodOficina * 100).toFixed(2)}% 100%)"><span>${num.format(prodOficina * 100)}%<small>produtividade</small></span></div><p class="sub">${num.format(disponiveisOficina)} h disponíveis × ${num.format(prodOficina * 100)}% = ${num.format(DADOS.totalVendido)} h.</p>`)}
       </div>`;
