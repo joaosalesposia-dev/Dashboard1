@@ -126,12 +126,20 @@
       gap: 16px;
     }
 
-    .topbar .marque { display: block; height: 28px; width: auto; margin: 0 0 8px; }
+    .topbar .wordmark {
+      margin: 0 0 2px;
+      color: #d5e4da;
+      font: 800 18px/1 "Manrope", "Segoe UI", sans-serif;
+      letter-spacing: 0.2em;
+      text-shadow: none;
+    }
     .topbar h1 {
-      margin: 0;
+      margin: 8px 0 0;
       font-size: 28px;
-      letter-spacing: -0.045em;
-      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      color: #f3fbf6;
+      text-shadow: none;
     }
     .topbar .filial { margin: 2px 0 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 
@@ -633,9 +641,9 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <img class="marque" src="assets/torino.png" alt="TORINO" />
+          <p class="wordmark">TORINO</p>
           <h1 id="title">Oficina</h1>
-          <p class="filial">Filial Várzea Grande-MT · setor de mecânicos</p>
+          <p class="filial">Filial Várzea Grande-MT · setor de Oficina</p>
           <p id="subtitle">Controle diário de veículos · Torino</p>
         </div>
         <label class="search">

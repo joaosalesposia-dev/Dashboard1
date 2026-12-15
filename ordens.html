@@ -38,8 +38,14 @@
     margin-bottom: 22px;
     flex-wrap: wrap;
   }
-  .marque { display: block; height: 36px; width: auto; margin: 0 0 8px; }
-  h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.045em; }
+  .wordmark {
+    margin: 0 0 2px;
+    color: #c5d0dc;
+    font: 800 22px/1 "Segoe UI", sans-serif;
+    letter-spacing: 0.2em;
+    text-shadow: none;
+  }
+  h1 { margin: 10px 0 0; font-size: 36px; font-weight: 700; letter-spacing: -0.03em; color: #eef3f8; text-shadow: none; }
   .filial { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
   .lead { margin: 8px 0 0; color: var(--muted); font-size: 13px; max-width: 640px; line-height: 1.45; }
   .stamp {
@@ -270,9 +276,9 @@
 <div class="wrap">
   <header>
     <div>
-      <img class="marque" src="assets/torino.png" alt="TORINO" />
+      <p class="wordmark">TORINO</p>
       <h1>Oficina</h1>
-      <p class="filial">Filial Várzea Grande-MT · setor de mecânicos</p>
+      <p class="filial">Filial Várzea Grande-MT · setor de Oficina</p>
       <p class="lead" id="lead"></p>
     </div>
     <div class="stamp" id="stamp"></div>
