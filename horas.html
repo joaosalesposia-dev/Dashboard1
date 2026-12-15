@@ -240,12 +240,10 @@ window.DADOS = {
   totalGasto: 180.42,
   totalVendido: 228.14,
   expediente: "7:30 às 11:30 e 13:21 às 17:45",
-  horasSemana: 46.2,
+  horasSemana: 42,
   horasDia: 8.4,
-  horasSabado: 4.2,
   diasUteis: 11,
-  sabados: 2,
-  disponiveis: 100.8,
+  disponiveis: 92.4,
   bruto: "—",
   desconto: "—",
   liquidoLabel: "R$ 83.683,67",
@@ -292,10 +290,10 @@ window.DADOS = {
     let selecionado = null;
 
     function textoExpediente() {
-      return "Expediente " + DADOS.expediente + ": " + num.format(DADOS.horasDia) + " h de segunda a sexta e " + num.format(DADOS.horasSabado) + " h no sábado (meio expediente). Semana de " + num.format(DADOS.horasSemana) + " h.";
+      return "Expediente " + DADOS.expediente + ", de segunda a sexta, sem sábado: " + num.format(DADOS.horasDia) + " h por dia e " + num.format(DADOS.horasSemana) + " h por semana.";
     }
     function textoDisponiveisPeriodo() {
-      return "No período " + DADOS.periodoTempo + ": " + DADOS.diasUteis + " dias úteis × " + num.format(DADOS.horasDia) + " h + " + DADOS.sabados + " sábados × " + num.format(DADOS.horasSabado) + " h = " + num.format(disponiveis) + " h disponíveis por mecânico.";
+      return "No período " + DADOS.periodoTempo + ": " + DADOS.diasUteis + " dias úteis × " + num.format(DADOS.horasDia) + " h = " + num.format(disponiveis) + " h disponíveis por mecânico.";
     }
     function porCodigo(codigo) { return pessoas.find((p) => p.codigo === codigo); }
     function posto(lista, p, campo) { return lista.slice().sort((a, b) => b[campo] - a[campo]).findIndex((x) => x.codigo === p.codigo) + 1; }
@@ -363,7 +361,7 @@ window.DADOS = {
         ${card("horas", "Produtividade por mecânico", vbars("produtividade", maxProd), "Produtividade = tempo vendido ÷ " + num.format(disponiveis) + " h disponíveis. Oficina: " + num.format(prodOficina * 100) + "%. Ordem das horas faturadas, da maior para a menor.")}
         ${card("lista", "Disponíveis × produtividade", tabelaTempo(pessoas), "Eficiência em horas = " + num.format(disponiveis) + " h × produtividade. Mesma ordem das horas faturadas.")}
         ${card("horaslinha", "Eficiência em horas", hbars("eficiencia", Math.max(...pessoas.map((p) => p.eficiencia)), (p) => num.format(p.eficiencia) + " h"), textoExpediente() + " " + textoDisponiveisPeriodo())}
-        ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${(prodOficina * 100).toFixed(2)}%, rgba(255,255,255,0.08) ${(prodOficina * 100).toFixed(2)}% 100%)"><span>${num.format(prodOficina * 100)}%<small>produtividade</small></span></div><p class="sub">${num.format(disponiveisOficina)} h disponíveis × ${num.format(prodOficina * 100)}% = ${num.format(DADOS.totalVendido)} h.</p>`)}
+        ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${(prodOficina * 100).toFixed(2)}%, rgba(255,255,255,0.08) ${(prodOficina * 100).toFixed(2)}% 100%)"><span>${num.format(prodOficina * 100)}%<small>produtividade</small></span></div><p class="sub">Dia ${num.format(DADOS.horasDia)} h · semana ${num.format(DADOS.horasSemana)} h. ${num.format(disponiveisOficina)} h disponíveis × ${num.format(prodOficina * 100)}% = ${num.format(DADOS.totalVendido)} h.</p>`)}
       </div>`;
     }
     function painelProdutivos() {
