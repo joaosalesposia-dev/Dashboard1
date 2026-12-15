@@ -318,7 +318,7 @@
 
     .map {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 8px;
     }
     .slot {
@@ -350,7 +350,27 @@
       border-style: dashed;
       color: var(--muted);
     }
-    .slot.out { border-color: rgba(245, 177, 74, 0.7); }
+    .slot.out {
+      border-color: rgba(245, 177, 74, 0.7);
+      background: rgba(245, 177, 74, 0.1);
+      min-height: 112px;
+    }
+    .slot .hold {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: normal;
+    }
+    .slot .hold b {
+      display: block;
+      color: var(--ink);
+      font-size: 12px;
+      letter-spacing: -0.02em;
+    }
     .slot.on { box-shadow: inset 0 0 0 2px var(--accent); }
     .slot.dim { opacity: 0.28; }
     .slot:hover { filter: brightness(1.08); }
@@ -386,6 +406,18 @@
       white-space: nowrap;
     }
     .tag.out { background: rgba(245, 177, 74, 0.18); color: var(--amber); }
+    .row .who {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      min-width: 92px;
+    }
+    .row .who b {
+      font-size: 12px;
+      letter-spacing: -0.02em;
+      text-align: right;
+    }
 
     .muted { color: var(--muted); font-size: 13px; padding: 8px; }
     .issue {
@@ -581,6 +613,7 @@
       .quadros { max-height: 240px; }
       .paths { grid-template-columns: 1fr; }
       .row { grid-template-columns: 1fr; }
+      .row .who, .row .who b { align-items: flex-start; text-align: left; }
       header { flex-wrap: wrap; }
       header h1 { font-size: 28px; }
       .marque { height: 28px; }
@@ -1277,12 +1310,21 @@
       return html;
     }
 
+    function holdHtml(outs) {
+      return outs.map((out) =>
+        '<span class="hold"><b>' + esc(out.who || "Sem técnico") + "</b>OS " + esc(out.os || "—") + "</span>"
+      ).join("");
+    }
+
     function rowHtml(item) {
       const out = store.outs[item.id];
+      const side = out
+        ? '<span class="who"><b>' + esc(out.who || "Sem técnico") + '</b><span class="tag out">OS ' + esc(out.os || "—") + "</span></span>"
+        : '<span class="tag">No quadro</span>';
       return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
         '<span class="loc">' + esc(item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
         "<span><b>" + esc(item.code || "Sem código") + '</b><span class="desc">' + esc(item.desc || "Sem descrição") + "</span></span>" +
-        '<span class="tag' + (out ? " out" : "") + '">' + (out ? "OS " + esc(out.os || "—") : "No quadro") + "</span></button>";
+        side + "</button>";
     }
 
     function renderList() {
@@ -1319,15 +1361,16 @@
         const dim = slot.items.length && !visible.length;
         const selected = slot.items.some((item) => item.id === state.selected) ||
           (state.gap && state.gap.quadro === state.quadro && state.gap.loc === slot.loc);
-        const out = slot.items.some((item) => isOut(item.id));
-        const cls = ["slot", slot.items.length ? "" : "empty", out ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+        const outs = slot.items.map((item) => store.outs[item.id]).filter(Boolean);
+        const cls = ["slot", slot.items.length ? "" : "empty", outs.length ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
         const code = slot.items[0] ? (slot.items[0].code || "Sem código") : "Vaga";
         const extra = slot.items.length > 1 ? " +" + (slot.items.length - 1) : "";
         const act = slot.items.length === 1 ? "pick" : (slot.items.length ? "multi" : "gap");
         html += '<button type="button" class="' + cls + '" data-act="' + act + '" data-quadro="' + esc(state.quadro) +
           '" data-loc="' + esc(slot.loc) + '"' +
           (slot.items.length === 1 ? ' data-id="' + esc(slot.items[0].id) + '"' : "") +
-          '><span class="pos">' + esc(slot.loc) + '</span><span class="code">' + esc(code) + esc(extra) + "</span></button>";
+          '><span class="pos">' + esc(slot.loc) + '</span><span class="code">' + esc(code) + esc(extra) + "</span>" +
+          holdHtml(outs) + "</button>";
       });
       html += "</div>";
       return html;
