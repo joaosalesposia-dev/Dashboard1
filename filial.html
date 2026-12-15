@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Faturamento da filial · TORINO</title>
+<title>Oficina · Várzea Grande</title>
 <style>
   :root {
     --bg: #09090b;
@@ -28,7 +28,9 @@
   }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 22px 20px 36px; }
   header { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-  .mark { font-weight: 800; font-size: 22px; letter-spacing: 0.08em; color: var(--accent); }
+  .marque { display: block; height: 36px; width: auto; margin: 0 0 8px; }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: -0.045em; font-weight: 800; }
+  .ident p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
   .sub { color: var(--muted); font-size: 13px; margin-left: auto; }
   .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
   .card, .kpi {
@@ -149,8 +151,12 @@
 <body>
   <div class="wrap">
     <header>
-      <div class="mark">TORINO</div>
-      <div class="sub">Empresa 01 · MATRIZ · 01/12/2026 a 07/12/2026</div>
+      <div class="ident">
+        <img class="marque" src="assets/torino.png" alt="TORINO" />
+        <h1>Oficina</h1>
+        <p>Filial Várzea Grande-MT · setor de mecânicos</p>
+      </div>
+      <div class="sub">01/12/2026 a 07/12/2026</div>
     </header>
     <section class="kpis">
       <button class="kpi on" id="card-total" type="button">

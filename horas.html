@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Faturamento de serviços por produtivo · TORINO</title>
+<title>Oficina · Várzea Grande</title>
 <style>
   :root {
     --bg: #07111f;
@@ -25,7 +25,11 @@
   }
   .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 20px 36px; }
   header { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; flex-wrap: wrap; }
-  .mark { font-weight: 700; font-size: 22px; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
+  .ident { min-width: 0; }
+  #logo { display: block; background: none; border: 0; padding: 0; cursor: pointer; }
+  .marque { display: block; height: 36px; width: auto; }
+  header h1 { margin: 8px 0 0; font-size: 34px; letter-spacing: -0.045em; font-weight: 800; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
   nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   nav button, .periodo {
     color: var(--muted);
@@ -37,7 +41,7 @@
     cursor: pointer;
     font-family: inherit;
   }
-  nav button:hover, .mark:hover { color: var(--text); }
+  nav button:hover { color: var(--text); }
   nav button.on {
     color: var(--text);
     border-color: var(--line);
@@ -173,13 +177,21 @@
     .grid, .grid.faturamento, .grid.horas, .grid.liquido { grid-template-columns: 1fr; grid-template-areas: none; }
     .pessoas, .kpis, .kpis.tempo { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; }
+    header h1 { font-size: 28px; }
+    .marque { height: 28px; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <button class="mark" id="logo" type="button">TORINO</button>
+      <div class="ident">
+        <button id="logo" type="button" aria-label="Voltar ao faturamento">
+          <img class="marque" src="assets/torino.png" alt="TORINO" />
+        </button>
+        <h1>Oficina</h1>
+        <p>Filial Várzea Grande-MT · setor de mecânicos</p>
+      </div>
       <nav>
         <button type="button" data-view="faturamento" class="on">Faturamento</button>
         <button type="button" data-view="horas">Horas vendidas</button>
