@@ -36,19 +36,21 @@
   #painel > .grid, #painel > .pessoas { flex: 1; width: 100%; }
   header { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; flex-wrap: wrap; }
   .ident { min-width: 0; }
-  #logo, .wordmark {
+  #logo {
     display: block;
     margin: 0;
     padding: 0;
     border: 0;
     background: none;
-    color: #c5d0dc;
-    font: 800 22px/1 "Segoe UI", sans-serif;
-    letter-spacing: 0.2em;
-    text-shadow: none;
     cursor: pointer;
   }
-  header h1 { margin: 10px 0 0; font-size: 36px; letter-spacing: -0.03em; font-weight: 700; color: #eef3f8; text-shadow: none; }
+  .marque {
+    display: block;
+    height: 36px;
+    width: auto;
+    margin: 0 0 8px;
+  }
+  header h1 { margin: 0; font-size: 36px; letter-spacing: -0.03em; font-weight: 700; color: #eef3f8; text-shadow: none; }
   header p { margin: 4px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
   nav { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
   nav button, .periodo {
@@ -202,6 +204,7 @@
     .pessoas, .kpis, .kpis.tempo { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; }
     header h1 { font-size: 28px; }
+    .marque { height: 28px; }
   }
 </style>
 </head>
@@ -209,7 +212,7 @@
   <div class="wrap">
     <header>
       <div class="ident">
-        <button id="logo" class="wordmark" type="button" aria-label="Voltar ao faturamento">TORINO</button>
+        <button id="logo" type="button" aria-label="Voltar ao faturamento"><img class="marque" src="assets/torino.png" alt="TORINO" /></button>
         <h1>Oficina</h1>
         <p>Filial Várzea Grande-MT · setor de Oficina</p>
       </div>
