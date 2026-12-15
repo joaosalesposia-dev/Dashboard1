@@ -217,17 +217,11 @@
   .marca.efic { background: #f4f7fb; }
   .legenda { display: flex; gap: 14px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
   .legenda i { display: inline-block; width: 2px; height: 10px; margin-right: 6px; vertical-align: -1px; }
-  .filial-resumo { margin-bottom: 12px; }
-  .filial-kpis { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
-  .filial-kpis div { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
-  .filial-kpis b { display: block; font-size: 22px; letter-spacing: -0.03em; }
-  .filial-kpis span { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.4; }
-  .filial-resumo a { color: #d5e6f6; }
   .leitura { margin: 0; font-size: 13px; line-height: 1.45; color: #d5e4f4; }
   footer { margin-top: 14px; color: var(--muted); font-size: 11px; }
   @media (max-width: 900px) {
     .grid, .grid.faturamento, .grid.horas, .grid.liquido { grid-template-columns: 1fr; grid-template-areas: none; }
-    .pessoas, .kpis, .kpis.tempo, .metas, .filial-kpis { grid-template-columns: 1fr; }
+    .pessoas, .kpis, .kpis.tempo, .metas { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; }
     header h1 { font-size: 28px; }
     .marque { height: 28px; }
@@ -347,16 +341,7 @@ window.DADOS = {
     }
 
     function painelFaturamento() {
-      const filial = `<section class="card filial-resumo">
-        <h2>Faturamento da filial</h2>
-        <div class="filial-kpis">
-          <div><b>R$ 319.477,96</b><span>Total de 01/12 a 15/12 · margem R$ 132.573,98 · 41,50%</span></div>
-          <div><b>R$ 206.465,56</b><span>Peças · 64,63% · margem R$ 57.388,70 · 27,80% · 53 O.S.</span></div>
-          <div><b>R$ 113.012,40</b><span>Serviços · 35,37% · margem R$ 75.185,28 · 66,53% · 68 O.S.</span></div>
-        </div>
-        <p class="sub">Notas emitidas, empresa 01 TORINO, lido em 15/12/2026. Maior tipo: V1 Serviço a cliente, R$ 150.015,69. O detalhe por tipo está em <a href="filial.html">filial.html</a>.</p>
-      </section>`;
-      return filial + `<div class="grid faturamento">
+      return `<div class="grid faturamento">
         ${card("horas", "Horas vendidas", vbars("horas", maxHoras), "Eixo: mecânico. Unidade: horas (Hr. Vend.). Clique na barra.")}
         ${card("centro", "Valor líquido de serviços", `<div class="hero">
           <button class="side" type="button" data-codigo="${pessoas[0].codigo}"><strong>${num.format(pessoas[0].parte)}%</strong><span>${pessoas[0].curto}<br/>${pessoas[0].codigo}</span></button>
@@ -490,8 +475,7 @@ window.DADOS = {
       }).join(", ");
       const fonteFat = "Faturamento de Serviços por Produtivo, resumido, notas de " + DADOS.periodo + ".";
       const fonteTempo = " " + textoExpediente() + " " + textoDisponiveisPeriodo() + " Produtividade = tempo vendido ÷ disponíveis, meta " + num.format(metaProd * 100) + "%. Eficiência = disponíveis × produtividade, meta " + num.format(metaEfic * 100) + "% (" + num.format(metaEficHoras) + " h por mecânico).";
-      const fonteFilial = view === "faturamento" ? " Faturamento da filial por tipo de O.S., notas emitidas de 01/12/2026 a 15/12/2026, lido em 15/12/2026: total R$ 319.477,96." : "";
-      document.querySelector("footer").textContent = "Fonte: Dealer.Net, empresa TORINO MATRIZ. " + fonteFat + fonteFilial + fonteTempo + " Atualizado em " + DADOS.atualizadoEm + ".";
+      document.querySelector("footer").textContent = "Fonte: Dealer.Net, empresa TORINO MATRIZ. " + fonteFat + fonteTempo + " Atualizado em " + DADOS.atualizadoEm + ".";
       document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
       const painel = document.getElementById("painel");
       if (view === "horas") painel.innerHTML = painelHoras();

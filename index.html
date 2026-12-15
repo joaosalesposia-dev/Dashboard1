@@ -313,6 +313,8 @@
       letter-spacing: -0.05em;
       font-weight: 800;
     }
+    .hero.money .hero-value { font-size: 34px; letter-spacing: -0.04em; }
+    .money-mini { font-size: 22px !important; }
 
     .delta {
       display: inline-flex;
@@ -632,6 +634,9 @@
         </button>
         <button type="button" data-view="ordens" title="Ordens pendentes">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        </button>
+        <button type="button" data-view="faturamento" title="Faturamento da filial">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20"/><path d="M17 6.5H9.8a2.8 2.8 0 0 0 0 5.6h4.4a2.8 2.8 0 0 1 0 5.6H7"/></svg>
         </button>
       </nav>
       <div class="avatar" title="Oficina Torino">OF</div>
@@ -1045,7 +1050,86 @@
       return state.status === "Finalizado";
     }
 
+    const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const filialTipos = [
+      { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, margemPecas: "R$ 34.402,86 · 35,00%", margemServicos: "R$ 23.432,71 · 45,30%" },
+      { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500, total: 69610.58, os: 11, margemPecas: "R$ 17.179,82 · 31,75%", margemServicos: "R$ 12.885,65 · 83,13%" },
+      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, margemPecas: "R$ 2.969,04 · 17,76%", margemServicos: "R$ 6.114,42 · 91,38%" },
+      { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, margemPecas: "R$ -1,13 · -2,26%", margemServicos: "R$ 19.234,80 · 83,39%" },
+      { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, margemPecas: "R$ 0,00", margemServicos: "R$ 1.265,93 · 72,78%" },
+      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 11372.97, servicos: 5265.12, total: 16638.09, os: 5, margemPecas: "R$ 2.247,72 · 19,76%", margemServicos: "R$ 4.306,67 · 81,80%" },
+      { id: "V2", nome: "Garantia Iveco", pecas: 5863.09, servicos: 5638.05, total: 11501.14, os: 3, margemPecas: "R$ 455,32 · 7,77%", margemServicos: "R$ 5.158,10 · 91,49%" },
+      { id: "D1", nome: "Serviços depto VN", pecas: 3996.6, servicos: 1025.22, total: 5021.82, os: 1, margemPecas: "R$ 0,00", margemServicos: "R$ 875,87 · 85,43%" },
+      { id: "R1", nome: "Revisão de entrega (novos)", pecas: 0, servicos: 2357.73, total: 2357.73, os: 5, margemPecas: "R$ 0,00", margemServicos: "R$ 1.911,13 · 81,06%" },
+      { id: "V9", nome: "Cliente externo", pecas: 386.7, servicos: 0, total: 386.7, os: 0, margemPecas: "R$ 135,07 · 34,93%", margemServicos: "R$ 0,00" }
+    ];
+
     function viewModel() {
+      if (state.view === "faturamento") {
+        const nomeTipo = (tipo) => tipo.id + " " + tipo.nome;
+        const busca = state.query.trim().toLowerCase();
+        const escolhido = state.date != null ? filialTipos[state.date] : null;
+        const filtrados = filialTipos.filter((tipo) => {
+          const texto = (tipo.id + " " + tipo.nome).toLowerCase();
+          const buscaOk = !busca || texto.includes(busca);
+          const statusOk = !state.status || nomeTipo(tipo) === state.status;
+          const barraOk = !escolhido || tipo.id === escolhido.id;
+          return buscaOk && statusOk && barraOk;
+        });
+        return {
+          title: "Faturamento da filial",
+          subtitle: "Notas emitidas · empresa 01 TORINO · 01/12/2026 a 15/12/2026 · lido em 15/12/2026",
+          chartTitle: "Por tipo de O.S.",
+          chartSub: "Total de peças e serviços em cada tipo. Toque numa barra para filtrar.",
+          chartRange: "01/12 — 15/12",
+          bars: filialTipos.map((tipo, index) => ({ key: index, label: tipo.id, value: tipo.total, tip: nomeTipo(tipo) + " · " + brl.format(tipo.total) })),
+          heroKicker: "Total da filial",
+          heroValue: brl.format(319477.96),
+          delta: { kind: "flat", text: "Margem R$ 132.573,98 · 41,50%" },
+          metrics: [
+            { name: "Peças · 64,63%", count: brl.format(206465.56), color: "#7a6cff", kind: "clear", value: "" },
+            { name: "Serviços · 35,37%", count: brl.format(113012.40), color: "#3ee0a0", kind: "clear", value: "" },
+            { name: "O.S. de serviço", count: "68", color: "#5aa2ff", kind: "clear", value: "" }
+          ],
+          donutTitle: "Participação no total",
+          donutSub: "Toque num tipo para filtrar a lista",
+          donutLabel: "mil reais",
+          donutTotal: "319,5",
+          moneyParts: true,
+          parts: filialTipos.map((tipo) => [nomeTipo(tipo), tipo.total]),
+          mini1Title: "Peças",
+          mini1: brl.format(206465.56),
+          mini1Sub: "Margem R$ 57.388,70 · 27,80% · 53 O.S. com peça",
+          buckets: null,
+          mini2Title: "Serviços",
+          mini2: brl.format(113012.40),
+          mini2Sub: "Margem R$ 75.185,28 · 66,53% · 68 O.S. de serviço",
+          mini2Tag: "01/12–15/12",
+          listTitle: "Tipos de O.S.",
+          listSub: filtrados.length + " de " + filialTipos.length + " tipos · a quantidade é a de serviços",
+          items: filtrados.map((tipo) => ({
+            id: tipo.id,
+            sigla: tipo.id,
+            title: tipo.nome,
+            meta: "Peças " + brl.format(tipo.pecas) + " · serviços " + brl.format(tipo.servicos),
+            age: brl.format(tipo.total),
+            pill: tipo.os + " O.S.",
+            color: colorOf(nomeTipo(tipo), filialTipos.indexOf(tipo)),
+            details: [
+              ["Tipo", nomeTipo(tipo)],
+              ["Total", brl.format(tipo.total)],
+              ["Peças", brl.format(tipo.pecas)],
+              ["Margem das peças", tipo.margemPecas],
+              ["Serviços", brl.format(tipo.servicos)],
+              ["Margem dos serviços", tipo.margemServicos],
+              ["O.S. de serviço", String(tipo.os)],
+              ["Período", "01/12/2026 a 15/12/2026"],
+              ["Fonte", "Faturamento por Tipo de O.S."]
+            ]
+          }))
+        };
+      }
+
       if (state.view === "patio") {
         const days = patioDias;
         if (state.date == null) state.date = days[days.length - 1][0];
@@ -1255,7 +1339,7 @@
         "hero-value": vm.heroValue,
         "donut-title": vm.donutTitle,
         "donut-sub": vm.donutSub,
-        "donut-total": String(vm.parts.reduce((s, p) => s + p[1], 0)),
+        "donut-total": vm.donutTotal != null ? vm.donutTotal : String(vm.parts.reduce((s, p) => s + p[1], 0)),
         "donut-label": vm.donutLabel,
         "mini1-title": vm.mini1Title,
         "mini1-value": vm.mini1 == null ? "—" : String(vm.mini1),
@@ -1271,6 +1355,10 @@
       const delta = $("hero-delta");
       delta.className = "delta " + vm.delta.kind;
       delta.textContent = vm.delta.text;
+      document.querySelector(".hero").classList.toggle("money", state.view === "faturamento");
+      $("mini1-value").classList.toggle("money-mini", state.view === "faturamento");
+      $("mini2-value").classList.toggle("money-mini", state.view === "faturamento");
+      $("q").placeholder = state.view === "faturamento" ? "Buscar tipo de O.S." : "Buscar cliente, placa, OS ou chassi";
 
       $("hero-metrics").innerHTML = vm.metrics.map((metric) =>
         '<button type="button" class="metric' + (metricOn(metric) ? " on" : "") + '" data-kind="' + metric.kind + '" data-value="' + escapeHtml(metric.value) + '" aria-pressed="' + metricOn(metric) + '"><span><i class="dot" style="background:' + metric.color + '"></i>' + escapeHtml(metric.name) + "</span><b>" + metric.count + "</b></button>"
@@ -1298,7 +1386,8 @@
 
       $("legend").innerHTML = vm.parts.map(([name, count], i) => {
         const on = state.status === name;
-        return '<button type="button" class="' + (on ? "on" : "") + '" data-status="' + escapeHtml(name) + '" aria-pressed="' + on + '"><i class="dot" style="background:' + colorOf(name, i) + '"></i>' + escapeHtml(name) + "<strong>" + count + "</strong></button>";
+        const shown = vm.moneyParts ? brl.format(count) : count;
+        return '<button type="button" class="' + (on ? "on" : "") + '" data-status="' + escapeHtml(name) + '" aria-pressed="' + on + '"><i class="dot" style="background:' + colorOf(name, i) + '"></i>' + escapeHtml(name) + "<strong>" + shown + "</strong></button>";
       }).join("") || '<div class="empty">Sem dados neste recorte.</div>';
 
       const bucketBox = $("buckets");
@@ -1389,7 +1478,7 @@
       const bar = event.target.closest("[data-day]");
       if (!bar) return;
       const day = Number(bar.dataset.day);
-      state.date = state.date === day && state.view === "ordens" ? null : day;
+      state.date = state.date === day && (state.view === "ordens" || state.view === "faturamento") ? null : day;
       state.status = null;
       state.selected = null;
       state.band = null;
@@ -1429,6 +1518,7 @@
     });
 
     $("mini1").addEventListener("click", () => {
+      if (state.view === "faturamento") return;
       state.selected = null;
       if (state.view === "patio") state.extra = state.extra === "stay" ? null : "stay";
       else if (state.view === "doadores") state.extra = state.extra === "pecas" ? null : "pecas";
@@ -1437,6 +1527,7 @@
     });
 
     $("mini2").addEventListener("click", () => {
+      if (state.view === "faturamento") return;
       if (state.view === "doadores") {
         state.extra = state.extra === "chassis" ? null : "chassis";
         state.selected = null;
