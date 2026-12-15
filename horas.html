@@ -163,6 +163,7 @@
   #analise { margin-top: 12px; }
   #analise h3 { margin: 0 0 4px; font-size: 18px; }
   .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .kpis.tempo { grid-template-columns: repeat(4, 1fr); }
   .kpis div { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 8px 10px; }
   .kpis span { display: block; color: var(--muted); font-size: 11px; }
   .kpis b { font-size: 14px; }
@@ -170,7 +171,7 @@
   footer { margin-top: 14px; color: var(--muted); font-size: 11px; }
   @media (max-width: 900px) {
     .grid, .grid.faturamento, .grid.horas, .grid.liquido { grid-template-columns: 1fr; grid-template-areas: none; }
-    .pessoas, .kpis { grid-template-columns: 1fr; }
+    .pessoas, .kpis, .kpis.tempo { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; }
   }
 </style>
@@ -184,6 +185,7 @@
         <button type="button" data-view="horas">Horas vendidas</button>
         <button type="button" data-view="liquido">Valor líquido</button>
         <button type="button" data-view="produtivos">Produtivos</button>
+        <button type="button" data-view="eficiencia">Eficiência</button>
         <button type="button" id="limpar" class="limpar">Limpar filtro</button>
         <span class="periodo">01/11 a 06/11/2026</span>
       </nav>
@@ -196,26 +198,32 @@
   </div>
   <script>
 window.DADOS = {
-  atualizadoEm: "07/12/2026 11:02",
-  periodo: "01/12/2026 a 07/12/2026",
+  atualizadoEm: "15/12/2026 11:25",
+  periodo: "01/12/2026 a 14/12/2026",
+  periodoTempo: "01/12/2026 a 15/12/2026",
+  totalGasto: 180.42,
+  totalVendido: 228.14,
+  horasSemana: 44,
+  horasDia: 8,
+  disponiveis: 96,
   bruto: "—",
   desconto: "—",
-  liquidoLabel: "R$ 46.371,93",
-  horasLabel: "132,26",
-  totalHoras: 132.26,
-  totalLiq: 46371.93,
+  liquidoLabel: "R$ 83.683,67",
+  horasLabel: "219,14",
+  totalHoras: 219.14,
+  totalLiq: 83683.67,
   qtd: "—",
   nti: "—",
   pessoas: [
-    { curto: "Valter", nome: "Valter Cezar de Almeida", codigo: "0129", horas: 45, horasLabel: "45,00", liquido: 15378.3, liquidoLabel: "R$ 15.378,30", parte: 33.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","45,00","R$ 15.378,30"]] },
-    { curto: "Zoenilson", nome: "Zoenilson Cassiano Campos Cunha", codigo: "0399", horas: 23.99, horasLabel: "23,99", liquido: 8289.98, liquidoLabel: "R$ 8.289,98", parte: 17.9, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS G1","—","2,40","R$ 912,48"], ["NFS V2","—","16,10","R$ 5.501,37"], ["NTI D2","—","4,99","R$ 1.705,28"]] },
-    { curto: "Fabio", nome: "Fabio Luis Costa Rodrigues", codigo: "0472", horas: 18.75, horasLabel: "18,75", liquido: 5488.92, liquidoLabel: "R$ 5.488,92", parte: 11.8, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","16,75","R$ 4.508,92"], ["NFS V8","—","2,00","R$ 980,00"]] },
-    { curto: "Everton", nome: "Everton Ortiz Borges da Silva", codigo: "0485", horas: 15.35, horasLabel: "15,35", liquido: 5203.58, liquidoLabel: "R$ 5.203,58", parte: 11.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","15,00","R$ 5.126,10"], ["NFS V1","—","0,35","R$ 77,48"]] },
-    { curto: "Renan", nome: "Renan Vinicius Sabara Maldonado", codigo: "0716", horas: 8.1, horasLabel: "8,10", liquido: 3894.85, liquidoLabel: "R$ 3.894,85", parte: 8.4, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS V1","—","5,10","R$ 2.499,00"], ["NFS V8","—","2,50","R$ 1.225,00"]] },
-    { curto: "Paulo", nome: "Paulo Lucas Souza da Silva", codigo: "00481", horas: 8.67, horasLabel: "8,67", liquido: 3257.45, liquidoLabel: "R$ 3.257,45", parte: 7, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","1,00","R$ 341,70"], ["NFS G1","—","3,50","R$ 1.330,70"], ["NFS G2","—","4,17","R$ 1.585,05"]] },
-    { curto: "Pedro", nome: "Pedro Henrique Fernandes Teixeira", codigo: "0717", horas: 8.7, horasLabel: "8,70", liquido: 3120, liquidoLabel: "R$ 3.120,00", parte: 6.7, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","8,70","R$ 3.120,00"]] },
-    { curto: "Deoceli", nome: "Deoceli Lucilio dos Santos", codigo: "0642", horas: 2.5, horasLabel: "2,50", liquido: 1150.85, liquidoLabel: "R$ 1.150,85", parte: 2.5, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS V8","—","2,00","R$ 980,00"]] },
-    { curto: "Wanderson", nome: "Wanderson Gustavo", codigo: "0367", horas: 1.2, horasLabel: "1,20", liquido: 588, liquidoLabel: "R$ 588,00", parte: 1.3, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS V1","—","1,20","R$ 588,00"]] }
+    { curto: "Zoenilson", nome: "Zoenilson Cassiano Campos Cunha", codigo: "0399", horas: 45.24, horasLabel: "45,24", gasto: 30.99, vendido: 53.74, liquido: 16895.19, liquidoLabel: "R$ 16.895,19", parte: 20.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS G1","—","6,40","R$ 2.433,28"], ["NFS G2","—","5,60","R$ 2.129,12"], ["NFS R1","—","2,70","R$ 922,59"], ["NFS V1","—","8,95","R$ 4.032,70"], ["NFS V2","—","16,10","R$ 5.501,37"], ["NTI D2","—","4,99","R$ 1.705,28"]] },
+    { curto: "Paulo", nome: "Paulo Lucas Souza da Silva", codigo: "00481", horas: 36.57, horasLabel: "36,57", gasto: 39.03, vendido: 36.57, liquido: 16085.87, liquidoLabel: "R$ 16.085,87", parte: 19.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","2,60","R$ 888,42"], ["NFS G1","—","5,10","R$ 1.939,02"], ["NFS G2","—","4,37","R$ 1.661,05"], ["NFS R1","—","1,40","R$ 478,38"], ["NFS V1","—","14,60","R$ 7.154,00"], ["NFS V8","—","8,50","R$ 3.965,00"]] },
+    { curto: "Valter", nome: "Valter Cezar de Almeida", codigo: "0129", horas: 45, horasLabel: "45,00", gasto: 15.90, vendido: 45.00, liquido: 15378.3, liquidoLabel: "R$ 15.378,30", parte: 18.4, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","45,00","R$ 15.378,30"]] },
+    { curto: "Renan", nome: "Renan Vinicius Sabara Maldonado", codigo: "0716", horas: 19.89, horasLabel: "19,89", gasto: 16.72, vendido: 19.89, liquido: 9390.69, liquidoLabel: "R$ 9.390,69", parte: 11.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS R1","—","1,40","R$ 478,38"], ["NFS V1","—","14,60","R$ 7.154,00"], ["NFS V2","—","0,40","R$ 136,68"], ["NFS V8","—","2,99","R$ 1.450,78"]] },
+    { curto: "Deoceli", nome: "Deoceli Lucilio dos Santos", codigo: "0642", horas: 20.14, horasLabel: "20,14", gasto: 19.91, vendido: 20.14, liquido: 8044.49, liquidoLabel: "R$ 8.044,49", parte: 9.6, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","1,40","R$ 478,38"], ["NFS G1","—","6,10","R$ 2.319,22"], ["NFS G2","—","3,88","R$ 1.474,95"], ["NFS V1","—","1,25","R$ 612,50"], ["NFS V8","—","4,51","R$ 2.134,22"], ["NTI D1","—","3,00","R$ 1.025,22"]] },
+    { curto: "Fabio", nome: "Fabio Luis Costa Rodrigues", codigo: "0472", horas: 20.35, horasLabel: "20,35", gasto: 32.35, vendido: 20.85, liquido: 6094.96, liquidoLabel: "R$ 6.094,96", parte: 7.3, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","1,20","R$ 410,04"], ["NFS V1","—","17,15","R$ 4.704,92"], ["NFS V8","—","2,00","R$ 980,00"]] },
+    { curto: "Everton", nome: "Everton Ortiz Borges da Silva", codigo: "0485", horas: 15.35, horasLabel: "15,35", gasto: 15.59, vendido: 15.35, liquido: 5203.58, liquidoLabel: "R$ 5.203,58", parte: 6.2, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","15,00","R$ 5.126,10"], ["NFS V1","—","0,35","R$ 77,48"]] },
+    { curto: "Pedro", nome: "Pedro Henrique Fernandes Teixeira", codigo: "0717", horas: 9.5, horasLabel: "9,50", gasto: 5.60, vendido: 9.50, liquido: 3393.36, liquidoLabel: "R$ 3.393,36", parte: 4.1, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,80","R$ 273,36"], ["NFS V1","—","8,70","R$ 3.120,00"]] },
+    { curto: "Wanderson", nome: "Wanderson Gustavo", codigo: "0367", horas: 7.1, horasLabel: "7,10", gasto: 4.33, vendido: 7.10, liquido: 3197.23, liquidoLabel: "R$ 3.197,23", parte: 3.8, qtd: "—", os: "—", desconto: "—", custo: "—", pecas: "—", linhas: [["NFS C1","—","0,50","R$ 170,85"], ["NFS R1","—","1,40","R$ 478,38"], ["NFS V1","—","1,20","R$ 588,00"], ["NFS V8","—","4,00","R$ 1.960,00"]] }
   ]
 };
 
@@ -228,6 +236,14 @@ window.DADOS = {
     const pessoas = DADOS.pessoas;
     const maxHoras = Math.max(...pessoas.map((p) => p.horas));
     const maxLiq = Math.max(...pessoas.map((p) => p.liquido));
+    const disponiveis = DADOS.disponiveis;
+    pessoas.forEach((p) => {
+      p.produtividade = p.vendido / disponiveis;
+      p.eficiencia = disponiveis * p.produtividade;
+    });
+    const maxProd = Math.max(...pessoas.map((p) => p.produtividade));
+    const disponiveisOficina = disponiveis * pessoas.length;
+    const prodOficina = DADOS.totalVendido / disponiveisOficina;
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const num = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let view = "faturamento";
@@ -291,6 +307,19 @@ window.DADOS = {
         ${card("lista", "Ranking por valor líquido", tabela(pessoas))}
       </div>`;
     }
+    function tabelaTempo(ordem) {
+      const linhas = ordem.map((p) => `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td class="n">${num.format(disponiveis)}</td><td class="n">${num.format(p.produtividade * 100)}%</td><td class="n">${num.format(p.eficiencia)}</td></tr>`).join("");
+      return `<table><thead><tr><th>Nome</th><th class="n">Disponíveis</th><th class="n">Produtividade</th><th class="n">Eficiência</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    }
+    function painelEficiencia() {
+      const ordem = pessoas.slice().sort((a, b) => b.produtividade - a.produtividade);
+      return `<div class="grid horas">
+        ${card("horas", "Produtividade por mecânico", vbars("produtividade", maxProd), "Produtividade = tempo vendido ÷ " + num.format(disponiveis) + " h disponíveis. Oficina: " + num.format(prodOficina * 100) + "%.")}
+        ${card("lista", "Disponíveis × produtividade", tabelaTempo(ordem), "Eficiência em horas = " + num.format(disponiveis) + " h × produtividade.")}
+        ${card("horaslinha", "Eficiência em horas", hbars("eficiencia", Math.max(...pessoas.map((p) => p.eficiencia)), (p) => num.format(p.eficiencia) + " h"), "De " + DADOS.periodoTempo + ". Semana de " + DADOS.horasSemana + " h, " + DADOS.horasDia + " h por dia de segunda a sexta e 4 h no sábado.")}
+        ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${(prodOficina * 100).toFixed(2)}%, rgba(255,255,255,0.08) ${(prodOficina * 100).toFixed(2)}% 100%)"><span>${num.format(prodOficina * 100)}%<small>produtividade</small></span></div><p class="sub">${num.format(disponiveisOficina)} h disponíveis × ${num.format(prodOficina * 100)}% = ${num.format(DADOS.totalVendido)} h.</p>`)}
+      </div>`;
+    }
     function painelProdutivos() {
       return `<div class="pessoas">${pessoas.map((p) => `<button type="button" class="pessoa${selecionado === p.codigo ? " on" : ""}" data-codigo="${p.codigo}"><b>${p.nome}</b><em>Código ${p.codigo}</em><strong>${p.liquidoLabel}</strong><span class="sub">${p.horasLabel} h vendidas · ${num.format(p.parte)}% do líquido</span></button>`).join("")}</div>`;
     }
@@ -315,7 +344,13 @@ window.DADOS = {
           <div><span>Parte do total</span><b>${num.format(p.parte)}%</b></div>
           <div><span>Líquido por hora vendida</span><b>${brl.format(porHora)}</b></div>
         </div>
-        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h).${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
+        <div class="kpis tempo">
+          <div><span>Horas disponíveis</span><b>${num.format(disponiveis)} h</b></div>
+          <div><span>Produtividade</span><b>${num.format(p.produtividade * 100)}%</b></div>
+          <div><span>Eficiência</span><b>${num.format(p.eficiencia)} h</b></div>
+          <div><span>Tempo vendido</span><b>${num.format(p.vendido)} h</b></div>
+        </div>
+        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h). Com ${num.format(disponiveis)} h disponíveis, a produtividade é ${num.format(p.produtividade * 100)}% e a eficiência é ${num.format(disponiveis)} × ${num.format(p.produtividade * 100)}% = ${num.format(p.eficiencia)} h.${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
         <table><thead><tr><th>Tipo OS</th><th class="n">Qtd.</th><th class="n">Horas</th><th class="n">Valor líquido</th></tr></thead>
         <tbody>${p.linhas.map((l) => `<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join("")}</tbody></table>
       </section>`;
@@ -323,7 +358,8 @@ window.DADOS = {
     }
 
     function render() {
-      document.querySelector(".periodo").textContent = DADOS.periodo + " · atualizado " + DADOS.atualizadoEm;
+      const periodoVisivel = view === "eficiencia" ? DADOS.periodoTempo : DADOS.periodo;
+      document.querySelector(".periodo").textContent = periodoVisivel + " · atualizado " + DADOS.atualizadoEm;
       const cores = ["#d7e6f5", "#b7d0e6", "#97b8d4", "#7ea6c8", "#6b94b8", "#5b84aa", "#4d759b", "#416788", "#355675"];
       let acumulado = 0;
       const anel = pessoas.map((p, i) => {
@@ -331,12 +367,15 @@ window.DADOS = {
         acumulado += p.parte;
         return cores[i % cores.length] + " " + inicio.toFixed(2) + "% " + acumulado.toFixed(2) + "%";
       }).join(", ");
-      document.querySelector("footer").textContent = "Fonte: Dealer.Net, Faturamento de Serviços por Produtivo, resumido, T.M.O. Todos, empresa TORINO MATRIZ, notas de " + DADOS.periodo + ". Atualizado em " + DADOS.atualizadoEm + ". A média e o valor por hora são contas sobre as linhas do relatório.";
+      const fonteFat = "Faturamento de Serviços por Produtivo, resumido, notas de " + DADOS.periodo + ".";
+      const fonteTempo = " De " + DADOS.periodoTempo + ", cada mecânico tem " + num.format(disponiveis) + " h disponíveis: semana de " + DADOS.horasSemana + " h, " + DADOS.horasDia + " h de segunda a sexta e 4 h no sábado. Produtividade = tempo vendido ÷ disponíveis. Eficiência = disponíveis × produtividade.";
+      document.querySelector("footer").textContent = "Fonte: Dealer.Net, empresa TORINO MATRIZ. " + fonteFat + fonteTempo + " Atualizado em " + DADOS.atualizadoEm + ".";
       document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
       const painel = document.getElementById("painel");
       if (view === "horas") painel.innerHTML = painelHoras();
       else if (view === "liquido") painel.innerHTML = painelLiquido();
       else if (view === "produtivos") painel.innerHTML = painelProdutivos();
+      else if (view === "eficiencia") painel.innerHTML = painelEficiencia();
       else painel.innerHTML = painelFaturamento();
       document.querySelectorAll(".donut").forEach((anelEl) => { anelEl.style.background = "conic-gradient(" + anel + ")"; });
       analise(selecionado ? porCodigo(selecionado) : null);
