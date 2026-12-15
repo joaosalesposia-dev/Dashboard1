@@ -197,11 +197,31 @@
   .kpis div { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 8px 10px; }
   .kpis span { display: block; color: var(--muted); font-size: 11px; }
   .kpis b { font-size: 14px; }
+  .eficiencia-wrap { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .metas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .meta-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px;
+  }
+  .meta-card .ref {
+    color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .meta-card strong { display: block; margin: 4px 0 2px; font-size: 32px; letter-spacing: -0.03em; }
+  .meta-card p { margin: 0; font-size: 13px; line-height: 1.45; }
+  .ok { color: #b7e4c7; }
+  .gap { color: #f0c9a0; }
+  .meta-track { position: relative; overflow: visible; }
+  .meta-track em {
+    position: absolute; top: -4px; width: 2px; height: 15px; margin-left: -1px; border-radius: 1px;
+  }
+  .marca.prod { background: #e7c27a; }
+  .marca.efic { background: #f4f7fb; }
+  .legenda { display: flex; gap: 14px; margin: 8px 0 0; color: var(--muted); font-size: 11px; }
+  .legenda i { display: inline-block; width: 2px; height: 10px; margin-right: 6px; vertical-align: -1px; }
   .leitura { margin: 0; font-size: 13px; line-height: 1.45; color: #d5e4f4; }
   footer { margin-top: 14px; color: var(--muted); font-size: 11px; }
   @media (max-width: 900px) {
     .grid, .grid.faturamento, .grid.horas, .grid.liquido { grid-template-columns: 1fr; grid-template-areas: none; }
-    .pessoas, .kpis, .kpis.tempo { grid-template-columns: 1fr; }
+    .pessoas, .kpis, .kpis.tempo, .metas { grid-template-columns: 1fr; }
     .hero { grid-template-columns: 1fr; }
     header h1 { font-size: 28px; }
     .marque { height: 28px; }
@@ -244,6 +264,8 @@ window.DADOS = {
   horasDia: 8.4,
   diasUteis: 11,
   disponiveis: 92.4,
+  metaProdutividade: 0.85,
+  metaEficiencia: 1.1,
   bruto: "—",
   desconto: "—",
   liquidoLabel: "R$ 83.683,67",
@@ -284,6 +306,10 @@ window.DADOS = {
     const maxProd = Math.max(...pessoas.map((p) => p.produtividade));
     const disponiveisOficina = disponiveis * pessoas.length;
     const prodOficina = DADOS.totalVendido / disponiveisOficina;
+    const metaProd = DADOS.metaProdutividade;
+    const metaEfic = DADOS.metaEficiencia;
+    const metaProdHoras = disponiveis * metaProd;
+    const metaEficHoras = disponiveis * metaEfic;
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const num = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let view = "faturamento";
@@ -352,17 +378,51 @@ window.DADOS = {
         ${card("lista", "Colaboradores", tabela(pessoas), "Da maior quantidade de horas faturadas para a menor.")}
       </div>`;
     }
+    function situacao(atual, meta, unidade) {
+      const diff = atual - meta;
+      if (diff >= -0.005) return `<span class="ok">acima da meta em ${num.format(diff)} ${unidade}</span>`;
+      return `<span class="gap">faltam ${num.format(-diff)} ${unidade}</span>`;
+    }
+    function barrasComMeta() {
+      const teto = metaEfic * 100;
+      const marcaProd = (metaProd * 100 / teto) * 100;
+      const linhas = pessoas.map((p) => {
+        const atual = p.produtividade * 100;
+        const w = Math.min(100, (atual / teto) * 100);
+        return `<button type="button" class="${selecionado === p.codigo ? "on" : ""}" data-codigo="${p.codigo}"><span>${p.curto}</span><div class="track meta-track"><i style="width:${w}%"></i><em class="marca prod" style="left:${marcaProd}%"></em><em class="marca efic" style="left:100%"></em></div><b>${num.format(atual)}%</b></button>`;
+      }).join("");
+      return `<div class="hbars">${linhas}</div><p class="legenda"><span><i class="marca prod"></i>Meta produtividade ${num.format(metaProd * 100)}%</span><span><i class="marca efic"></i>Meta eficiência ${num.format(metaEfic * 100)}%</span></p>`;
+    }
     function tabelaTempo(ordem) {
-      const linhas = ordem.map((p) => `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td class="n">${num.format(disponiveis)}</td><td class="n">${num.format(p.produtividade * 100)}%</td><td class="n">${num.format(p.eficiencia)}</td></tr>`).join("");
-      return `<table><thead><tr><th>Nome</th><th class="n">Disponíveis</th><th class="n">Produtividade</th><th class="n">Eficiência</th></tr></thead><tbody>${linhas}</tbody></table>`;
+      const linhas = ordem.map((p) => {
+        const prodPct = p.produtividade * 100;
+        return `<tr class="${selecionado === p.codigo ? "on" : ""}"><td>${nomeBtn(p)}</td><td class="n">${num.format(prodPct)}%</td><td class="n">${num.format(metaProd * 100)}%</td><td class="n">${situacao(prodPct, metaProd * 100, "pontos")}</td><td class="n">${num.format(p.eficiencia)} h</td><td class="n">${num.format(metaEficHoras)} h</td><td class="n">${situacao(p.eficiencia, metaEficHoras, "h")}</td></tr>`;
+      }).join("");
+      return `<table><thead><tr><th>Nome</th><th class="n">Produtividade</th><th class="n">Meta</th><th class="n">Para a meta</th><th class="n">Eficiência</th><th class="n">Meta ${num.format(metaEfic * 100)}%</th><th class="n">Para a meta</th></tr></thead><tbody>${linhas}</tbody></table>`;
     }
     function painelEficiencia() {
-      return `<div class="grid horas">
-        ${card("horas", "Produtividade por mecânico", vbars("produtividade", maxProd), "Produtividade = tempo vendido ÷ " + num.format(disponiveis) + " h disponíveis. Oficina: " + num.format(prodOficina * 100) + "%. Ordem das horas faturadas, da maior para a menor.")}
-        ${card("lista", "Disponíveis × produtividade", tabelaTempo(pessoas), "Eficiência em horas = " + num.format(disponiveis) + " h × produtividade. Mesma ordem das horas faturadas.")}
-        ${card("horaslinha", "Eficiência em horas", hbars("eficiencia", Math.max(...pessoas.map((p) => p.eficiencia)), (p) => num.format(p.eficiencia) + " h"), textoExpediente() + " " + textoDisponiveisPeriodo())}
-        ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${(prodOficina * 100).toFixed(2)}%, rgba(255,255,255,0.08) ${(prodOficina * 100).toFixed(2)}% 100%)"><span>${num.format(prodOficina * 100)}%<small>produtividade</small></span></div><p class="sub">Dia ${num.format(DADOS.horasDia)} h · semana ${num.format(DADOS.horasSemana)} h. ${num.format(disponiveisOficina)} h disponíveis × ${num.format(prodOficina * 100)}% = ${num.format(DADOS.totalVendido)} h.</p>`)}
+      const prodPct = prodOficina * 100;
+      const eficHorasOficina = DADOS.totalVendido;
+      const metaProdOficina = disponiveisOficina * metaProd;
+      const metaEficOficina = disponiveisOficina * metaEfic;
+      const metas = `<div class="metas">
+        <section class="meta-card">
+          <div class="ref">Referência · produtividade</div>
+          <strong>${num.format(metaProd * 100)}%</strong>
+          <p>Oficina em ${num.format(prodPct)}%. ${situacao(prodPct, metaProd * 100, "pontos")}. Em horas, a meta por mecânico é ${num.format(metaProdHoras)} h e a da oficina é ${num.format(metaProdOficina)} h: ${situacao(eficHorasOficina, metaProdOficina, "h")}.</p>
+        </section>
+        <section class="meta-card">
+          <div class="ref">Referência · eficiência</div>
+          <strong>${num.format(metaEfic * 100)}%</strong>
+          <p>${num.format(metaEfic * 100)}% de ${num.format(disponiveis)} h = ${num.format(metaEficHoras)} h por mecânico. Oficina: ${num.format(eficHorasOficina)} h vendidas diante de ${num.format(metaEficOficina)} h. ${situacao(eficHorasOficina, metaEficOficina, "h")}.</p>
+        </section>
       </div>`;
+      return `<div class="eficiencia-wrap">${metas}<div class="grid horas">
+        ${card("horas", "Atingimento das metas", barrasComMeta(), "A barra é o percentual atual (tempo vendido ÷ " + num.format(disponiveis) + " h). A escala vai até a meta de eficiência, " + num.format(metaEfic * 100) + "%.")}
+        ${card("lista", "Quanto falta", tabelaTempo(pessoas), "Produtividade = tempo vendido ÷ disponíveis, meta " + num.format(metaProd * 100) + "%. Eficiência em horas = disponíveis × produtividade; a meta de " + num.format(metaEfic * 100) + "% vale " + num.format(metaEficHoras) + " h.")}
+        ${card("horaslinha", "Eficiência em horas", hbars("eficiencia", metaEficHoras, (p) => num.format(p.eficiencia) + " h"), "A barra enche ao chegar em " + num.format(metaEficHoras) + " h, que é " + num.format(metaEfic * 100) + "% das horas disponíveis. " + textoDisponiveisPeriodo())}
+        ${card("gauges", "Oficina", `<div class="gauge alt" style="background:conic-gradient(#9dbedb 0 ${Math.min(prodPct, 100).toFixed(2)}%, rgba(255,255,255,0.08) ${Math.min(prodPct, 100).toFixed(2)}% 100%)"><span>${num.format(prodPct)}%<small>atual</small></span></div><p class="sub">Metas: produtividade ${num.format(metaProd * 100)}% e eficiência ${num.format(metaEfic * 100)}%. ${textoExpediente()}</p>`)}
+      </div></div>`;
     }
     function painelProdutivos() {
       return `<div class="pessoas">${pessoas.map((p) => `<button type="button" class="pessoa${selecionado === p.codigo ? " on" : ""}" data-codigo="${p.codigo}"><b>${p.nome}</b><em>Código ${p.codigo}</em><strong>${p.liquidoLabel}</strong><span class="sub">${p.horasLabel} h vendidas · ${num.format(p.parte)}% do líquido</span></button>`).join("")}</div>`;
@@ -390,11 +450,11 @@ window.DADOS = {
         </div>
         <div class="kpis tempo">
           <div><span>Horas disponíveis</span><b>${num.format(disponiveis)} h</b></div>
-          <div><span>Produtividade</span><b>${num.format(p.produtividade * 100)}%</b></div>
-          <div><span>Eficiência</span><b>${num.format(p.eficiencia)} h</b></div>
-          <div><span>Tempo vendido</span><b>${num.format(p.vendido)} h</b></div>
+          <div><span>Produtividade · meta ${num.format(metaProd * 100)}%</span><b>${num.format(p.produtividade * 100)}%</b></div>
+          <div><span>Para a meta de produtividade</span><b>${situacao(p.produtividade * 100, metaProd * 100, "pontos")}</b></div>
+          <div><span>Eficiência · meta ${num.format(metaEficHoras)} h</span><b>${num.format(p.eficiencia)} h</b></div>
         </div>
-        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h). Com ${num.format(disponiveis)} h disponíveis, a produtividade é ${num.format(p.produtividade * 100)}% e a eficiência é ${num.format(disponiveis)} × ${num.format(p.produtividade * 100)}% = ${num.format(p.eficiencia)} h.${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
+        <p class="leitura">${p.nome} é o ${rankLiq}º em valor líquido e o ${rankHora}º em horas vendidas entre os ${pessoas.length} produtivos. O líquido está ${comparar(p.liquido, mediaLiq, "")} (média ${brl.format(mediaLiq)}). As horas estão ${comparar(p.horas, mediaHoras, " h")} (média ${num.format(mediaHoras)} h). Com ${num.format(disponiveis)} h disponíveis, a produtividade é ${num.format(p.produtividade * 100)}% diante da meta de ${num.format(metaProd * 100)}% (${situacao(p.produtividade * 100, metaProd * 100, "pontos")}, ${situacao(p.vendido, metaProdHoras, "h")}). A eficiência é ${num.format(p.eficiencia)} h diante da meta de ${num.format(metaEfic * 100)}% (${num.format(metaEficHoras)} h): ${situacao(p.eficiencia, metaEficHoras, "h")}.${p.desconto && p.desconto !== "—" ? ` No período houve ${p.qtd} serviço(s) em ${p.os} OS, desconto de ${p.desconto}, custo de ${p.custo} e peças de ${p.pecas}.` : ""} ${tipos ? "Detalhe por tipo: " + tipos + "." : ""}</p>
         <table><thead><tr><th>Tipo OS</th><th class="n">Qtd.</th><th class="n">Horas</th><th class="n">Valor líquido</th></tr></thead>
         <tbody>${p.linhas.map((l) => `<tr><td>${l[0]}</td><td class="n">${l[1]}</td><td class="n">${l[2]}</td><td class="n">${l[3]}</td></tr>`).join("")}</tbody></table>
       </section>`;
@@ -412,7 +472,7 @@ window.DADOS = {
         return cores[i % cores.length] + " " + inicio.toFixed(2) + "% " + acumulado.toFixed(2) + "%";
       }).join(", ");
       const fonteFat = "Faturamento de Serviços por Produtivo, resumido, notas de " + DADOS.periodo + ".";
-      const fonteTempo = " " + textoExpediente() + " " + textoDisponiveisPeriodo() + " Produtividade = tempo vendido ÷ disponíveis. Eficiência = disponíveis × produtividade.";
+      const fonteTempo = " " + textoExpediente() + " " + textoDisponiveisPeriodo() + " Produtividade = tempo vendido ÷ disponíveis, meta " + num.format(metaProd * 100) + "%. Eficiência = disponíveis × produtividade, meta " + num.format(metaEfic * 100) + "% (" + num.format(metaEficHoras) + " h por mecânico).";
       document.querySelector("footer").textContent = "Fonte: Dealer.Net, empresa TORINO MATRIZ. " + fonteFat + fonteTempo + " Atualizado em " + DADOS.atualizadoEm + ".";
       document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
       const painel = document.getElementById("painel");
