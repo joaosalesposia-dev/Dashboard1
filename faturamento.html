@@ -1,218 +1,414 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Faturamento da filial · Várzea Grande</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #06110d;
-      --shell: #0c1c16;
-      --card: #12261e;
-      --line: rgba(186, 230, 205, 0.08);
-      --text: #f3fbf6;
-      --muted: #8eaea0;
-      --mint: #3ee0a0;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Manrope", "Segoe UI", sans-serif;
-      color: var(--text);
-      background:
-        radial-gradient(900px 420px at 70% -10%, rgba(46, 140, 96, 0.18), transparent 60%),
-        var(--bg);
-      padding: 18px;
-    }
-    button, input { font-family: inherit; color: inherit; }
-    button { cursor: pointer; }
-    .device {
-      width: min(1180px, 100%);
-      margin: 0 auto;
-      background: linear-gradient(180deg, #10241c 0%, var(--shell) 120px);
-      border: 1px solid rgba(255, 255, 255, 0.04);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      padding: 22px;
-    }
-    header { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
-    .marque { height: 36px; width: auto; display: block; margin-bottom: 8px; }
-    h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
-    .filial, .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-    .search {
-      margin-left: auto;
-      width: min(320px, 100%);
-      display: flex;
-      align-items: center;
-      background: #10241c;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 10px 14px;
-    }
-    .search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 14px; }
-    .search input::placeholder { color: #6e8b7d; }
-    .kpis { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
-    .card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 30%), var(--card);
-      border: 1px solid var(--line);
-      border-radius: 24px;
-      padding: 18px;
-      min-width: 0;
-    }
-    .hero {
-      background:
-        radial-gradient(90% 80% at 100% 0%, rgba(170, 255, 214, 0.28), transparent 46%),
-        linear-gradient(165deg, #1c5a42 0%, #124634 42%, #0f2e24 100%);
-    }
-    .kicker { color: rgba(233, 255, 244, 0.72); font-size: 13px; font-weight: 600; }
-    .valor { margin: 8px 0 0; font-size: 34px; letter-spacing: -0.04em; font-weight: 800; line-height: 1; }
-    .delta {
-      display: inline-flex;
-      margin-top: 12px;
-      background: rgba(8, 28, 20, 0.28);
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: -0.03em; }
-    .barra { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 14px; background: rgba(255,255,255,0.06); }
-    .barra i { display: block; height: 100%; }
-    .pecas { background: #7a6cff; }
-    .servicos { background: #3ee0a0; }
-    .legenda { display: flex; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 12px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
-    .grade { display: grid; grid-template-columns: 1.4fr 90px 1fr 1fr 1fr; gap: 8px; margin-top: 16px; }
-    .cabeca { color: var(--muted); font-size: 12px; font-weight: 600; padding: 0 12px; }
-    .linha, .detalhe {
-      width: 100%;
-      text-align: left;
-      border: 1px solid transparent;
-      background: rgba(255,255,255,0.03);
-      border-radius: 14px;
-      padding: 12px;
-      margin-top: 8px;
-    }
-    .linha.on { border-color: rgba(62, 224, 160, 0.45); background: rgba(62, 224, 160, 0.08); }
-    .linha b { font-weight: 700; }
-    .n { text-align: right; }
-    .detalhe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .detalhe span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
-    .vazio { color: var(--muted); padding: 20px 8px; text-align: center; }
-    footer { margin: 14px 4px 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
-    @media (max-width: 900px) {
-      body { padding: 0; }
-      .device { border-radius: 0; padding: 16px; }
-      header, .kpis, .grade, .detalhe { display: grid; grid-template-columns: 1fr; }
-      .search { margin-left: 0; width: 100%; }
-      .cabeca { display: none; }
-      .linha { display: flex; flex-direction: column; gap: 4px; }
-      .n { text-align: left; }
-    }
-  </style>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Faturamento da filial · Várzea Grande</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --card: rgba(18, 36, 64, 0.72);
+    --line: rgba(186, 214, 245, 0.18);
+    --line-strong: rgba(186, 214, 245, 0.38);
+    --text: #e8f1fb;
+    --muted: #93a9c4;
+    --brass: #8fb4d6;
+    --brass-2: #d7e7f8;
+    --warn: #e7c27a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100%;
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1100px 480px at 85% -10%, rgba(90, 140, 190, 0.18), transparent 60%),
+      linear-gradient(180deg, #0b1730 0%, var(--bg) 42%);
+  }
+  button, input { font-family: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { width: 100%; margin: 0; padding: 16px 18px 18px; }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .marque { display: block; height: 36px; width: auto; margin: 0 0 8px; }
+  h1 { margin: 0; font-size: 36px; font-weight: 700; letter-spacing: -0.03em; color: #eef3f8; }
+  .filial { margin: 4px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+  .stamp {
+    color: var(--muted);
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: rgba(255,255,255,0.08);
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr 1.4fr 0.9fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+  }
+  .kicker { margin: 0; color: var(--muted); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .big {
+    margin: 10px 0 0;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 46px;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-weight: 560;
+  }
+  .money {
+    margin: 8px 0 0;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+    color: var(--brass-2);
+  }
+  .split { display: flex; height: 8px; border-radius: 99px; overflow: hidden; margin: 16px 0 10px; background: rgba(255,255,255,0.06); }
+  .split i { display: block; height: 100%; }
+  .split .serv { background: linear-gradient(90deg, #7ea6c8, #4d759b); }
+  .split .pecas { background: linear-gradient(90deg, #d5e6f6, #8fb4d6); }
+  .legend { display: flex; gap: 16px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+  .legend b { color: var(--text); font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 99px; margin-right: 6px; }
+  .side-stats { display: grid; gap: 10px; }
+  .mini {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    background: rgba(255,255,255,0.02);
+    width: 100%;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .mini:hover, .mini.on { border-color: #d7e7f8; background: rgba(158, 192, 220, 0.12); }
+  .mini strong {
+    display: block;
+    margin-top: 6px;
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    font-weight: 560;
+  }
+  .mini p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+  .stage { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; margin-bottom: 14px; }
+  h2 { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--brass-2); }
+  .hint { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+  .cols {
+    display: grid;
+    gap: 8px;
+    align-items: end;
+    height: 210px;
+  }
+  .cols button {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    min-width: 0;
+  }
+  .bar {
+    width: 100%;
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(180deg, #d5e6f6, #6f97bb);
+    min-height: 8px;
+  }
+  .cols button.on .bar { outline: 1px solid var(--text); outline-offset: 2px; }
+  .cols button span { color: var(--muted); font-size: 11px; }
+  .cols button b { font-family: Bahnschrift, "Segoe UI", sans-serif; font-size: 12px; font-weight: 600; }
+  .people { display: grid; gap: 8px; }
+  .people button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    width: 100%;
+    text-align: left;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--line);
+    color: inherit;
+    border-radius: 16px;
+    padding: 12px 14px 11px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .people button.on { border-color: #d7e7f8; background: rgba(158, 192, 220, 0.16); box-shadow: inset 3px 0 0 #d7e7f8; }
+  .people .who { font-weight: 600; }
+  .people .meta { color: var(--muted); font-size: 12px; }
+  .people .qtd {
+    font-family: Bahnschrift, "Segoe UI", sans-serif;
+    font-size: 22px;
+    letter-spacing: -0.03em;
+    grid-row: span 2;
+    align-self: center;
+  }
+  .meter { grid-column: 1 / -1; height: 3px; background: rgba(255,255,255,0.08); border-radius: 99px; margin-top: 6px; }
+  .meter i { display: block; height: 100%; background: #9ec0dc; border-radius: 99px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font: inherit;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--brass); }
+  .clear, .count { border-radius: 999px; padding: 9px 14px; font-size: 12px; }
+  .clear {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    font: inherit;
+  }
+  .count { color: var(--muted); border: 1px solid var(--line); }
+  .scroll { max-height: 560px; overflow: auto; border-radius: 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  th {
+    position: sticky;
+    top: 0;
+    background: #10233d;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr[data-id] { cursor: pointer; }
+  tr[data-id]:hover td { background: rgba(255,255,255,0.03); }
+  tr.aberta td { background: rgba(158, 192, 220, 0.12); }
+  th button {
+    background: transparent;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 11px;
+  }
+  th button.on { color: var(--brass-2); }
+  tr.detalhe td { background: #0d1c33; color: var(--muted); font-size: 13px; line-height: 1.55; }
+  tr.detalhe strong { color: var(--text); font-weight: 600; }
+  .tipo {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    padding: 2px 7px;
+    color: var(--brass-2);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  footer { margin-top: 16px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+  @media (max-width: 980px) {
+    .hero, .stage { grid-template-columns: 1fr; }
+    .big { font-size: 36px; }
+    h1 { font-size: 28px; }
+    .cols { height: auto; }
+  }
+</style>
 </head>
 <body>
-  <div class="device">
-    <header>
-      <div>
-        <img class="marque" src="assets/torino.png" alt="TORINO" />
-        <h1>Faturamento da filial</h1>
-        <p class="filial">Filial Várzea Grande-MT</p>
-        <p class="sub">Notas emitidas · empresa 01 TORINO · 01/12/2026 a 15/12/2026</p>
+<div class="wrap">
+  <header>
+    <div>
+      <img class="marque" src="assets/torino.png" alt="TORINO" />
+      <h1>Faturamento da filial</h1>
+      <p class="filial">Filial Várzea Grande-MT · setor de Oficina</p>
+    </div>
+    <div class="stamp">Lido em 15/12/2026</div>
+  </header>
+
+  <section class="hero">
+    <article class="card">
+      <p class="kicker">Total da filial</p>
+      <p class="big">R$ 319.477,96</p>
+      <p class="money">Notas emitidas · 01/12 a 15/12</p>
+    </article>
+    <article class="card">
+      <p class="kicker">Composição do total</p>
+      <div class="split" aria-hidden="true"><i class="serv" style="width:35.37%"></i><i class="pecas" style="width:64.63%"></i></div>
+      <div class="legend">
+        <span><i class="dot" style="background:#6f97bb"></i>Serviços <b>R$ 113.012,40</b></span>
+        <span><i class="dot" style="background:#d5e6f6"></i>Peças <b>R$ 206.465,56</b></span>
       </div>
-      <label class="search">
-        <input id="q" type="search" placeholder="Buscar tipo de O.S." autocomplete="off" />
-      </label>
-    </header>
-    <section class="kpis">
-      <article class="card hero">
-        <div class="kicker">Total da filial</div>
-        <div class="valor">R$ 319.477,96</div>
-        <div class="delta">Margem R$ 132.573,98 · 41,50%</div>
-        <div class="barra" aria-hidden="true"><i class="pecas" style="width:64.63%"></i><i class="servicos" style="width:35.37%"></i></div>
-        <div class="legenda"><span><i class="dot pecas"></i>Peças 64,63%</span><span><i class="dot servicos"></i>Serviços 35,37%</span></div>
-      </article>
-      <article class="card">
-        <h2>Peças</h2>
-        <div class="valor">R$ 206.465,56</div>
-        <p class="sub">Margem R$ 57.388,70 · 27,80%<br>53 O.S. com peça</p>
-      </article>
-      <article class="card">
-        <h2>Serviços</h2>
-        <div class="valor">R$ 113.012,40</div>
-        <p class="sub">Margem R$ 75.185,28 · 66,53%<br>68 O.S. de serviço</p>
-      </article>
-    </section>
-    <section class="card" style="margin-top:16px">
+      <p class="hint" style="margin-top:14px">Peças 64,63% · serviços 35,37%. Margem total R$ 132.573,98 · 41,50%.</p>
+    </article>
+    <div class="side-stats">
+      <button class="mini" id="margem" type="button">
+        <p class="kicker">Margem</p>
+        <strong>41,50%</strong>
+        <p>R$ 132.573,98 sobre o total.</p>
+      </button>
+      <button class="mini" id="maior" type="button">
+        <p class="kicker">Maior tipo</p>
+        <strong>V1</strong>
+        <p>Serviço a cliente · R$ 150.015,69. Clique para filtrar.</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="stage">
+    <article class="card">
       <h2>Por tipo de O.S.</h2>
-      <p class="sub" id="contagem"></p>
-      <div class="grade cabeca"><span>Tipo</span><span class="n">O.S. serviços</span><span class="n">Peças</span><span class="n">Serviços</span><span class="n">Total</span></div>
-      <div id="lista"></div>
-      <div id="detalhe"></div>
-    </section>
-    <footer>Fonte: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 15/12/2026. Lido em 15/12/2026. A coluna O.S. serviços é a quantidade do bloco Serviços. Esse relatório não lista o código de cada nota.</footer>
-  </div>
-  <script>
-    const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-    const tipos = [
-      { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, margemPecas: "R$ 34.402,86 · 35,00%", margemServicos: "R$ 23.432,71 · 45,30%" },
-      { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500, total: 69610.58, os: 11, margemPecas: "R$ 17.179,82 · 31,75%", margemServicos: "R$ 12.885,65 · 83,13%" },
-      { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, margemPecas: "R$ 2.969,04 · 17,76%", margemServicos: "R$ 6.114,42 · 91,38%" },
-      { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, margemPecas: "R$ -1,13 · -2,26%", margemServicos: "R$ 19.234,80 · 83,39%" },
-      { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, margemPecas: "R$ 0,00", margemServicos: "R$ 1.265,93 · 72,78%" },
-      { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 11372.97, servicos: 5265.12, total: 16638.09, os: 5, margemPecas: "R$ 2.247,72 · 19,76%", margemServicos: "R$ 4.306,67 · 81,80%" },
-      { id: "V2", nome: "Garantia Iveco", pecas: 5863.09, servicos: 5638.05, total: 11501.14, os: 3, margemPecas: "R$ 455,32 · 7,77%", margemServicos: "R$ 5.158,10 · 91,49%" },
-      { id: "D1", nome: "Serviços depto VN", pecas: 3996.6, servicos: 1025.22, total: 5021.82, os: 1, margemPecas: "R$ 0,00", margemServicos: "R$ 875,87 · 85,43%" },
-      { id: "R1", nome: "Revisão de entrega (novos)", pecas: 0, servicos: 2357.73, total: 2357.73, os: 5, margemPecas: "R$ 0,00", margemServicos: "R$ 1.911,13 · 81,06%" },
-      { id: "V9", nome: "Cliente externo", pecas: 386.7, servicos: 0, total: 386.7, os: 0, margemPecas: "R$ 135,07 · 34,93%", margemServicos: "R$ 0,00" }
-    ];
-    const state = { q: "", id: null };
-    const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      <p class="hint">Clique num tipo para filtrar a lista. O número é a quantidade de O.S. de serviço e a altura é o total.</p>
+      <div class="cols" id="tipos-barra"></div>
+    </article>
+    <article class="card">
+      <h2>Tipos</h2>
+      <p class="hint">Clique num tipo para ver só ele. O número é a quantidade de O.S. de serviço.</p>
+      <div class="people" id="tipos"></div>
+    </article>
+  </section>
 
-    function visiveis() {
-      const q = state.q.trim().toLowerCase();
-      return tipos.filter((tipo) => !q || (tipo.id + " " + tipo.nome).toLowerCase().includes(q));
-    }
+  <section class="card" id="lista">
+    <div class="toolbar">
+      <input id="busca" type="search" placeholder="Buscar tipo de O.S." autocomplete="off"/>
+      <button class="clear" id="limpar" type="button">Limpar filtros</button>
+      <div class="count" id="contagem"></div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th><button type="button" data-col="id">Tipo</button></th>
+            <th><button type="button" data-col="nome">Nome</button></th>
+            <th class="n"><button type="button" data-col="os">O.S. serviços</button></th>
+            <th class="n"><button type="button" data-col="pecas">Peças</button></th>
+            <th class="n"><button type="button" data-col="servicos">Serviços</button></th>
+            <th class="n"><button type="button" data-col="total">Total</button></th>
+          </tr>
+        </thead>
+        <tbody id="linhas"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer id="rodape"></footer>
+</div>
+<script>
+const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const tipos = [
+  { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, margemPecas: "R$ 34.402,86 · 35,00%", margemServicos: "R$ 23.432,71 · 45,30%" },
+  { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500, total: 69610.58, os: 11, margemPecas: "R$ 17.179,82 · 31,75%", margemServicos: "R$ 12.885,65 · 83,13%" },
+  { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, margemPecas: "R$ 2.969,04 · 17,76%", margemServicos: "R$ 6.114,42 · 91,38%" },
+  { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, margemPecas: "R$ -1,13 · -2,26%", margemServicos: "R$ 19.234,80 · 83,39%" },
+  { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, margemPecas: "R$ 0,00", margemServicos: "R$ 1.265,93 · 72,78%" },
+  { id: "G2", nome: "Contrato manut. repar (Iveco)", pecas: 11372.97, servicos: 5265.12, total: 16638.09, os: 5, margemPecas: "R$ 2.247,72 · 19,76%", margemServicos: "R$ 4.306,67 · 81,80%" },
+  { id: "V2", nome: "Garantia Iveco", pecas: 5863.09, servicos: 5638.05, total: 11501.14, os: 3, margemPecas: "R$ 455,32 · 7,77%", margemServicos: "R$ 5.158,10 · 91,49%" },
+  { id: "D1", nome: "Serviços depto VN", pecas: 3996.6, servicos: 1025.22, total: 5021.82, os: 1, margemPecas: "R$ 0,00", margemServicos: "R$ 875,87 · 85,43%" },
+  { id: "R1", nome: "Revisão de entrega (novos)", pecas: 0, servicos: 2357.73, total: 2357.73, os: 5, margemPecas: "R$ 0,00", margemServicos: "R$ 1.911,13 · 81,06%" },
+  { id: "V9", nome: "Cliente externo", pecas: 386.7, servicos: 0, total: 386.7, os: 0, margemPecas: "R$ 135,07 · 34,93%", margemServicos: "R$ 0,00" }
+];
+const maxTotal = Math.max(...tipos.map((t) => t.total));
+let filtro = null;
+let aberto = null;
+let ordem = { col: "total", dir: -1 };
 
-    function render() {
-      const linhas = visiveis();
-      if (state.id && !linhas.some((tipo) => tipo.id === state.id)) state.id = null;
-      document.getElementById("contagem").textContent = linhas.length + " de " + tipos.length + " tipos. A quantidade é a de serviços.";
-      document.getElementById("lista").innerHTML = linhas.length
-        ? linhas.map((tipo) => `<button type="button" class="linha grade${tipo.id === state.id ? " on" : ""}" data-id="${tipo.id}">
-            <b>${esc(tipo.id)} · ${esc(tipo.nome)}</b>
-            <span class="n">${tipo.os}</span>
-            <span class="n">${brl.format(tipo.pecas)}</span>
-            <span class="n">${brl.format(tipo.servicos)}</span>
-            <span class="n">${brl.format(tipo.total)}</span>
-          </button>`).join("")
-        : '<div class="vazio">Nenhum tipo com esse filtro.</div>';
-      const tipo = tipos.find((item) => item.id === state.id);
-      document.getElementById("detalhe").innerHTML = tipo
-        ? `<div class="detalhe">
-            <div><span>Tipo</span><b>${esc(tipo.id)} · ${esc(tipo.nome)}</b></div>
-            <div><span>Total</span><b>${brl.format(tipo.total)}</b></div>
-            <div><span>Margem das peças</span><b>${esc(tipo.margemPecas)}</b></div>
-            <div><span>Margem dos serviços</span><b>${esc(tipo.margemServicos)}</b></div>
-          </div>`
-        : "";
-    }
-
-    document.getElementById("q").addEventListener("input", (event) => {
-      state.q = event.target.value;
-      render();
-    });
-    document.getElementById("lista").addEventListener("click", (event) => {
-      const botao = event.target.closest("[data-id]");
-      if (!botao) return;
-      state.id = state.id === botao.dataset.id ? null : botao.dataset.id;
-      render();
-    });
-    render();
-  </script>
+function esc(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function visiveis() {
+  const q = document.getElementById("busca").value.trim().toLocaleLowerCase("pt-BR");
+  const lista = tipos.filter((t) => {
+    if (filtro && t.id !== filtro) return false;
+    if (!q) return true;
+    return (t.id + " " + t.nome).toLocaleLowerCase("pt-BR").includes(q);
+  });
+  const col = ordem.col;
+  const dir = ordem.dir;
+  return lista.sort((a, b) => {
+    if (a[col] < b[col]) return -dir;
+    if (a[col] > b[col]) return dir;
+    return 0;
+  });
+}
+function render() {
+  document.getElementById("maior").classList.toggle("on", filtro === "V1");
+  document.getElementById("tipos").innerHTML = tipos.map((t) =>
+    `<button type="button" class="${filtro === t.id ? "on" : ""}" data-id="${t.id}"><span class="who">${esc(t.id)} · ${esc(t.nome)}</span><span class="qtd">${t.os}</span><span class="meta">${brl.format(t.total)}</span><div class="meter"><i style="width:${(t.total / maxTotal) * 100}%"></i></div></button>`
+  ).join("");
+  const grade = document.getElementById("tipos-barra");
+  grade.style.gridTemplateColumns = `repeat(${tipos.length}, minmax(0, 1fr))`;
+  grade.innerHTML = tipos.map((t) =>
+    `<button type="button" class="${filtro === t.id ? "on" : ""}" data-id="${t.id}" title="${esc(t.id)} · ${esc(t.nome)} · ${brl.format(t.total)}"><b>${t.os}</b><div class="bar" style="height:${Math.max(8, (t.total / maxTotal) * 150)}px"></div><span>${t.id}</span></button>`
+  ).join("");
+  document.querySelectorAll("thead button").forEach((b) => b.classList.toggle("on", b.dataset.col === ordem.col));
+  const rows = visiveis();
+  document.getElementById("linhas").innerHTML = rows.map((t) => {
+    const linha = `<tr data-id="${t.id}" class="${aberto === t.id ? "aberta" : ""}"><td><span class="tipo">${t.id}</span></td><td>${esc(t.nome)}</td><td class="n">${t.os}</td><td class="n">${brl.format(t.pecas)}</td><td class="n">${brl.format(t.servicos)}</td><td class="n">${brl.format(t.total)}</td></tr>`;
+    if (aberto !== t.id) return linha;
+    return linha + `<tr class="detalhe"><td colspan="6"><strong>${esc(t.id)} · ${esc(t.nome)}</strong><br>Peças ${brl.format(t.pecas)} · margem ${esc(t.margemPecas)}<br>Serviços ${brl.format(t.servicos)} · margem ${esc(t.margemServicos)}<br>O.S. de serviço: ${t.os}. A quantidade é a do bloco Serviços.</td></tr>`;
+  }).join("");
+  const busca = document.getElementById("busca").value.trim();
+  document.getElementById("contagem").textContent = rows.length + (rows.length === 1 ? " tipo" : " tipos") + (filtro ? " · " + filtro : "") + (busca ? " · “" + busca + "”" : "");
+  document.getElementById("rodape").textContent = "Fonte: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 15/12/2026. Lido em 15/12/2026. Peças R$ 206.465,56 (margem R$ 57.388,70 · 27,80% · 53 O.S.). Serviços R$ 113.012,40 (margem R$ 75.185,28 · 66,53% · 68 O.S.). Esse relatório não lista o código de cada nota.";
+}
+function escolher(id) {
+  filtro = filtro === id ? null : id;
+  render();
+}
+document.getElementById("tipos").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-id]");
+  if (b) escolher(b.dataset.id);
+});
+document.getElementById("tipos-barra").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-id]");
+  if (b) escolher(b.dataset.id);
+});
+document.getElementById("maior").addEventListener("click", () => escolher("V1"));
+document.getElementById("busca").addEventListener("input", render);
+document.getElementById("limpar").addEventListener("click", () => {
+  filtro = null;
+  aberto = null;
+  document.getElementById("busca").value = "";
+  render();
+});
+document.querySelector("thead").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (ordem.col === b.dataset.col) ordem.dir *= -1;
+  else { ordem.col = b.dataset.col; ordem.dir = b.dataset.col === "nome" || b.dataset.col === "id" ? 1 : -1; }
+  render();
+});
+document.getElementById("linhas").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-id]");
+  if (!tr) return;
+  aberto = aberto === tr.dataset.id ? null : tr.dataset.id;
+  render();
+});
+render();
+</script>
 </body>
 </html>
