@@ -1009,6 +1009,10 @@
       pushTimer = setTimeout(() => { syncNow(); }, 400);
     }
 
+    function combineWith(other) {
+      return dropTests(mergeStores(dropTests(store), other));
+    }
+
     async function syncNow() {
       if (syncing) {
         schedulePush();
@@ -1017,7 +1021,7 @@
       syncing = true;
       try {
         let remote = await fetchRemote();
-        let merged = dropTests(mergeStores(dropTests(store), remote.doc));
+        let merged = combineWith(remote.doc);
         let guard = 0;
         while (storeSignature(merged) !== storeSignature(remote.doc) && guard < 3) {
           const ok = await patchRemote(merged, remote.rev);
@@ -1027,9 +1031,12 @@
             break;
           }
           remote = await fetchRemote();
-          merged = dropTests(mergeStores(merged, remote.doc));
+          merged = combineWith(remote.doc);
           guard += 1;
         }
+        const sent = merged;
+        merged = combineWith(sent);
+        const needsPush = storeSignature(merged) !== storeSignature(sent);
         const changed = storeSignature(store) !== storeSignature(merged);
         store = merged;
         remoteRev = remote.rev;
@@ -1038,6 +1045,7 @@
         syncState = "live";
         if (changed) renderFromSync();
         else renderLive();
+        if (needsPush) schedulePush();
       } catch (error) {
         syncState = "error";
         renderLive();
@@ -1363,8 +1371,9 @@
           (state.gap && state.gap.quadro === state.quadro && state.gap.loc === slot.loc);
         const outs = slot.items.map((item) => store.outs[item.id]).filter(Boolean);
         const cls = ["slot", slot.items.length ? "" : "empty", outs.length ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
-        const code = slot.items[0] ? (slot.items[0].code || "Sem código") : "Vaga";
-        const extra = slot.items.length > 1 ? " +" + (slot.items.length - 1) : "";
+        const ordered = slot.items.slice().sort((a, b) => (a.custom === b.custom ? 0 : a.custom ? -1 : 1));
+        const code = ordered.length ? (ordered[0].code || "Sem código") : "Vaga";
+        const extra = ordered.length > 1 ? " +" + (ordered.length - 1) : "";
         const act = slot.items.length === 1 ? "pick" : (slot.items.length ? "multi" : "gap");
         html += '<button type="button" class="' + cls + '" data-act="' + act + '" data-quadro="' + esc(state.quadro) +
           '" data-loc="' + esc(slot.loc) + '"' +
@@ -1559,13 +1568,13 @@
 
       const itemEarly = byId.get(state.selected);
       if (state.form === "add" || (state.form === "edit" && itemEarly)) {
-        const values = state.form === "edit" ? itemEarly : {
+        const values = state.form === "edit" ? itemEarly : Object.assign({
           quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "",
           loc: (state.gap && state.gap.loc) || "",
           code: "",
           desc: "",
           who: ""
-        };
+        }, state.draft || {});
         root.innerHTML = "<h2>" + (state.form === "edit" ? "Alterar cadastro" : "Incluir ferramenta") + "</h2>" +
           toolForm(values) +
           '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
@@ -1715,8 +1724,18 @@
       }
     });
     document.getElementById("detail").addEventListener("click", onAction);
+    document.getElementById("detail").addEventListener("input", (event) => {
+      if (!event.target.id || event.target.id.indexOf("f-") !== 0) return;
+      state.draft = {
+        quadro: fieldValue("f-quadro"),
+        loc: fieldValue("f-loc"),
+        code: fieldValue("f-code"),
+        desc: fieldValue("f-desc"),
+        who: fieldValue("f-who")
+      };
+    });
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || event.target.id === "f-who" || event.target.id === "f-desc")) {
+      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || event.target.id === "f-who" || event.target.id === "f-desc" || event.target.id === "f-code" || event.target.id === "f-loc" || event.target.id === "f-quadro")) {
         event.preventDefault();
         if (event.target.id === "who" || event.target.id === "os") checkout();
         else if (state.editLogId) saveLogEntry();
@@ -1749,6 +1768,7 @@
         state.form = null;
         render();
       } else if (act === "add") {
+        state.draft = null;
         state.form = "add";
         state.confirmRemove = false;
         state.archive = false;
@@ -1765,6 +1785,7 @@
         detailKey = "";
         render();
       } else if (act === "cancel-form") {
+        state.draft = null;
         state.form = null;
         state.error = "";
         state.ok = false;
@@ -1907,9 +1928,11 @@
       const desc = fieldValue("f-desc");
       const who = fieldValue("f-who");
       if (!quadro || !loc || (!code && !desc)) {
+        state.draft = { quadro, loc, code, desc, who };
         showFormError("Informe o quadro, a posição e o código ou a descrição.");
         return;
       }
+      state.draft = null;
       if (state.form === "edit") {
         const current = byId.get(state.selected);
         if (!current) return;
