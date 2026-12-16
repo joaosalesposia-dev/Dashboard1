@@ -1542,10 +1542,10 @@
       html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
       html += "</div>";
       html += '<div class="kpis" style="margin-bottom:14px">';
-      html += kpi("Envios à fábrica", count("envio_fabrica"));
-      html += kpi("Retornos", count("retorno_fabrica"));
+      html += kpi("Total enviado à fábrica", count("envio_fabrica"));
+      html += kpi("Retorno da fábrica", count("retorno_fabrica"));
       html += kpi("Scrap", count("scrap"));
-      html += kpi("Em aberto agora", open);
+      html += kpi("Enviado à fábrica", open);
       html += kpi("Cadastro alterado", count("inclusao") + count("exclusao") + count("alteracao"));
       html += "</div>";
       if (ranking.length) {
