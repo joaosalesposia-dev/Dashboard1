@@ -1539,9 +1539,9 @@
     function toolForm(values) {
       const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
       const options = quadros.map((quadro) => '<option value="' + esc(quadro) + '"></option>').join("");
-      const local = values.quadro || values.campo || "";
+      const local = values.quadro || values.campo || "PG";
       return '<div class="form-grid">' +
-        '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="Prateleira / local — ex. PG 01" autocomplete="off" /></label>' +
+        '<label>Local <span style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">(opcional — padrão PG; altere o nome se precisar)</span><input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="PG ou outro nome de prateleira" autocomplete="off" /></label>' +
         '<datalist id="quadros-list">' + options + "</datalist>" +
         '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" placeholder="Posição" inputmode="numeric" autocomplete="off" /></label>' +
         '<label>OS<input id="f-os" value="' + esc(values.os || "") + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
@@ -1593,8 +1593,8 @@
       const itemEarly = byId.get(state.selected);
       if (state.form === "add" || (state.form === "edit" && itemEarly)) {
         const values = state.form === "edit" ? itemEarly : Object.assign({
-          campo: (state.gap && state.gap.quadro) || (itemEarly && (itemEarly.campo || itemEarly.quadro)) || state.quadro || "",
-          quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "",
+          campo: (state.gap && state.gap.quadro) || (itemEarly && (itemEarly.campo || itemEarly.quadro)) || state.quadro || "PG",
+          quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "PG",
           loc: (state.gap && state.gap.loc) || "",
           os: "",
           code: "",
@@ -1973,7 +1973,8 @@
     }
 
     function saveTool() {
-      const quadro = fieldValue("f-quadro");
+      // Local fica disponível para renomear depois; se vazio, usa PG (Prateleiras).
+      const quadro = fieldValue("f-quadro") || "PG";
       const loc = fieldValue("f-loc");
       const os = fieldValue("f-os");
       const code = fieldValue("f-code");
@@ -1982,10 +1983,10 @@
       const consultor = fieldValue("f-consultor");
       const garantista = fieldValue("f-garantista");
       const campo = quadro;
-      const draft = { quadro, campo, loc, os, code, desc, mecanico, consultor, garantista, who: garantista };
-      if (!quadro || !loc || !os || !code || !desc || !mecanico || !consultor || !garantista) {
+      const draft = { quadro: fieldValue("f-quadro"), campo: fieldValue("f-quadro"), loc, os, code, desc, mecanico, consultor, garantista, who: garantista };
+      if (!loc || !os || !code || !desc || !mecanico || !consultor || !garantista) {
         state.draft = draft;
-        showFormError("Preencha Local, Posição, OS, Número da peça, Descrição, Mecânico, Consultor e Garantista responsável.");
+        showFormError("Preencha Posição, OS, Número da peça, Descrição, Mecânico, Consultor e Garantista responsável. Local é opcional (padrão PG).");
         return;
       }
       state.draft = null;
