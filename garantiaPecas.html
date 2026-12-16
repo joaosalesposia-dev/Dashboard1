@@ -713,6 +713,8 @@
     }
 
     function decorate(item) {
+      item.campo = item.campo || item.quadro || "";
+      if (!item.quadro && item.campo) item.quadro = item.campo;
       const info = meta(item.quadro);
       item.label = info.label;
       item.note = info.note;
@@ -721,10 +723,21 @@
       item.code = item.code || "";
       item.desc = item.desc || "";
       item.loc = String(item.loc || "");
-      item.blob = norm(item.code + " " + item.desc + " " + item.quadro + " " + item.loc + " " + info.label + " " + info.note);
+      item.mecanico = item.mecanico || "";
+      item.os = item.os || "";
+      item.garantista = item.garantista || "";
+      item.blob = norm([
+        item.code, item.desc, item.quadro, item.campo, item.loc, info.label, info.note,
+        item.mecanico, item.os, item.garantista
+      ].join(" "));
       item.compact = norm(item.code).replace(/[^a-z0-9]/g, "");
       item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
       return item;
+    }
+
+    function nextLoc(quadro) {
+      const nums = (byQuadro.get(quadro) || []).map((item) => Number(item.loc)).filter((n) => Number.isFinite(n));
+      return String(nums.length ? Math.max(...nums) + 1 : 1);
     }
 
     function rebuild() {
@@ -1137,13 +1150,16 @@
         at: new Date().toISOString(),
         rev: Date.now(),
         who: who || "",
-        os: os || "",
+        os: os || item.os || "",
         toolId: item.id,
         quadro: item.quadro,
+        campo: item.campo || item.quadro || "",
         label: item.label || meta(item.quadro).label,
         loc: item.loc,
         code: item.code || "",
-        desc: item.desc || ""
+        desc: item.desc || "",
+        mecanico: item.mecanico || "",
+        garantista: item.garantista || who || ""
       });
       store.log = store.log.slice(0, 5000);
     }
@@ -1158,7 +1174,10 @@
         }
         if (state.logTipo !== "todas" && entry.tipo !== state.logTipo) return false;
         if (!query) return true;
-        return norm([entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.tipo, TIPOS[entry.tipo]].join(" ")).includes(query);
+        return norm([
+          entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.campo,
+          entry.mecanico, entry.garantista, entry.tipo, TIPOS[entry.tipo]
+        ].join(" ")).includes(query);
       });
     }
 
@@ -1216,7 +1235,10 @@
     }
 
     function place(item) {
-      return item.label + (item.note ? " · " + item.note : "") + ", posição " + item.loc;
+      return (item.campo || item.label) + (item.note ? " · " + item.note : "") +
+        ", posição " + item.loc +
+        (item.code ? ", peça " + item.code : "") +
+        (item.os ? ", OS " + item.os : "");
     }
 
     function renderChips() {
@@ -1314,9 +1336,14 @@
       const side = out
         ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + '</b><span class="tag out">Remessa ' + esc(out.os || "—") + "</span></span>"
         : '<span class="tag">Em estoque</span>';
+      const sub = [
+        item.mecanico ? "Mecânico " + item.mecanico : "",
+        item.os ? "OS " + item.os : "",
+        item.garantista ? "Garantista " + item.garantista : ""
+      ].filter(Boolean).join(" · ") || item.desc || "Sem descrição";
       return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
-        '<span class="loc">' + esc(item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
-        "<span><b>" + esc(item.code || "Sem código") + '</b><span class="desc">' + esc(item.desc || "Sem descrição") + "</span></span>" +
+        '<span class="loc">' + esc(item.campo || item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
+        "<span><b>" + esc(item.code || "Sem número") + '</b><span class="desc">' + esc(sub) + "</span></span>" +
         side + "</button>";
     }
 
@@ -1455,7 +1482,7 @@
         Object.entries(TIPOS).map(([value, label]) =>
           '<option value="' + value + '"' + (state.logTipo === value ? " selected" : "") + ">" + label + "</option>"
         ).join("") + "</select></label>";
-      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Responsável, remessa, código ou local" /></label>';
+      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Campo, peça, mecânico, OS ou garantista" /></label>';
       html += '<button type="button" class="ghost" data-act="print">Imprimir</button>';
       html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
       html += "</div>";
@@ -1467,7 +1494,7 @@
       html += kpi("Cadastro alterado", count("inclusao") + count("exclusao") + count("alteracao"));
       html += "</div>";
       if (ranking.length) {
-        html += '<h3>Quem mais retirou no período</h3><div class="who-bars">';
+        html += '<h3>Quem mais enviou à fábrica no período</h3><div class="who-bars">';
         ranking.forEach(([name, total]) => {
           html += '<div class="who-bar"><b>' + esc(name) + '</b><i style="width:' + Math.round((total / max) * 100) + '%"></i><span>' + total + "</span></div>";
         });
@@ -1477,11 +1504,14 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada envio à fábrica, scrap e retorno passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Responsável</th><th>Remessa / processo</th><th>Local</th><th>Código</th><th>Descrição</th><th class="no-print"></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Campo</th><th>Número da peça</th><th>Mecânico</th><th>OS</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
-          "</td><td>" + esc(entry.who || "—") + "</td><td>" + esc(entry.os || "—") + "</td><td>" + esc((entry.label || entry.quadro) + " · " + entry.loc) +
-          "</td><td>" + esc(entry.code || "—") + "</td><td>" + esc(entry.desc || "—") +
+          "</td><td>" + esc(entry.campo || entry.label || entry.quadro || "—") +
+          "</td><td>" + esc(entry.code || "—") +
+          "</td><td>" + esc(entry.mecanico || "—") +
+          "</td><td>" + esc(entry.os || "—") +
+          "</td><td>" + esc(entry.garantista || entry.who || "—") +
           '</td><td class="no-print"><button type="button" class="ghost" data-act="edit-log" data-id="' + esc(entry.id) + '">Corrigir</button></td></tr>';
       });
       html += "</tbody></table></div>";
@@ -1507,14 +1537,16 @@
     function toolForm(values) {
       const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
       const options = quadros.map((quadro) => '<option value="' + esc(quadro) + '"></option>').join("");
+      const campo = values.campo || values.quadro || "";
       return '<div class="form-grid">' +
-        '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(values.quadro || "") + '" placeholder="PR1, Garantia, Quarentena…" /></label>' +
+        '<label>Campo<input id="f-campo" list="quadros-list" value="' + esc(campo) + '" placeholder="Campo / local no estoque" autocomplete="off" /></label>' +
         '<datalist id="quadros-list">' + options + "</datalist>" +
-        '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" inputmode="numeric" /></label>' +
-        '<label>Código<input id="f-code" value="' + esc(values.code || "") + '" /></label>' +
-        '<label>Descrição<input id="f-desc" value="' + esc(values.desc || "") + '" /></label>' +
-        '<label>Responsável<input id="f-who" list="people" value="' + esc(values.who || "") + '" placeholder="Quem registrou" autocomplete="off" /></label>' +
+        '<label>Número da peça<input id="f-code" value="' + esc(values.code || "") + '" placeholder="Número da peça" autocomplete="off" /></label>' +
+        '<label>Mecânico<input id="f-mecanico" list="people" value="' + esc(values.mecanico || "") + '" placeholder="Mecânico" autocomplete="off" /></label>' +
+        '<label>OS<input id="f-os" value="' + esc(values.os || "") + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
+        '<label>Garantista responsável<input id="f-garantista" list="people" value="' + esc(values.garantista || values.who || "") + '" placeholder="Garantista responsável" autocomplete="off" /></label>' +
         '<datalist id="people">' + people + "</datalist>" +
+        '<input type="hidden" id="f-loc" value="' + esc(values.loc || "") + '" />' +
         "</div>" +
         '<button type="button" class="act" data-act="save-tool">' + (state.form === "edit" ? "Salvar alteração" : "Registrar entrada") + "</button>" +
         '<button type="button" class="ghost" data-act="cancel-form" style="margin-top:8px">Cancelar</button>';
@@ -1537,28 +1569,33 @@
         root.innerHTML = "<h2>Corrigir lançamento</h2>" +
           '<p class="fine">' + esc(TIPOS[editing.tipo] || editing.tipo) + " · " + esc(whenLabel(editing.at)) + "</p>" +
           '<div class="form-grid">' +
-          '<label>Responsável<input id="log-who" list="people" value="' + esc(editing.who || "") + '" autocomplete="off" /></label>' +
-          '<label>Remessa / processo<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
+          '<label>Campo<input id="log-campo" value="' + esc(editing.campo || editing.quadro || "") + '" autocomplete="off" /></label>' +
+          '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
+          '<label>Mecânico<input id="log-mecanico" list="people" value="' + esc(editing.mecanico || "") + '" autocomplete="off" /></label>' +
+          '<label>OS<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
+          '<label>Garantista responsável<input id="log-who" list="people" value="' + esc(editing.garantista || editing.who || "") + '" autocomplete="off" /></label>' +
           '<datalist id="people">' + people + "</datalist>" +
-          '<label>Local<input id="log-quadro" value="' + esc(editing.quadro || "") + '" /></label>' +
-          '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" /></label>' +
-          '<label>Código<input id="log-code" value="' + esc(editing.code || "") + '" /></label>' +
-          '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" /></label>' +
+          '<input type="hidden" id="log-quadro" value="' + esc(editing.quadro || editing.campo || "") + '" />' +
+          '<input type="hidden" id="log-loc" value="' + esc(editing.loc || "") + '" />' +
+          '<input type="hidden" id="log-desc" value="' + esc(editing.desc || "") + '" />' +
           "</div>" +
           '<button type="button" class="act" data-act="save-log">Salvar correção</button>' +
           '<button type="button" class="ghost" data-act="cancel-log" style="margin-top:8px">Cancelar</button>' +
           '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>" +
-          '<p class="foot">A correção fica neste lançamento. Se a peça ainda estiver em uso com o nome anterior, esse nome também é atualizado.</p>';
+          '<p class="foot">A correção fica neste lançamento. Se a peça ainda estiver na fábrica com o nome anterior, esse nome também é atualizado.</p>';
         return;
       }
 
       const itemEarly = byId.get(state.selected);
       if (state.form === "add" || (state.form === "edit" && itemEarly)) {
         const values = state.form === "edit" ? itemEarly : Object.assign({
+          campo: (state.gap && state.gap.quadro) || (itemEarly && (itemEarly.campo || itemEarly.quadro)) || state.quadro || "",
           quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "",
           loc: (state.gap && state.gap.loc) || "",
           code: "",
-          desc: "",
+          mecanico: "",
+          os: "",
+          garantista: "",
           who: ""
         }, state.draft || {});
         root.innerHTML = "<h2>" + (state.form === "edit" ? "Alterar cadastro" : "Entrada de peça") + "</h2>" +
@@ -1589,15 +1626,21 @@
       const others = sameCode(item);
       const related = cited(item);
       const people = store.people.map((name) => "<option value=\"" + esc(name) + "\"></option>").join("");
-      let html = "<h2>" + esc(item.label) + "</h2>";
-      html += '<div class="where"><div><span>Local</span><strong>' + esc(item.label) + "</strong></div><div><span>Posição</span><strong>" +
-        esc(item.loc) + "</strong></div></div>";
+      let html = "<h2>" + esc(item.code || item.label) + "</h2>";
+      html += '<div class="where">' +
+        '<div><span>Campo</span><strong>' + esc(item.campo || item.label) + "</strong></div>" +
+        '<div><span>Número da peça</span><strong>' + esc(item.code || "—") + "</strong></div>" +
+        "</div>";
+      html += '<div class="where" style="margin-top:8px">' +
+        '<div><span>Mecânico</span><strong>' + esc(item.mecanico || "—") + "</strong></div>" +
+        '<div><span>OS</span><strong>' + esc(item.os || "—") + "</strong></div>" +
+        "</div>";
+      html += '<div class="codebox" style="margin-top:8px"><span>Garantista responsável</span><strong>' + esc(item.garantista || "—") + "</strong></div>";
       if (item.note) html += '<p class="fine" style="margin:8px 0 0">' + esc(item.note) + "</p>";
-      html += '<div class="codebox" style="margin-top:8px"><span>Código</span><strong>' + esc(item.code || "Sem código") + "</strong></div>";
-      html += '<p class="desc">' + esc(item.desc || "Sem descrição") + "</p>";
       html += '<div class="links"><button type="button" class="ghost" data-act="copy">Copiar localização</button>';
       if (state.q.trim() || view() !== "map") html += '<button type="button" class="ghost" data-act="board">Mostrar no local</button>';
       html += "</div>";
+
 
       const spot = (byQuadro.get(item.quadro) || []).filter((other) => other.loc === item.loc && other.id !== item.id);
       if (spot.length) {
@@ -1636,7 +1679,7 @@
         html += '<button type="button" class="act" data-act="checkout">Enviar à fábrica</button>';
         html += '<button type="button" class="danger-btn" data-act="scrap" style="margin-top:8px">Scrap</button>';
       }
-      html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar local, posição ou descrição</button>';
+      html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar entrada (campo, peça, mecânico, OS, garantista)</button>';
       if (state.confirmRemove) {
         html += '<button type="button" class="danger-btn" data-act="remove">Confirmar remoção do estoque</button>';
       } else {
@@ -1716,15 +1759,19 @@
     document.getElementById("detail").addEventListener("input", (event) => {
       if (!event.target.id || event.target.id.indexOf("f-") !== 0) return;
       state.draft = {
-        quadro: fieldValue("f-quadro"),
+        campo: fieldValue("f-campo"),
+        quadro: fieldValue("f-campo"),
         loc: fieldValue("f-loc"),
         code: fieldValue("f-code"),
-        desc: fieldValue("f-desc"),
-        who: fieldValue("f-who")
+        mecanico: fieldValue("f-mecanico"),
+        os: fieldValue("f-os"),
+        garantista: fieldValue("f-garantista"),
+        who: fieldValue("f-garantista")
       };
     });
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || event.target.id === "f-who" || event.target.id === "f-desc" || event.target.id === "f-code" || event.target.id === "f-loc" || event.target.id === "f-quadro")) {
+      const formIds = ["f-campo", "f-code", "f-mecanico", "f-os", "f-garantista", "f-loc"];
+      if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || formIds.indexOf(event.target.id) >= 0 || String(event.target.id || "").indexOf("log-") === 0)) {
         event.preventDefault();
         if (event.target.id === "who" || event.target.id === "os") checkout();
         else if (state.editLogId) saveLogEntry();
@@ -1913,17 +1960,26 @@
     }
 
     function saveTool() {
-      const quadro = fieldValue("f-quadro");
-      const loc = fieldValue("f-loc");
+      const campo = fieldValue("f-campo");
       const code = fieldValue("f-code");
-      const desc = fieldValue("f-desc");
-      const who = fieldValue("f-who");
-      if (!quadro || !loc || (!code && !desc)) {
-        state.draft = { quadro, loc, code, desc, who };
-        showFormError("Informe o local, a posição e o código ou a descrição.");
+      const mecanico = fieldValue("f-mecanico");
+      const os = fieldValue("f-os");
+      const garantista = fieldValue("f-garantista");
+      const quadro = campo;
+      let loc = fieldValue("f-loc");
+      if (!loc) {
+        if (state.gap && state.gap.quadro === quadro) loc = state.gap.loc;
+        else if (state.form === "edit" && byId.get(state.selected)) loc = byId.get(state.selected).loc;
+        else loc = nextLoc(quadro);
+      }
+      const draft = { campo, quadro, loc, code, mecanico, os, garantista, who: garantista };
+      if (!campo || !code || !mecanico || !os || !garantista) {
+        state.draft = draft;
+        showFormError("Preencha Campo, Número da peça, Mecânico, OS e Garantista responsável.");
         return;
       }
       state.draft = null;
+      const desc = ["Mecânico " + mecanico, "OS " + os, "Garantista " + garantista].join(" · ");
       if (state.form === "edit") {
         const current = byId.get(state.selected);
         if (!current) return;
@@ -1931,7 +1987,7 @@
           showFormError("Registre o retorno da fábrica antes de mudar o cadastro.");
           return;
         }
-        const next = { quadro, loc, code, desc };
+        const next = { quadro, campo, loc, code, desc, mecanico, os, garantista };
         next.rev = Date.now();
         if (current.custom) {
           const found = (store.added || []).find((entry) => entry.id === current.id);
@@ -1939,8 +1995,9 @@
         } else {
           store.overrides[current.id] = next;
         }
-        pushLog("alteracao", Object.assign({}, current, next, { label: meta(quadro).label }), who);
-        rememberPerson(who);
+        pushLog("alteracao", Object.assign({}, current, next, { label: meta(quadro).label }), garantista, os);
+        rememberPerson(garantista);
+        rememberPerson(mecanico);
         rebuild();
         state.form = null;
         state.quadro = quadro;
@@ -1954,15 +2011,20 @@
       const item = {
         id: "local|" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         quadro,
+        campo,
         loc,
         code,
         desc,
+        mecanico,
+        os,
+        garantista,
         custom: true,
         rev: Date.now()
       };
       store.added.push(item);
-      pushLog("inclusao", Object.assign({ label: meta(quadro).label }, item), who);
-      rememberPerson(who);
+      pushLog("inclusao", Object.assign({ label: meta(quadro).label }, item), garantista, os);
+      rememberPerson(garantista);
+      rememberPerson(mecanico);
       rebuild();
       state.form = null;
       state.selected = item.id;
@@ -2004,18 +2066,25 @@
       if (!entry) return;
       const who = fieldValue("log-who");
       const os = fieldValue("log-os");
-      const quadro = fieldValue("log-quadro");
+      const campo = fieldValue("log-campo") || fieldValue("log-quadro");
+      const quadro = campo || fieldValue("log-quadro");
       const loc = fieldValue("log-loc");
       const code = fieldValue("log-code");
-      const desc = fieldValue("log-desc");
-      if ((entry.tipo === "envio_fabrica" || entry.tipo === "retorno_fabrica" || entry.tipo === "scrap") && !who) {
-        showFormError("Informe o responsável deste lançamento.");
+      const mecanico = fieldValue("log-mecanico");
+      const desc = fieldValue("log-desc") || (mecanico || os || who
+        ? ["Mecânico " + (mecanico || "—"), "OS " + (os || "—"), "Garantista " + (who || "—")].join(" · ")
+        : "");
+      if ((entry.tipo === "envio_fabrica" || entry.tipo === "retorno_fabrica" || entry.tipo === "scrap" || entry.tipo === "inclusao" || entry.tipo === "alteracao") && !who) {
+        showFormError("Informe o garantista responsável deste lançamento.");
         return;
       }
       const oldWho = entry.who || "";
       entry.rev = Date.now();
       entry.who = who;
+      entry.garantista = who;
       entry.os = os;
+      entry.mecanico = mecanico;
+      entry.campo = campo || entry.campo;
       entry.quadro = quadro || entry.quadro;
       entry.label = meta(entry.quadro).label;
       entry.loc = loc;
@@ -2029,6 +2098,7 @@
       if (who) {
         store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who) && norm(name) !== norm(oldWho))].slice(0, 12);
       }
+      if (mecanico) rememberPerson(mecanico);
       saveStore();
       state.editLogId = null;
       state.ok = true;
@@ -2038,17 +2108,16 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Responsável", "Remessa / processo", "Local", "Posição", "Código", "Descrição"]];
+      const rows = [["Data", "Movimento", "Campo", "Número da peça", "Mecânico", "OS", "Garantista responsável"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
           TIPOS[entry.tipo] || entry.tipo,
-          entry.who || "",
-          entry.os || "",
-          entry.label || entry.quadro || "",
-          entry.loc || "",
+          entry.campo || entry.label || entry.quadro || "",
           entry.code || "",
-          entry.desc || ""
+          entry.mecanico || "",
+          entry.os || "",
+          entry.garantista || entry.who || ""
         ]);
       });
       const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(";")).join("\r\n");
