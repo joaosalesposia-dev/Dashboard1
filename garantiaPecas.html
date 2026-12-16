@@ -200,8 +200,8 @@
     .layout {
       min-height: 0;
       display: grid;
-      grid-template-columns: 250px minmax(0, 1fr) 330px;
-      gap: 12px;
+      grid-template-columns: 220px minmax(0, 1fr) 300px;
+      gap: 10px;
     }
 
     .panel {
@@ -210,11 +210,11 @@
       background: linear-gradient(180deg, rgba(228, 235, 243, 0.1), transparent 30%), var(--card);
       box-shadow: inset 0 1px 0 rgba(228, 235, 243, 0.2);
       border: 1px solid var(--line);
-      border-radius: 22px;
+      border-radius: 18px;
       overflow: auto;
     }
 
-    .quadros, .stage, .detail { padding: 12px; }
+    .quadros, .stage, .detail { padding: 10px; }
 
     .group {
       margin: 12px 8px 6px;
@@ -231,12 +231,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       text-align: left;
       border: 1px solid transparent;
       background: transparent;
-      border-radius: 14px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 6px 8px;
       margin-bottom: 2px;
     }
     .qbtn:hover { background: rgba(255, 255, 255, 0.04); }
@@ -244,12 +244,12 @@
       background: rgba(240, 180, 41, 0.14);
       border-color: rgba(240, 180, 41, 0.22);
     }
-    .qbtn b { display: block; font-size: 16px; letter-spacing: -0.02em; }
-    .qbtn small { color: var(--muted); font-size: 11px; }
+    .qbtn b { display: block; font-size: 13px; letter-spacing: -0.02em; }
+    .qbtn small { color: var(--muted); font-size: 10px; }
     .qbtn .n {
       color: var(--accent-2);
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
     }
     .qbtn .uso {
       color: var(--ink);
@@ -264,15 +264,15 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
     .stage-head h2 {
       margin: 0;
-      font-size: 24px;
+      font-size: 18px;
       letter-spacing: -0.03em;
     }
-    .stage-head p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .stage-head p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
 
     .paths {
       display: grid;
@@ -380,22 +380,22 @@
     .slot.dim { opacity: 0.28; }
     .slot:hover { filter: brightness(1.08); }
 
-    .list { display: flex; flex-direction: column; gap: 6px; }
+    .list { display: flex; flex-direction: column; gap: 4px; }
     .row {
       width: 100%;
       text-align: left;
       display: grid;
-      grid-template-columns: 118px minmax(0, 1fr) auto;
-      gap: 10px;
+      grid-template-columns: 96px minmax(0, 1fr) auto;
+      gap: 8px;
       align-items: center;
       background: var(--shell);
       border: 1px solid transparent;
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 12px;
+      padding: 7px 9px;
     }
     .row.on { border-color: rgba(240, 180, 41, 0.45); background: rgba(240, 180, 41, 0.08); }
-    .row .loc { font-weight: 800; font-size: 13px; letter-spacing: -0.02em; }
-    .row .loc span, .row .desc { display: block; color: var(--muted); font-weight: 600; font-size: 12px; }
+    .row .loc { font-weight: 800; font-size: 12px; letter-spacing: -0.02em; }
+    .row .loc span, .row .desc { display: block; color: var(--muted); font-weight: 600; font-size: 11px; }
     .row .desc {
       white-space: nowrap;
       overflow: hidden;
@@ -403,8 +403,8 @@
     }
     .tag {
       border-radius: 999px;
-      padding: 4px 8px;
-      font-size: 11px;
+      padding: 3px 7px;
+      font-size: 10px;
       font-weight: 800;
       background: rgba(240, 180, 41, 0.15);
       color: var(--accent-2);
@@ -439,79 +439,80 @@
     .block { margin-bottom: 16px; }
     .block h3 { margin: 0 0 8px; font-size: 14px; }
 
-    .detail h2 { margin: 4px 0 8px; font-size: 16px; letter-spacing: -0.03em; }
+    .detail h2 { margin: 2px 0 6px; font-size: 14px; letter-spacing: -0.03em; }
     .where {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 6px;
     }
     .where div, .codebox {
       background: var(--shell);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 8px 9px;
       border: 1px solid var(--line);
     }
     .where span, .codebox span, .fine {
       color: var(--muted);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .where strong {
       display: block;
-      margin-top: 4px;
-      font-size: 48px;
-      line-height: 1;
-      letter-spacing: -0.04em;
+      margin-top: 3px;
+      font-size: 16px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      word-break: break-word;
     }
     .codebox strong {
       display: block;
-      margin-top: 4px;
-      font-size: 15px;
+      margin-top: 3px;
+      font-size: 13px;
       word-break: break-word;
     }
     .desc {
-      margin: 10px 0;
-      font-size: 14px;
-      line-height: 1.4;
+      margin: 6px 0;
+      font-size: 12px;
+      line-height: 1.35;
     }
-    .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .links { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
     .links button, .ghost {
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.03);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--accent-2);
     }
     label.who {
       display: block;
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 6px;
+      font-size: 11px;
       color: var(--muted);
       font-weight: 700;
     }
     label.who input {
       display: block;
       width: 100%;
-      margin-top: 6px;
+      margin-top: 4px;
       border: 1px solid var(--line);
       background: var(--shell);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
       outline: none;
     }
     label.who input:focus { border-color: rgba(240, 180, 41, 0.45); }
     .act {
       width: 100%;
-      margin-top: 10px;
+      margin-top: 8px;
       border: 0;
-      border-radius: 14px;
-      padding: 12px;
-      font-size: 15px;
+      border-radius: 12px;
+      padding: 9px;
+      font-size: 13px;
       font-weight: 800;
       background: linear-gradient(160deg, #f8dc8a, #c8922a);
       color: var(--ink);
@@ -527,38 +528,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin: 10px 0;
-      font-size: 13px;
+      gap: 6px;
+      margin: 8px 0;
+      font-size: 12px;
       font-weight: 700;
     }
     .empty-detail {
       color: var(--muted);
-      padding: 18px 8px;
-      line-height: 1.45;
-      font-size: 14px;
+      padding: 12px 6px;
+      line-height: 1.4;
+      font-size: 12px;
     }
     .foot {
-      margin-top: 12px;
+      margin-top: 8px;
       color: var(--muted);
-      font-size: 11px;
-      line-height: 1.4;
+      font-size: 10px;
+      line-height: 1.35;
     }
-    .form-grid { display: grid; gap: 8px; margin-top: 8px; }
+    .form-grid { display: grid; gap: 6px; margin-top: 6px; }
     .form-grid label, .archive-tools label {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       font-weight: 700;
     }
     .form-grid input, .archive-tools input, .archive-tools select {
       width: 100%;
-      margin-top: 4px;
+      margin-top: 3px;
       border: 1px solid var(--line);
       background: var(--shell);
       color: var(--text);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
       outline: none;
       font-family: inherit;
     }
@@ -567,12 +568,13 @@
     }
     .danger-btn {
       width: 100%;
-      margin-top: 8px;
+      margin-top: 6px;
       border: 1px solid rgba(255, 93, 115, 0.5);
       background: transparent;
       color: #ffb3be;
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
+      font-size: 12px;
       font-weight: 800;
     }
     .archive-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: end; }
