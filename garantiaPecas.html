@@ -1406,6 +1406,7 @@
       const multis = [];
       const gaps = [];
       const missingCode = itens.filter((item) => !item.code);
+      const missingQtd = itens.filter((item) => !item.qtd);
       quadros.forEach((quadro) => {
         const byLoc = new Map();
         (byQuadro.get(quadro) || []).forEach((item) => {
@@ -1418,12 +1419,23 @@
         gapsOf(quadro).forEach((loc) => gaps.push({ quadro, loc }));
       });
 
-      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Códigos repetidos, posições compartilhadas, vagas e peças sem código.</p></div></div>';
+      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Códigos repetidos, posições compartilhadas, vagas, peças sem código e lançamentos sem quantidade.</p></div></div>';
       html += '<div class="kpis" style="margin-bottom:14px">';
       html += kpi("Códigos em mais de um lugar", parts.length, false);
       html += kpi("Posições com várias peças", multis.length, false);
       html += kpi("Vagas no intervalo", gaps.length, false);
       html += kpi("Sem código", missingCode.length, false);
+      html += kpi("Sem quantidade", missingQtd.length, false);
+      html += "</div>";
+
+      html += '<div class="block"><h3>Peças sem quantidade</h3>';
+      if (!missingQtd.length) html += '<p class="muted">Todas as peças no estoque têm quantidade.</p>';
+      else html += '<p class="muted">Lançadas antes do campo Quantidade. Abra cada uma e informe a quantidade.</p>';
+      missingQtd.forEach((item) => {
+        html += '<button type="button" class="issue" data-act="edit-item" data-id="' + esc(item.id) + '"><b>' +
+          esc(item.quadro || item.label) + " · posição " + esc(item.loc) + "</b><span>" +
+          esc(item.code || "Sem código") + (item.desc ? " · " + esc(item.desc) : "") + " · informar quantidade</span></button>";
+      });
       html += "</div>";
 
       html += '<div class="block"><h3>Mesmo código em lugares diferentes</h3>';
@@ -1579,10 +1591,11 @@
         const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
         root.innerHTML = "<h2>Corrigir lançamento</h2>" +
           '<p class="fine">' + esc(TIPOS[editing.tipo] || editing.tipo) + " · " + esc(whenLabel(editing.at)) + "</p>" +
+          (!editing.qtd ? '<p class="fine">Este lançamento ainda não tem quantidade. Preencha Quantidade para completar o dado.</p>' : "") +
           '<div class="form-grid">' +
           '<label>Local<input id="log-quadro" value="' + esc(editing.quadro || editing.campo || "") + '" autocomplete="off" /></label>' +
           '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" autocomplete="off" /></label>' +
-          '<label>Quantidade<input id="log-qtd" value="' + esc(editing.qtd || "") + '" inputmode="numeric" autocomplete="off" /></label>' +
+          '<label>Quantidade<input id="log-qtd" value="' + esc(editing.qtd || "") + '" placeholder="Quantidade" inputmode="numeric" autocomplete="off" /></label>' +
           '<label>OS<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
           '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
           '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" autocomplete="off" /></label>' +
@@ -1594,7 +1607,7 @@
           '<button type="button" class="act" data-act="save-log">Salvar correção</button>' +
           '<button type="button" class="ghost" data-act="cancel-log" style="margin-top:8px">Cancelar</button>' +
           '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>" +
-          '<p class="foot">A correção fica neste lançamento. Se a peça ainda estiver na fábrica com o nome anterior, esse nome também é atualizado.</p>';
+          '<p class="foot">A correção atualiza este lançamento e, se a peça ainda estiver no estoque, também o cadastro (incluindo quantidade). Se estiver na fábrica, o responsável aberto também é atualizado.</p>';
         return;
       }
 
@@ -1613,7 +1626,13 @@
           garantista: "",
           who: ""
         }, state.draft || {});
-        root.innerHTML = "<h2>" + (state.form === "edit" ? "Alterar cadastro" : "Entrada de peça") + "</h2>" +
+        const editTitle = state.form === "edit"
+          ? (!values.qtd ? "Informar quantidade" : "Alterar cadastro")
+          : "Entrada de peça";
+        root.innerHTML = "<h2>" + editTitle + "</h2>" +
+          (state.form === "edit" && !values.qtd
+            ? '<p class="fine">Peça lançada antes do campo Quantidade. Preencha a quantidade e salve para completar o cadastro.</p>'
+            : "") +
           toolForm(values) +
           '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
         return;
@@ -1659,6 +1678,9 @@
         '<div><span>Consultor</span><strong>' + esc(item.consultor || "—") + "</strong></div>" +
         "</div>";
       html += '<div class="codebox" style="margin-top:8px"><span>Garantista responsável</span><strong>' + esc(item.garantista || "—") + "</strong></div>";
+      if (!item.qtd) {
+        html += '<div class="status" style="margin-top:8px"><span class="tag out">Sem quantidade</span><span>Peça lançada antes deste campo. Complete com Informar quantidade.</span></div>';
+      }
       if (item.note) html += '<p class="fine" style="margin:8px 0 0">' + esc(item.note) + "</p>";
       html += '<div class="links"><button type="button" class="ghost" data-act="copy">Copiar localização</button>';
       if (state.q.trim() || view() !== "map") html += '<button type="button" class="ghost" data-act="board">Mostrar no local</button>';
@@ -1702,14 +1724,19 @@
         html += '<button type="button" class="act" data-act="checkout">Enviar à fábrica</button>';
         html += '<button type="button" class="danger-btn" data-act="scrap" style="margin-top:8px">Scrap</button>';
       }
-      html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar entrada</button>';
+      if (!item.qtd) {
+        html += '<button type="button" class="act" data-act="edit" style="margin-top:8px">Informar quantidade</button>';
+        html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar outros dados</button>';
+      } else {
+        html += '<button type="button" class="ghost" data-act="edit" style="margin-top:8px">Alterar entrada</button>';
+      }
       if (state.confirmRemove) {
         html += '<button type="button" class="danger-btn" data-act="remove">Confirmar remoção do estoque</button>';
       } else {
         html += '<button type="button" class="danger-btn" data-act="ask-remove">Remover do estoque</button>';
       }
       html += '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
-      html += '<p class="foot">Envio à fábrica, scrap, retorno e mudança de cadastro entram no Arquivo. Baixe o CSV quando precisar de evidência fora deste computador.</p>';
+      html += '<p class="foot">Envio à fábrica, scrap, retorno e mudança de cadastro entram no Arquivo. Use Alterar entrada ou Auditoria → Sem quantidade para completar peças já lançadas. Baixe o CSV quando precisar de evidência fora deste computador.</p>';
       root.innerHTML = html;
     }
 
@@ -1866,9 +1893,24 @@
       } else if (act === "edit") {
         state.form = "edit";
         state.confirmRemove = false;
+        state.audit = false;
+        state.archive = false;
         state.error = "";
         state.ok = false;
         detailKey = "";
+        render();
+      } else if (act === "edit-item") {
+        state.selected = el.dataset.id;
+        state.gap = null;
+        state.form = "edit";
+        state.confirmRemove = false;
+        state.audit = false;
+        state.archive = false;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        const chosen = byId.get(state.selected);
+        if (chosen) state.quadro = chosen.quadro;
         render();
       } else if (act === "cancel-form") {
         state.draft = null;
@@ -2009,6 +2051,28 @@
       store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
     }
 
+    function patchStockItem(id, fields) {
+      if (!id) return false;
+      const current = byId.get(id);
+      if (!current) return false;
+      const next = Object.assign({}, fields, { rev: Date.now() });
+      if (current.custom) {
+        const found = (store.added || []).find((entry) => entry.id === id);
+        if (!found) return false;
+        Object.assign(found, next);
+      } else {
+        store.overrides[id] = Object.assign({}, store.overrides[id] || {}, next);
+      }
+      return true;
+    }
+
+    function syncLogQtd(toolId, qtd) {
+      if (!toolId || !qtd) return;
+      (store.log || []).forEach((entry) => {
+        if (entry.toolId === toolId && !entry.qtd) entry.qtd = qtd;
+      });
+    }
+
     function saveTool() {
       // Local fica disponível para renomear depois; se vazio, usa PG (Prateleiras).
       const quadro = fieldValue("f-quadro") || "PG";
@@ -2036,18 +2100,11 @@
       if (state.form === "edit") {
         const current = byId.get(state.selected);
         if (!current) return;
-        if (isOut(current.id)) {
-          showFormError("Registre o retorno da fábrica antes de mudar o cadastro.");
-          return;
-        }
+        const hadQtd = !!current.qtd;
+        // Permite completar quantidade e demais dados mesmo se a peça estiver na fábrica.
         const next = { quadro, campo, loc, qtd, code, desc, mecanico, consultor, os, garantista };
-        next.rev = Date.now();
-        if (current.custom) {
-          const found = (store.added || []).find((entry) => entry.id === current.id);
-          if (found) Object.assign(found, next);
-        } else {
-          store.overrides[current.id] = next;
-        }
+        patchStockItem(current.id, next);
+        syncLogQtd(current.id, qtd);
         pushLog("alteracao", Object.assign({}, current, next, { label: meta(quadro).label }), garantista, os);
         rememberPerson(garantista);
         rememberPerson(mecanico);
@@ -2056,7 +2113,7 @@
         state.form = null;
         state.quadro = quadro;
         state.ok = true;
-        state.error = "Cadastro atualizado e lançado no arquivo.";
+        state.error = hadQtd ? "Cadastro atualizado e lançado no arquivo." : "Quantidade incluída no cadastro e lançada no arquivo.";
         saveStore();
         detailKey = "";
         render();
@@ -2134,6 +2191,10 @@
         showFormError("Informe o garantista responsável deste lançamento.");
         return;
       }
+      if (qtd && (!/^\d+$/.test(qtd) || Number(qtd) < 1)) {
+        showFormError("Informe a quantidade com um número inteiro maior que zero.");
+        return;
+      }
       const oldWho = entry.who || "";
       entry.rev = Date.now();
       entry.who = who;
@@ -2153,6 +2214,24 @@
         open.who = who;
         if (entry.tipo === "envio_fabrica") open.os = os;
       }
+      if (entry.toolId && byId.has(entry.toolId)) {
+        const patch = {};
+        if (quadro) {
+          patch.quadro = quadro;
+          patch.campo = quadro;
+        }
+        if (loc) patch.loc = loc;
+        if (qtd) patch.qtd = qtd;
+        if (code) patch.code = code;
+        if (desc) patch.desc = desc;
+        if (mecanico) patch.mecanico = mecanico;
+        if (consultor) patch.consultor = consultor;
+        if (who) patch.garantista = who;
+        if (os) patch.os = os;
+        patchStockItem(entry.toolId, patch);
+        syncLogQtd(entry.toolId, qtd);
+        rebuild();
+      }
       if (who) {
         store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who) && norm(name) !== norm(oldWho))].slice(0, 12);
       }
@@ -2161,7 +2240,7 @@
       saveStore();
       state.editLogId = null;
       state.ok = true;
-      state.error = "Lançamento corrigido.";
+      state.error = qtd ? "Lançamento corrigido e quantidade atualizada no cadastro, quando a peça ainda está no estoque." : "Lançamento corrigido.";
       detailKey = "";
       render();
     }
