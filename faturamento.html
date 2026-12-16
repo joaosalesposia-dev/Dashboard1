@@ -250,34 +250,34 @@
       <h1>Faturamento da filial</h1>
       <p class="filial">Filial Várzea Grande-MT · setor de pós-vendas</p>
     </div>
-    <div class="stamp">Lido em 15/12/2026</div>
+    <div class="stamp">Lido em 16/12/2026</div>
   </header>
 
   <section class="hero">
     <article class="card">
       <p class="kicker">Total da filial</p>
-      <p class="big">R$ 319.477,96</p>
-      <p class="money">Notas emitidas · 01/12 a 15/12</p>
+      <p class="big">R$ 331.760,12</p>
+      <p class="money">Notas emitidas · 01/12 a 16/12</p>
     </article>
     <article class="card">
       <p class="kicker">Composição do total</p>
-      <div class="split" aria-hidden="true"><i class="serv" style="width:35.37%"></i><i class="pecas" style="width:64.63%"></i></div>
+      <div class="split" aria-hidden="true"><i class="serv" style="width:34.97%"></i><i class="pecas" style="width:65.03%"></i></div>
       <div class="legend">
-        <span><i class="dot" style="background:#6f97bb"></i>Serviços <b>R$ 113.012,40</b></span>
-        <span><i class="dot" style="background:#d5e6f6"></i>Peças <b>R$ 206.465,56</b></span>
+        <span><i class="dot" style="background:#6f97bb"></i>Serviços <b>R$ 116.020,40</b></span>
+        <span><i class="dot" style="background:#d5e6f6"></i>Peças <b>R$ 215.739,72</b></span>
       </div>
-      <p class="hint" style="margin-top:14px">Peças 64,63% · serviços 35,37%. Margem total R$ 132.573,98 · 41,50%.</p>
+      <p class="hint" style="margin-top:14px">Peças 65,03% · serviços 34,97%. Margem total R$ 137.736,07 · 41,52%.</p>
     </article>
     <div class="side-stats">
       <button class="mini" id="margem" type="button">
         <p class="kicker">Margem</p>
-        <strong>41,50%</strong>
-        <p>R$ 132.573,98 sobre o total.</p>
+        <strong>41,52%</strong>
+        <p>R$ 137.736,07 sobre o total.</p>
       </button>
       <button class="mini" id="maior" type="button">
         <p class="kicker">Maior tipo</p>
         <strong>V1</strong>
-        <p>Serviço a cliente · R$ 150.015,69. Clique para filtrar.</p>
+        <p>Serviço a cliente · R$ 151.723,85. Clique para filtrar.</p>
       </button>
     </div>
   </section>
@@ -285,27 +285,27 @@
   <section class="par">
     <article class="card">
       <p class="kicker">Peças</p>
-      <p class="big">R$ 206.465,56</p>
-      <p class="money">Margem R$ 57.388,70 · 27,80%</p>
-      <p class="hint" style="margin:8px 0 0">53 O.S. com peça</p>
+      <p class="big">R$ 215.739,72</p>
+      <p class="money">Margem R$ 60.022,74 · 27,82%</p>
+      <p class="hint" style="margin:8px 0 0">O bloco de peças não traz a quantidade de O.S.</p>
     </article>
     <article class="card">
       <p class="kicker">Serviços</p>
-      <p class="big">R$ 113.012,40</p>
-      <p class="money">Margem R$ 75.185,28 · 66,53%</p>
-      <p class="hint" style="margin:8px 0 0">68 O.S. de serviço</p>
+      <p class="big">R$ 116.020,40</p>
+      <p class="money">Margem R$ 77.713,33 · 66,98%</p>
+      <p class="hint" style="margin:8px 0 0">70 O.S. no total do relatório</p>
     </article>
   </section>
 
   <section class="stage">
     <article class="card">
       <h2>Por tipo de O.S.</h2>
-      <p class="hint">Clique num tipo para filtrar a lista. O número é a quantidade de O.S. de serviço e a altura é o total.</p>
+      <p class="hint">Clique num tipo para filtrar a lista. O número é a Qtd. Os da coluna total e a altura é o total.</p>
       <div class="cols" id="tipos-barra"></div>
     </article>
     <article class="card">
       <h2>Tipos</h2>
-      <p class="hint">Clique num tipo para ver só ele. O número é a quantidade de O.S. de serviço.</p>
+      <p class="hint">Clique num tipo para ver só ele. O número é a Qtd. Os da coluna total.</p>
       <div class="people" id="tipos"></div>
     </article>
   </section>
@@ -337,8 +337,8 @@
 <script>
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const tipos = [
-  { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, margemPecas: "R$ 34.402,86 · 35,00%", margemServicos: "R$ 23.432,71 · 45,30%" },
-  { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500, total: 69610.58, os: 11, margemPecas: "R$ 17.179,82 · 31,75%", margemServicos: "R$ 12.885,65 · 83,13%" },
+  { id: "V1", nome: "Serviço a cliente", pecas: 99535.69, servicos: 52188.16, total: 151723.85, os: 21, margemPecas: "R$ 34.988,84 · 35,15%", margemServicos: "R$ 23.765,11 · 45,54%" },
+  { id: "V8", nome: "Revisão paga", pecas: 62136.58, servicos: 18048, total: 80184.58, os: 12, margemPecas: "R$ 19.227,88 · 30,94%", margemServicos: "R$ 15.081,30 · 83,56%" },
   { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, margemPecas: "R$ 2.969,04 · 17,76%", margemServicos: "R$ 6.114,42 · 91,38%" },
   { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, margemPecas: "R$ -1,13 · -2,26%", margemServicos: "R$ 19.234,80 · 83,39%" },
   { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, margemPecas: "R$ 0,00", margemServicos: "R$ 1.265,93 · 72,78%" },
@@ -386,11 +386,11 @@ function render() {
   document.getElementById("linhas").innerHTML = rows.map((t) => {
     const linha = `<tr data-id="${t.id}" class="${aberto === t.id ? "aberta" : ""}"><td><span class="tipo">${t.id}</span></td><td>${esc(t.nome)}</td><td class="n">${t.os}</td><td class="n">${brl.format(t.pecas)}</td><td class="n">${brl.format(t.servicos)}</td><td class="n">${brl.format(t.total)}</td></tr>`;
     if (aberto !== t.id) return linha;
-    return linha + `<tr class="detalhe"><td colspan="6"><strong>${esc(t.id)} · ${esc(t.nome)}</strong><br>Peças ${brl.format(t.pecas)} · margem ${esc(t.margemPecas)}<br>Serviços ${brl.format(t.servicos)} · margem ${esc(t.margemServicos)}<br>O.S. de serviço: ${t.os}. A quantidade é a do bloco Serviços.</td></tr>`;
+    return linha + `<tr class="detalhe"><td colspan="6"><strong>${esc(t.id)} · ${esc(t.nome)}</strong><br>Peças ${brl.format(t.pecas)} · margem ${esc(t.margemPecas)}<br>Serviços ${brl.format(t.servicos)} · margem ${esc(t.margemServicos)}<br>O.S.: ${t.os}. A quantidade é a Qtd. Os da coluna total do relatório.</td></tr>`;
   }).join("");
   const busca = document.getElementById("busca").value.trim();
   document.getElementById("contagem").textContent = rows.length + (rows.length === 1 ? " tipo" : " tipos") + (filtro ? " · " + filtro : "") + (busca ? " · “" + busca + "”" : "");
-  document.getElementById("rodape").textContent = "Fonte: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 15/12/2026. Lido em 15/12/2026. Peças R$ 206.465,56 (margem R$ 57.388,70 · 27,80% · 53 O.S.). Serviços R$ 113.012,40 (margem R$ 75.185,28 · 66,53% · 68 O.S.). Esse relatório não lista o código de cada nota.";
+  document.getElementById("rodape").textContent = "Fonte: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 16/12/2026. Lido em 16/12/2026. Peças R$ 215.739,72 (margem R$ 60.022,74 · 27,82%). Serviços R$ 116.020,40 (margem R$ 77.713,33 · 66,98%). Total R$ 331.760,12, margem R$ 137.736,07 · 41,52%. A quantidade de O.S. é a Qtd. Os da coluna total do relatório (70 no período). Esse relatório não lista o código de cada nota.";
 }
 function escolher(id) {
   filtro = filtro === id ? null : id;

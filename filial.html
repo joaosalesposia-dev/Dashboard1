@@ -150,31 +150,31 @@
   <div class="wrap">
     <header>
       <div class="mark">TORINO</div>
-      <div class="sub">Empresa 01 · MATRIZ · 01/12/2026 a 15/12/2026</div>
+      <div class="sub">Empresa 01 · MATRIZ · 01/12/2026 a 16/12/2026</div>
     </header>
     <section class="kpis">
       <button class="kpi on" id="card-total" type="button">
         <h2>Faturamento da filial</h2>
-        <div class="hero">R$ 319.477,96</div>
+        <div class="hero">R$ 331.760,12</div>
         <div class="barra" aria-hidden="true">
-          <i class="pecas" style="width:64.63%"></i>
-          <i class="servicos" style="width:35.37%"></i>
+          <i class="pecas" style="width:65.03%"></i>
+          <i class="servicos" style="width:34.97%"></i>
         </div>
         <div class="legenda">
-          <span><i class="dot pecas"></i>Peças <b>64,63%</b></span>
-          <span><i class="dot servicos"></i>Serviços <b>35,37%</b></span>
+          <span><i class="dot pecas"></i>Peças <b>65,03%</b></span>
+          <span><i class="dot servicos"></i>Serviços <b>34,97%</b></span>
         </div>
-        <p class="muted">Margem R$ 132.573,98 · 41,50% sobre o total. Notas emitidas.</p>
+        <p class="muted">Margem R$ 137.736,07 · 41,52% sobre o total. Notas emitidas.</p>
       </button>
       <button class="kpi" id="card-pecas" type="button">
         <h2>Peças</h2>
-        <div class="valor">R$ 206.465,56</div>
-        <p class="muted">Margem R$ 57.388,70 · 27,80%<br>53 O.S. com peça no período</p>
+        <div class="valor">R$ 215.739,72</div>
+        <p class="muted">Margem R$ 60.022,74 · 27,82%<br>O bloco de peças não traz a quantidade de O.S.</p>
       </button>
       <button class="kpi" id="card-serv" type="button">
         <h2>Serviços</h2>
-        <div class="valor">R$ 113.012,40</div>
-        <p class="muted">Margem R$ 75.185,28 · 66,53%<br>68 O.S. de serviço no período</p>
+        <div class="valor">R$ 116.020,40</div>
+        <p class="muted">Margem R$ 77.713,33 · 66,98%<br>70 O.S. no total do relatório</p>
       </button>
     </section>
     <section class="card">
@@ -197,7 +197,7 @@
       <div id="detalhe" hidden></div>
     </section>
     <footer>
-      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 15/12/2026. Lido em 15/12/2026. A coluna O.S. serviços é a quantidade do bloco Serviços (Qtd. Os); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
+      Fonte do faturamento: Dealer.Net, Faturamento por Tipo de O.S., empresa 01 TORINO, notas emitidas, 01/12/2026 a 16/12/2026. Lido em 16/12/2026. A quantidade de O.S. é a Qtd. Os da coluna total do relatório (70 no período); esse relatório não lista o código de cada nota. O botão Mostrar cada O.S. abre as ordens em aberto. O rodapé de O.S. Pendentes é o de 01/11/2026 a 30/11/2026, lido em 30/11/2026 às 15:16, com 74 ordens e R$ 220.975,24. A lista pesquisável é a leitura linha a linha de 30/11. Clique um tipo, um cartão ou uma ordem para filtrar.
     </footer>
   </div>
   <script>
@@ -834,8 +834,8 @@ window.OS = {
   <script>
     const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const tipos = [
-      { id: "V1", nome: "Serviço a cliente", pecas: 98287.53, servicos: 51728.16, total: 150015.69, os: 20, ordens: [] },
-      { id: "V8", nome: "Revisão paga", pecas: 54110.58, servicos: 15500.00, total: 69610.58, os: 11, ordens: [] },
+      { id: "V1", nome: "Serviço a cliente", pecas: 99535.69, servicos: 52188.16, total: 151723.85, os: 21, ordens: [] },
+      { id: "V8", nome: "Revisão paga", pecas: 62136.58, servicos: 18048.00, total: 80184.58, os: 12, ordens: [] },
       { id: "G1", nome: "Contrato manutenção (Iveco)", pecas: 16719.26, servicos: 6691.52, total: 23410.78, os: 6, ordens: [] },
       { id: "C1", nome: "Saneamento", pecas: 49.99, servicos: 23067.15, total: 23117.14, os: 15, ordens: [] },
       { id: "D2", nome: "Serviços depto VU", pecas: 15678.84, servicos: 1739.45, total: 17418.29, os: 2, ordens: [] },
