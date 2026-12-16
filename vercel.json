@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/g", "destination": "/garantiaPecas.html" },
+    { "source": "/garantia", "destination": "/garantiaPecas.html" }
+  ]
+}
