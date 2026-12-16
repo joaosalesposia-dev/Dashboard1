@@ -692,18 +692,25 @@
     }
 
     function meta(quadro) {
-      const match = String(quadro).match(/(?:QF|PR)\s*0*(\d+)/i);
+      const raw = String(quadro || "");
+      const match = raw.match(/(?:QF|PR|PG|PRATELEIRA)\s*0*(\d+)/i);
       const n = match ? Number(match[1]) : null;
       let area = "Outros";
-      if (/GARANT|WARRANTY/i.test(quadro)) area = "Área de garantia";
-      else if (/QUARENT/i.test(quadro)) area = "Quarentena";
-      else if (/SCRAP|SUCAT/i.test(quadro)) area = "Aguardando scrap";
-      else if (/EXPED|FABRIC/i.test(quadro)) area = "Expedição fábrica";
-      else if (/BALC|PAREDE/i.test(quadro)) area = "Bancada";
-      else if (n != null) area = "Prateleiras";
-      const prefix = /PR/i.test(String(quadro)) ? "PR" : "QF";
-      const label = n != null ? prefix + " " + String(n).padStart(2, "0") : quadro;
-      const note = label === quadro ? "" : String(quadro).replace(/^(?:QF|PR)\s*0*\d+\s*/i, "").trim();
+      if (/GARANT|WARRANTY/i.test(raw)) area = "Área de garantia";
+      else if (/QUARENT/i.test(raw)) area = "Quarentena";
+      else if (/SCRAP|SUCAT/i.test(raw)) area = "Aguardando scrap";
+      else if (/EXPED|FABRIC/i.test(raw)) area = "Expedição fábrica";
+      else if (/BALC|PAREDE/i.test(raw)) area = "Bancada";
+      else if (n != null || /PRATELEIR|\bPG\b/i.test(raw)) area = "Prateleiras";
+      let label = raw;
+      let note = "";
+      if (n != null) {
+        label = "Prateleira " + String(n).padStart(2, "0");
+        note = raw.replace(/^(?:QF|PR|PG|PRATELEIRA)\s*0*\d+\s*/i, "").trim();
+        if (note && /^prateleira$/i.test(note)) note = "";
+      } else if (/PRATELEIR/i.test(raw)) {
+        label = raw;
+      }
       return { n: n == null ? 999 : n, area, label, note, raw: quadro };
     }
 
@@ -1534,7 +1541,7 @@
       const options = quadros.map((quadro) => '<option value="' + esc(quadro) + '"></option>').join("");
       const local = values.quadro || values.campo || "";
       return '<div class="form-grid">' +
-        '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="Local no estoque" autocomplete="off" /></label>' +
+        '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="Prateleira / local — ex. PG 01" autocomplete="off" /></label>' +
         '<datalist id="quadros-list">' + options + "</datalist>" +
         '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" placeholder="Posição" inputmode="numeric" autocomplete="off" /></label>' +
         '<label>OS<input id="f-os" value="' + esc(values.os || "") + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
