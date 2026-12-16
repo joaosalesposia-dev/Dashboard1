@@ -1242,7 +1242,10 @@
     function renderChips() {
       const chips = [];
       chips.push('<button type="button" class="chip' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso">Na fábrica</button>');
-      chips.push('<button type="button" class="chip' + (state.archive ? " on" : "") + '" data-act="archive">Arquivo</button>');
+      chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "todas" ? " on" : "") + '" data-act="archive">Arquivo</button>');
+      chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "inclusao" ? " on" : "") + '" data-act="log-tipo" data-tipo="inclusao">Inclusão</button>');
+      chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "exclusao" ? " on" : "") + '" data-act="log-tipo" data-tipo="exclusao">Exclusão</button>');
+      chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "scrap" ? " on" : "") + '" data-act="log-tipo" data-tipo="scrap">Scrap</button>');
       chips.push('<button type="button" class="chip' + (state.form === "add" ? " on" : "") + '" data-act="add">Entrada de peça</button>');
       chips.push('<button type="button" class="chip warn' + (state.audit ? " on" : "") + '" data-act="audit">Auditoria</button>');
       FAMILIES.forEach((family) => {
@@ -1253,7 +1256,7 @@
           esc(family.label) + " " + count + "</button>"
         );
       });
-      if (state.q || state.quadro || state.family || state.status !== "todas" || state.audit || state.archive || state.form) {
+      if (state.q || state.quadro || state.family || state.status !== "todas" || state.audit || state.archive || state.form || state.logTipo !== "todas") {
         chips.push('<button type="button" class="chip" data-act="reset">Limpar filtros</button>');
       }
       document.getElementById("chips").innerHTML = chips.join("");
@@ -1735,6 +1738,7 @@
       state.status = "todas";
       state.audit = false;
       state.archive = false;
+      state.logTipo = "todas";
       state.form = null;
       state.editLogId = null;
       state.confirmRemove = false;
@@ -1799,21 +1803,44 @@
         state.family = state.family === el.dataset.family ? null : el.dataset.family;
         state.audit = false;
         state.archive = false;
+        state.logTipo = "todas";
         render();
       } else if (act === "status") {
         state.status = state.status === el.dataset.status ? "todas" : el.dataset.status;
         state.audit = false;
         state.archive = false;
+        state.logTipo = "todas";
         render();
       } else if (act === "audit") {
         state.audit = !state.audit;
         state.archive = false;
+        state.logTipo = "todas";
         state.form = null;
         render();
       } else if (act === "archive") {
-        state.archive = !state.archive;
+        if (state.archive && state.logTipo === "todas") {
+          state.archive = false;
+        } else {
+          state.archive = true;
+          state.logTipo = "todas";
+        }
         state.audit = false;
         state.form = null;
+        state.status = "todas";
+        render();
+      } else if (act === "log-tipo") {
+        const tipo = el.dataset.tipo || "todas";
+        if (state.archive && state.logTipo === tipo) {
+          state.logTipo = "todas";
+          state.archive = true;
+        } else {
+          state.logTipo = tipo;
+          state.archive = true;
+        }
+        state.audit = false;
+        state.form = null;
+        state.status = "todas";
+        state.editLogId = null;
         render();
       } else if (act === "add") {
         state.draft = null;
