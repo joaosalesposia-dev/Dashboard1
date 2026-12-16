@@ -729,12 +729,13 @@
       item.code = item.code || "";
       item.desc = item.desc || "";
       item.loc = String(item.loc || "");
+      item.qtd = item.qtd != null && item.qtd !== "" ? String(item.qtd) : (item.quantidade != null && item.quantidade !== "" ? String(item.quantidade) : "");
       item.mecanico = item.mecanico || "";
       item.consultor = item.consultor || "";
       item.os = item.os || "";
       item.garantista = item.garantista || "";
       item.blob = norm([
-        item.code, item.desc, item.quadro, item.campo, item.loc, info.label, info.note,
+        item.code, item.desc, item.quadro, item.campo, item.loc, item.qtd, info.label, info.note,
         item.mecanico, item.consultor, item.os, item.garantista
       ].join(" "));
       item.compact = norm(item.code).replace(/[^a-z0-9]/g, "");
@@ -1163,6 +1164,7 @@
         campo: item.campo || item.quadro || "",
         label: item.label || meta(item.quadro).label,
         loc: item.loc,
+        qtd: item.qtd || "",
         code: item.code || "",
         desc: item.desc || "",
         mecanico: item.mecanico || "",
@@ -1183,7 +1185,7 @@
         if (state.logTipo !== "todas" && entry.tipo !== state.logTipo) return false;
         if (!query) return true;
         return norm([
-          entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.campo,
+          entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.qtd, entry.campo,
           entry.mecanico, entry.consultor, entry.garantista, entry.tipo, TIPOS[entry.tipo]
         ].join(" ")).includes(query);
       });
@@ -1235,6 +1237,7 @@
     function place(item) {
       return (item.quadro || item.campo || item.label) + (item.note ? " · " + item.note : "") +
         ", posição " + item.loc +
+        (item.qtd ? ", qtd " + item.qtd : "") +
         (item.code ? ", peça " + item.code : "") +
         (item.os ? ", OS " + item.os : "");
     }
@@ -1505,11 +1508,12 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada envio à fábrica, scrap e retorno passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>OS</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>Qtd</th><th>OS</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
           "</td><td>" + esc(entry.quadro || entry.campo || entry.label || "—") +
           "</td><td>" + esc(entry.loc || "—") +
+          "</td><td>" + esc(entry.qtd || "—") +
           "</td><td>" + esc(entry.os || "—") +
           "</td><td>" + esc(entry.code || "—") +
           "</td><td>" + esc(entry.desc || "—") +
@@ -1546,6 +1550,7 @@
         '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="PG ou outro nome de prateleira" autocomplete="off" /></label>' +
         '<datalist id="quadros-list">' + options + "</datalist>" +
         '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" placeholder="Posição" inputmode="numeric" autocomplete="off" /></label>' +
+        '<label>Quantidade<input id="f-qtd" value="' + esc(values.qtd || "") + '" placeholder="Quantidade" inputmode="numeric" autocomplete="off" /></label>' +
         '<label>OS<input id="f-os" value="' + esc(values.os || "") + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
         '<label>Número da peça<input id="f-code" value="' + esc(values.code || "") + '" placeholder="Número da peça" autocomplete="off" /></label>' +
         '<label>Descrição<input id="f-desc" value="' + esc(values.desc || "") + '" placeholder="Descrição" autocomplete="off" /></label>' +
@@ -1577,6 +1582,7 @@
           '<div class="form-grid">' +
           '<label>Local<input id="log-quadro" value="' + esc(editing.quadro || editing.campo || "") + '" autocomplete="off" /></label>' +
           '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" autocomplete="off" /></label>' +
+          '<label>Quantidade<input id="log-qtd" value="' + esc(editing.qtd || "") + '" inputmode="numeric" autocomplete="off" /></label>' +
           '<label>OS<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
           '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
           '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" autocomplete="off" /></label>' +
@@ -1598,6 +1604,7 @@
           campo: (state.gap && state.gap.quadro) || (itemEarly && (itemEarly.campo || itemEarly.quadro)) || state.quadro || "PG",
           quadro: (state.gap && state.gap.quadro) || (itemEarly && itemEarly.quadro) || state.quadro || "PG",
           loc: (state.gap && state.gap.loc) || "",
+          qtd: "",
           os: "",
           code: "",
           desc: "",
@@ -1640,7 +1647,10 @@
         '<div><span>Posição</span><strong>' + esc(item.loc || "—") + "</strong></div>" +
         "</div>";
       html += '<div class="where" style="margin-top:8px">' +
+        '<div><span>Quantidade</span><strong>' + esc(item.qtd || "—") + "</strong></div>" +
         '<div><span>OS</span><strong>' + esc(item.os || "—") + "</strong></div>" +
+        "</div>";
+      html += '<div class="where" style="margin-top:8px">' +
         '<div><span>Número da peça</span><strong>' + esc(item.code || "—") + "</strong></div>" +
         "</div>";
       html += '<p class="desc" style="margin-top:8px">' + esc(item.desc || "Sem descrição") + "</p>";
@@ -1776,6 +1786,7 @@
         quadro: fieldValue("f-quadro"),
         campo: fieldValue("f-quadro"),
         loc: fieldValue("f-loc"),
+        qtd: fieldValue("f-qtd"),
         os: fieldValue("f-os"),
         code: fieldValue("f-code"),
         desc: fieldValue("f-desc"),
@@ -1786,7 +1797,7 @@
       };
     });
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      const formIds = ["f-quadro", "f-loc", "f-os", "f-code", "f-desc", "f-mecanico", "f-consultor", "f-garantista"];
+      const formIds = ["f-quadro", "f-loc", "f-qtd", "f-os", "f-code", "f-desc", "f-mecanico", "f-consultor", "f-garantista"];
       if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || formIds.indexOf(event.target.id) >= 0 || String(event.target.id || "").indexOf("log-") === 0)) {
         event.preventDefault();
         if (event.target.id === "who" || event.target.id === "os") checkout();
@@ -2002,6 +2013,7 @@
       // Local fica disponível para renomear depois; se vazio, usa PG (Prateleiras).
       const quadro = fieldValue("f-quadro") || "PG";
       const loc = fieldValue("f-loc");
+      const qtd = fieldValue("f-qtd");
       const os = fieldValue("f-os");
       const code = fieldValue("f-code");
       const desc = fieldValue("f-desc");
@@ -2009,10 +2021,15 @@
       const consultor = fieldValue("f-consultor");
       const garantista = fieldValue("f-garantista");
       const campo = quadro;
-      const draft = { quadro: fieldValue("f-quadro"), campo: fieldValue("f-quadro"), loc, os, code, desc, mecanico, consultor, garantista, who: garantista };
-      if (!loc || !os || !code || !desc || !mecanico || !consultor || !garantista) {
+      const draft = { quadro: fieldValue("f-quadro"), campo: fieldValue("f-quadro"), loc, qtd, os, code, desc, mecanico, consultor, garantista, who: garantista };
+      if (!loc || !qtd || !os || !code || !desc || !mecanico || !consultor || !garantista) {
         state.draft = draft;
-        showFormError("Preencha Posição, OS, Número da peça, Descrição, Mecânico, Consultor e Garantista responsável. Local é opcional (padrão PG).");
+        showFormError("Preencha Posição, Quantidade, OS, Número da peça, Descrição, Mecânico, Consultor e Garantista responsável. Local é opcional (padrão PG).");
+        return;
+      }
+      if (!/^\d+$/.test(qtd) || Number(qtd) < 1) {
+        state.draft = draft;
+        showFormError("Informe a quantidade de peças com um número inteiro maior que zero.");
         return;
       }
       state.draft = null;
@@ -2023,7 +2040,7 @@
           showFormError("Registre o retorno da fábrica antes de mudar o cadastro.");
           return;
         }
-        const next = { quadro, campo, loc, code, desc, mecanico, consultor, os, garantista };
+        const next = { quadro, campo, loc, qtd, code, desc, mecanico, consultor, os, garantista };
         next.rev = Date.now();
         if (current.custom) {
           const found = (store.added || []).find((entry) => entry.id === current.id);
@@ -2050,6 +2067,7 @@
         quadro,
         campo,
         loc,
+        qtd,
         code,
         desc,
         mecanico,
@@ -2107,6 +2125,7 @@
       const os = fieldValue("log-os");
       const quadro = fieldValue("log-quadro");
       const loc = fieldValue("log-loc");
+      const qtd = fieldValue("log-qtd");
       const code = fieldValue("log-code");
       const desc = fieldValue("log-desc");
       const mecanico = fieldValue("log-mecanico");
@@ -2126,6 +2145,7 @@
       entry.quadro = quadro || entry.quadro;
       entry.label = meta(entry.quadro).label;
       entry.loc = loc;
+      entry.qtd = qtd;
       entry.code = code;
       entry.desc = desc;
       const open = entry.toolId && store.outs[entry.toolId];
@@ -2147,13 +2167,14 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Local", "Posição", "OS", "Número da peça", "Descrição", "Mecânico", "Consultor", "Garantista responsável"]];
+      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Número da peça", "Descrição", "Mecânico", "Consultor", "Garantista responsável"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
           TIPOS[entry.tipo] || entry.tipo,
           entry.quadro || entry.campo || entry.label || "",
           entry.loc || "",
+          entry.qtd || "",
           entry.os || "",
           entry.code || "",
           entry.desc || "",
