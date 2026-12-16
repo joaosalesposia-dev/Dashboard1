@@ -1190,20 +1190,10 @@
         if (!byLoc.has(item.loc)) byLoc.set(item.loc, []);
         byLoc.get(item.loc).push(item);
       });
-      const nums = [...byLoc.keys()].map(Number).filter((n) => Number.isFinite(n));
-      const max = nums.length ? Math.max(...nums) : 0;
-      const min = nums.length ? Math.min(...nums) : 1;
-      const slots = [];
-      const start = min === 1 ? 1 : min;
-      for (let loc = start; loc <= max; loc += 1) {
-        const key = String(loc);
-        slots.push({ loc: key, items: byLoc.get(key) || [] });
-        byLoc.delete(key);
-      }
-      [...byLoc.entries()]
-        .sort((a, b) => Number(a[0]) - Number(b[0]))
-        .forEach(([loc, items]) => slots.push({ loc, items }));
-      return slots;
+      // Só posições ocupadas — sem cards "Vaga" no intervalo.
+      return [...byLoc.entries()]
+        .sort((a, b) => Number(a[0]) - Number(b[0]) || String(a[0]).localeCompare(String(b[0])))
+        .map(([loc, items]) => ({ loc, items }));
     }
 
     function gapsOf(quadro) {
@@ -1315,11 +1305,9 @@
           html += '<div class="group">' + esc(area) + '</div><div class="boards">';
         }
         const uso = outCount(list);
-        const gaps = gapsOf(quadro).length;
         const lines = [];
         if (info.note) lines.push(esc(info.note));
         lines.push(list.length + (list.length === 1 ? " peça" : " peças"));
-        if (gaps) lines.push(gaps + (gaps === 1 ? " vaga" : " vagas"));
         html += '<button type="button" class="board" data-act="quadro" data-quadro="' + esc(quadro) + '"><b>' + esc(info.label) + "</b><small>" +
           lines.join("<br>") + "</small>" + (uso ? "<em>" + uso + " em uso</em>" : "") + "</button>";
       });
@@ -1381,16 +1369,16 @@
         (uso ? " · " + uso + " em uso" : "") + "</p></div></div>";
       html += '<div class="map">';
       slots.forEach((slot) => {
+        if (!slot.items.length) return;
         const visible = slot.items.filter(passes);
         const dim = slot.items.length && !visible.length;
-        const selected = slot.items.some((item) => item.id === state.selected) ||
-          (state.gap && state.gap.quadro === state.quadro && state.gap.loc === slot.loc);
+        const selected = slot.items.some((item) => item.id === state.selected);
         const outs = slot.items.map((item) => store.outs[item.id]).filter(Boolean);
-        const cls = ["slot", slot.items.length ? "" : "empty", outs.length ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+        const cls = ["slot", outs.length ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
         const ordered = slot.items.slice().sort((a, b) => (a.custom === b.custom ? 0 : a.custom ? -1 : 1));
-        const code = ordered.length ? (ordered[0].code || "Sem código") : "Vaga";
+        const code = ordered[0].code || "Sem código";
         const extra = ordered.length > 1 ? " +" + (ordered.length - 1) : "";
-        const act = slot.items.length === 1 ? "pick" : (slot.items.length ? "multi" : "gap");
+        const act = slot.items.length === 1 ? "pick" : "multi";
         html += '<button type="button" class="' + cls + '" data-act="' + act + '" data-quadro="' + esc(state.quadro) +
           '" data-loc="' + esc(slot.loc) + '"' +
           (slot.items.length === 1 ? ' data-id="' + esc(slot.items[0].id) + '"' : "") +
