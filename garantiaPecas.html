@@ -900,7 +900,12 @@
       });
       const outs = {};
       latest.forEach((entry, id) => {
-        if (entry.tipo === "envio_fabrica") outs[id] = { who: entry.who || "", os: entry.os || "", at: entry.at };
+        if (entry.tipo !== "envio_fabrica") return;
+        // Claim/remessa do envio (não a OS da peça). Legado: claim ficava em entry.os.
+        const remessa = Object.prototype.hasOwnProperty.call(entry, "remessa")
+          ? (entry.remessa || "")
+          : (entry.os || "");
+        outs[id] = { who: entry.who || "", os: remessa, at: entry.at };
       });
       return outs;
     }
