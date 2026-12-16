@@ -722,6 +722,11 @@
       byNumber.get(num).push(item);
     }
 
+    function codeKeyOf(code) {
+      // Chave exata do número da peça (sem pontuação/espaço) — não usa trecho/substring.
+      return norm(String(code || "").trim()).replace(/[^a-z0-9]/g, "");
+    }
+
     function decorate(item) {
       item.campo = item.campo || item.quadro || "";
       if (!item.quadro && item.campo) item.quadro = item.campo;
@@ -742,7 +747,7 @@
         item.code, item.desc, item.quadro, item.campo, item.loc, item.qtd, info.label, info.note,
         item.mecanico, item.consultor, item.os, item.garantista
       ].join(" "));
-      item.compact = norm(item.code).replace(/[^a-z0-9]/g, "");
+      item.compact = codeKeyOf(item.code);
       item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
       return item;
     }
@@ -768,12 +773,13 @@
         byId.set(item.id, item);
         if (!byQuadro.has(item.quadro)) byQuadro.set(item.quadro, []);
         byQuadro.get(item.quadro).push(item);
-        const codeKey = norm(item.code);
+        const codeKey = codeKeyOf(item.code);
         if (codeKey) {
           if (!byCode.has(codeKey)) byCode.set(codeKey, []);
           byCode.get(codeKey).push(item);
         }
-        [...new Set(String(item.code).match(/\d{6,}/g) || [])].forEach((num) => rememberNumber(num, item));
+        // Só indexa o número da peça completo (código inteiro), não trechos soltos da descrição.
+        if (codeKey && /^\d{5,}$/.test(codeKey)) rememberNumber(codeKey, item);
       });
       quadros = [...byQuadro.keys()].sort((a, b) => {
         const ma = meta(a);
@@ -789,8 +795,26 @@
     }
 
     function partDuplicates() {
+      // Mesmo número da peça (código completo idêntico) em locais/posições diferentes.
       return [...byCode.entries()]
-        .filter(([code, list]) => list.length > 1 && /\d{5,}/.test(code))
+        .map(([code, list]) => {
+          const unique = [];
+          const seen = new Set();
+          list.forEach((item) => {
+            if (seen.has(item.id)) return;
+            // Garante que o item realmente tem este código completo (evita falso positivo).
+            if (codeKeyOf(item.code) !== code) return;
+            seen.add(item.id);
+            unique.push(item);
+          });
+          const places = new Map();
+          unique.forEach((item) => {
+            const place = codeKeyOf(item.quadro) + "|" + String(item.loc || "");
+            if (!places.has(place)) places.set(place, item);
+          });
+          return [code, [...places.values()]];
+        })
+        .filter(([code, list]) => list.length > 1 && /^\d{5,}$/.test(code))
         .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
     }
 
@@ -1109,11 +1133,15 @@
     }
 
     function matches(item, query) {
-      const tokens = norm(query).split(/\s+/).filter(Boolean);
+      const raw = String(query || "").trim();
+      if (!raw) return true;
+      const qCompact = codeKeyOf(raw);
+      // Busca por número da peça: só código completo igual (evita achar peça errada por trecho).
+      if (/^\d{5,}$/.test(qCompact)) return item.compact === qCompact;
+      const tokens = norm(raw).split(/\s+/).filter(Boolean);
       if (!tokens.length) return true;
       if (tokens.every((token) => item.blob.includes(token))) return true;
-      const compact = tokens.join("").replace(/[^a-z0-9]/g, "");
-      return compact.length >= 4 && item.compact.includes(compact);
+      return qCompact.length >= 4 && item.compact === qCompact;
     }
 
     function passes(item) {
@@ -1252,16 +1280,14 @@
     }
 
     function sameCode(item) {
-      return (byCode.get(norm(item.code)) || []).filter((other) => other.id !== item.id);
+      const key = codeKeyOf(item.code);
+      if (!key) return [];
+      return (byCode.get(key) || []).filter((other) => other.id !== item.id && codeKeyOf(other.code) === key);
     }
 
     function cited(item) {
-      const own = new Set(item.code.match(/\d{6,}/g) || []);
-      const nums = [...new Set((item.desc.match(/\d{6,}/g) || []).filter((num) => !own.has(num)))];
-      return nums.map((num) => ({
-        num,
-        items: (byNumber.get(num) || []).filter((other) => other.id !== item.id)
-      })).filter((entry) => entry.items.length);
+      // Só relaciona por número de peça completo igual — não por trecho dentro da descrição.
+      return [];
     }
 
     function whenLabel(iso) {
@@ -1478,11 +1504,15 @@
       html += "</div>";
 
       html += '<div class="block"><h3>Mesmo código em lugares diferentes</h3>';
-      if (!parts.length) html += '<p class="muted">Nenhum código numérico repetido.</p>';
+      if (!parts.length) html += '<p class="muted">Nenhum número da peça completo repetido em outro local/posição.</p>';
       parts.forEach(([code, list]) => {
-        const sample = list[0].code;
-        html += '<button type="button" class="issue" data-act="find" data-code="' + esc(sample) + '"><b>' + esc(sample) +
-          "</b><span>" + list.length + " lugares · " + esc(list.map((item) => item.label + " pos. " + item.loc).join(" · ")) + "</span></button>";
+        html += '<div class="issue" style="display:block;cursor:default"><b>' + esc(list[0].code || code) +
+          "</b><span>" + list.length + " lugares com o mesmo número da peça</span></div>";
+        list.forEach((item) => {
+          html += '<button type="button" class="issue" data-act="pick" data-id="' + esc(item.id) + '"><b>' +
+            esc(item.code || code) + "</b><span>" + esc(item.quadro || item.label) + " · posição " + esc(item.loc) +
+            (item.desc ? " · " + esc(item.desc) : "") + "</span></button>";
+        });
       });
       html += "</div>";
 
