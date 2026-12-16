@@ -1154,14 +1154,17 @@
       alteracao: "Alteração"
     };
 
-    function pushLog(tipo, item, who, os) {
+    function pushLog(tipo, item, who, remessa) {
+      // OS = ordem de serviço da peça; remessa/claim = número do envio à fábrica (não substitui a OS).
+      const isMove = tipo === "envio_fabrica" || tipo === "retorno_fabrica" || tipo === "scrap";
       store.log.unshift({
         id: "mov-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         tipo,
         at: new Date().toISOString(),
         rev: Date.now(),
         who: who || "",
-        os: os || item.os || "",
+        os: item.os || "",
+        remessa: isMove ? (remessa || "") : "",
         toolId: item.id,
         quadro: item.quadro,
         campo: item.campo || item.quadro || "",
@@ -1177,6 +1180,30 @@
       store.log = store.log.slice(0, 5000);
     }
 
+    function isFactoryMove(tipo) {
+      return tipo === "envio_fabrica" || tipo === "retorno_fabrica" || tipo === "scrap";
+    }
+
+    function logHasRemessaField(entry) {
+      return Object.prototype.hasOwnProperty.call(entry, "remessa");
+    }
+
+    function logOs(entry) {
+      if (logHasRemessaField(entry)) return entry.os || "";
+      // Legado: envio/scrap gravava o claim em `os` e apagava a OS.
+      if (isFactoryMove(entry.tipo)) {
+        const item = entry.toolId ? byId.get(entry.toolId) : null;
+        return (item && item.os) || "";
+      }
+      return entry.os || "";
+    }
+
+    function logRemessa(entry) {
+      if (logHasRemessaField(entry)) return entry.remessa || "";
+      if (isFactoryMove(entry.tipo)) return entry.os || "";
+      return "";
+    }
+
     function logEntries() {
       const now = Date.now();
       const days = state.logRange === "all" ? Infinity : Number(state.logRange);
@@ -1188,7 +1215,7 @@
         if (state.logTipo !== "todas" && entry.tipo !== state.logTipo) return false;
         if (!query) return true;
         return norm([
-          entry.who, entry.os, entry.code, entry.desc, entry.label, entry.loc, entry.qtd, entry.campo,
+          entry.who, logOs(entry), logRemessa(entry), entry.code, entry.desc, entry.label, entry.loc, entry.qtd, entry.campo,
           entry.mecanico, entry.consultor, entry.garantista, entry.tipo, TIPOS[entry.tipo]
         ].join(" ")).includes(query);
       });
@@ -1501,7 +1528,7 @@
         Object.entries(TIPOS).map(([value, label]) =>
           '<option value="' + value + '"' + (state.logTipo === value ? " selected" : "") + ">" + label + "</option>"
         ).join("") + "</select></label>";
-      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Local, OS, peça, mecânico, consultor ou garantista" /></label>';
+      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Local, OS, claim, peça, mecânico, consultor ou garantista" /></label>';
       html += '<button type="button" class="ghost" data-act="print">Imprimir</button>';
       html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
       html += "</div>";
@@ -1523,13 +1550,14 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada envio à fábrica, scrap e retorno passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>Qtd</th><th>OS</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>Qtd</th><th>OS</th><th>Claim / remessa</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
           "</td><td>" + esc(entry.quadro || entry.campo || entry.label || "—") +
           "</td><td>" + esc(entry.loc || "—") +
           "</td><td>" + esc(entry.qtd || "—") +
-          "</td><td>" + esc(entry.os || "—") +
+          "</td><td>" + esc(logOs(entry) || "—") +
+          "</td><td>" + esc(logRemessa(entry) || "—") +
           "</td><td>" + esc(entry.code || "—") +
           "</td><td>" + esc(entry.desc || "—") +
           "</td><td>" + esc(entry.mecanico || "—") +
@@ -1599,7 +1627,8 @@
           '<label>Local<input id="log-quadro" value="' + esc(editing.quadro || editing.campo || "") + '" autocomplete="off" /></label>' +
           '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" autocomplete="off" /></label>' +
           '<label>Quantidade<input id="log-qtd" value="' + esc(editing.qtd || "") + '" placeholder="Quantidade" inputmode="numeric" autocomplete="off" /></label>' +
-          '<label>OS<input id="log-os" value="' + esc(editing.os || "") + '" autocomplete="off" /></label>' +
+          '<label>OS<input id="log-os" value="' + esc(logOs(editing)) + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
+          '<label>Claim / remessa<input id="log-remessa" value="' + esc(logRemessa(editing)) + '" placeholder="Claim / remessa" autocomplete="off" /></label>' +
           '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
           '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" autocomplete="off" /></label>' +
           '<label>Mecânico<input id="log-mecanico" list="people" value="' + esc(editing.mecanico || "") + '" autocomplete="off" /></label>' +
@@ -1722,7 +1751,7 @@
       } else {
         html += '<div class="status"><span class="tag">Em estoque</span></div>';
         html += '<label class="who">Responsável<input id="who" list="people" placeholder="Quem está enviando" value="' + esc(typed) + '" autocomplete="off" /></label>';
-        html += '<label class="who">Remessa / processo<input id="os" placeholder="Remessa / processo" value="' + esc(typedOs) + '" autocomplete="off" /></label>';
+        html += '<label class="who">Claim / remessa<input id="os" placeholder="Claim / remessa do envio" value="' + esc(typedOs) + '" autocomplete="off" /></label>';
         html += '<datalist id="people">' + people + "</datalist>";
         html += '<button type="button" class="act" data-act="checkout">Enviar à fábrica</button>';
         html += '<button type="button" class="danger-btn" data-act="scrap" style="margin-top:8px">Scrap</button>';
@@ -2183,6 +2212,7 @@
       if (!entry) return;
       const who = fieldValue("log-who");
       const os = fieldValue("log-os");
+      const remessa = fieldValue("log-remessa");
       const quadro = fieldValue("log-quadro");
       const loc = fieldValue("log-loc");
       const qtd = fieldValue("log-qtd");
@@ -2203,6 +2233,7 @@
       entry.who = who;
       entry.garantista = who;
       entry.os = os;
+      entry.remessa = remessa;
       entry.mecanico = mecanico;
       entry.consultor = consultor;
       entry.campo = quadro || entry.campo;
@@ -2215,7 +2246,8 @@
       const open = entry.toolId && store.outs[entry.toolId];
       if (open && norm(open.who) === norm(oldWho)) {
         open.who = who;
-        if (entry.tipo === "envio_fabrica") open.os = os;
+        // outs.os guarda o claim/remessa do envio aberto (não a OS da peça).
+        if (entry.tipo === "envio_fabrica") open.os = remessa || open.os;
       }
       if (entry.toolId && byId.has(entry.toolId)) {
         const patch = {};
@@ -2249,7 +2281,7 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Número da peça", "Descrição", "Mecânico", "Consultor", "Garantista responsável"]];
+      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Claim / remessa", "Número da peça", "Descrição", "Mecânico", "Consultor", "Garantista responsável"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
@@ -2257,7 +2289,8 @@
           entry.quadro || entry.campo || entry.label || "",
           entry.loc || "",
           entry.qtd || "",
-          entry.os || "",
+          logOs(entry),
+          logRemessa(entry),
           entry.code || "",
           entry.desc || "",
           entry.mecanico || "",
@@ -2280,7 +2313,7 @@
       const item = byId.get(state.selected);
       if (!item) return;
       const who = fieldValue("who") || (store.outs[item.id] && store.outs[item.id].who) || "";
-      const os = fieldValue("os") || (store.outs[item.id] && store.outs[item.id].os) || "";
+      const remessa = fieldValue("os") || (store.outs[item.id] && store.outs[item.id].os) || "";
       if (!who) {
         state.ok = false;
         state.error = "Informe o responsável pelo scrap.";
@@ -2290,7 +2323,7 @@
         if (whoEl) whoEl.focus();
         return;
       }
-      pushLog("scrap", item, who, os);
+      pushLog("scrap", item, who, remessa);
       rememberPerson(who);
       delete store.outs[item.id];
       if (item.custom) store.added = store.added.filter((entry) => entry.id !== item.id);
@@ -2312,7 +2345,7 @@
       if (!item || isOut(item.id)) return;
       const input = document.getElementById("who");
       const who = (input ? input.value : "").trim();
-      const os = fieldValue("os");
+      const remessa = fieldValue("os");
       if (!who) {
         state.ok = false;
         state.error = "Informe o responsável pelo envio à fábrica.";
@@ -2321,21 +2354,22 @@
         document.getElementById("who").focus();
         return;
       }
-      if (!os) {
+      if (!remessa) {
         state.ok = false;
-        state.error = "Informe a remessa ou o processo de envio.";
+        state.error = "Informe o claim / remessa do envio.";
         detailKey = "";
         renderDetail(true);
         document.getElementById("os").focus();
         return;
       }
-      store.outs[item.id] = { who, os, at: new Date().toISOString() };
+      // outs.os continua sendo o claim/remessa mostrado no mapa; a OS da peça fica em item.os.
+      store.outs[item.id] = { who, os: remessa, at: new Date().toISOString() };
       store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who))].slice(0, 12);
-      pushLog("envio_fabrica", item, who, os);
+      pushLog("envio_fabrica", item, who, remessa);
       saveStore();
       state.error = "";
       state.ok = true;
-      state.error = "Envio à fábrica registrado no arquivo.";
+      state.error = "Envio à fábrica registrado no arquivo (OS preservada; claim na coluna própria).";
       detailKey = "";
       render();
     }
