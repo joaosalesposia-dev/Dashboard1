@@ -1543,7 +1543,7 @@
       const options = quadros.map((quadro) => '<option value="' + esc(quadro) + '"></option>').join("");
       const local = values.quadro || values.campo || "PG";
       return '<div class="form-grid">' +
-        '<label>Local <span style="color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0">(opcional — padrão PG; altere o nome se precisar)</span><input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="PG ou outro nome de prateleira" autocomplete="off" /></label>' +
+        '<label>Local<input id="f-quadro" list="quadros-list" value="' + esc(local) + '" placeholder="PG ou outro nome de prateleira" autocomplete="off" /></label>' +
         '<datalist id="quadros-list">' + options + "</datalist>" +
         '<label>Posição<input id="f-loc" value="' + esc(values.loc || "") + '" placeholder="Posição" inputmode="numeric" autocomplete="off" /></label>' +
         '<label>OS<input id="f-os" value="' + esc(values.os || "") + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
