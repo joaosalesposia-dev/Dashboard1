@@ -340,6 +340,7 @@
     .slot .pos { display: block; color: var(--accent-2); font-size: 13px; font-weight: 800; }
     .slot .code {
       display: block;
+      flex-shrink: 0;
       width: 100%;
       margin-top: 2px;
       font-size: 11px;
@@ -358,16 +359,16 @@
       border-color: rgba(245, 177, 74, 0.7);
       background: rgba(245, 177, 74, 0.1);
       min-height: 76px;
-      max-height: 96px;
+      max-height: 110px;
     }
     .slot .hold {
       display: block;
       width: 100%;
-      margin-top: 6px;
+      margin-top: 4px;
       color: var(--amber);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 800;
-      line-height: 1.25;
+      line-height: 1.2;
       white-space: normal;
     }
     .slot .hold b {
@@ -1160,8 +1161,7 @@
     };
 
     function pushLog(tipo, item, who, remessa) {
-      // OS = ordem de serviço da peça; remessa/claim = número do envio à fábrica (não substitui a OS).
-      const isMove = tipo === "envio_fabrica" || tipo === "retorno_fabrica" || tipo === "scrap";
+      // OS = ordem de serviço da peça; claim/remessa só em envio ou retorno da fábrica.
       store.log.unshift({
         id: "mov-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         tipo,
@@ -1169,7 +1169,7 @@
         rev: Date.now(),
         who: who || "",
         os: item.os || "",
-        remessa: isMove ? (remessa || "") : "",
+        remessa: isClaimMove(tipo) ? (remessa || "") : "",
         toolId: item.id,
         quadro: item.quadro,
         campo: item.campo || item.quadro || "",
@@ -1185,8 +1185,8 @@
       store.log = store.log.slice(0, 5000);
     }
 
-    function isFactoryMove(tipo) {
-      return tipo === "envio_fabrica" || tipo === "retorno_fabrica" || tipo === "scrap";
+    function isClaimMove(tipo) {
+      return tipo === "envio_fabrica" || tipo === "retorno_fabrica";
     }
 
     function logHasRemessaField(entry) {
@@ -1195,8 +1195,8 @@
 
     function logOs(entry) {
       if (logHasRemessaField(entry)) return entry.os || "";
-      // Legado: envio/scrap gravava o claim em `os` e apagava a OS.
-      if (isFactoryMove(entry.tipo)) {
+      // Legado: envio/retorno/scrap gravava o claim em `os` e apagava a OS.
+      if (entry.tipo === "envio_fabrica" || entry.tipo === "retorno_fabrica" || entry.tipo === "scrap") {
         const item = entry.toolId ? byId.get(entry.toolId) : null;
         return (item && item.os) || "";
       }
@@ -1204,9 +1204,10 @@
     }
 
     function logRemessa(entry) {
+      // Só traz número de claim em envio ou devolução da fábrica.
+      if (!isClaimMove(entry.tipo)) return "";
       if (logHasRemessaField(entry)) return entry.remessa || "";
-      if (isFactoryMove(entry.tipo)) return entry.os || "";
-      return "";
+      return entry.os || "";
     }
 
     function logEntries() {
@@ -1363,15 +1364,18 @@
     }
 
     function holdHtml(outs) {
-      return outs.map((out) =>
-        '<span class="hold"><b>' + esc(out.who || "Sem responsável") + "</b>Claim Remessa " + esc(out.os || "—") + "</span>"
-      ).join("");
+      return outs.map((out) => {
+        const claim = out.os ? ("Claim Remessa " + esc(out.os)) : "";
+        return '<span class="hold"><b>' + esc(out.who || "Sem responsável") + "</b>" + claim + "</span>";
+      }).join("");
     }
 
     function rowHtml(item) {
       const out = store.outs[item.id];
       const side = out
-        ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + '</b><span class="tag out">Claim Remessa ' + esc(out.os || "—") + "</span></span>"
+        ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + "</b>" +
+          (out.os ? '<span class="tag out">Claim Remessa ' + esc(out.os) + "</span>" : '<span class="tag out">Na fábrica</span>') +
+          "</span>"
         : '<span class="tag">Em estoque</span>';
       const sub = [
         item.desc || "",
@@ -1562,7 +1566,7 @@
           "</td><td>" + esc(entry.loc || "—") +
           "</td><td>" + esc(entry.qtd || "—") +
           "</td><td>" + esc(logOs(entry) || "—") +
-          "</td><td>" + esc(logRemessa(entry) || "—") +
+          "</td><td>" + esc(logRemessa(entry) || "") +
           "</td><td>" + esc(entry.code || "—") +
           "</td><td>" + esc(entry.desc || "—") +
           "</td><td>" + esc(entry.mecanico || "—") +
@@ -1633,7 +1637,9 @@
           '<label>Posição<input id="log-loc" value="' + esc(editing.loc || "") + '" autocomplete="off" /></label>' +
           '<label>Quantidade<input id="log-qtd" value="' + esc(editing.qtd || "") + '" placeholder="Quantidade" inputmode="numeric" autocomplete="off" /></label>' +
           '<label>OS<input id="log-os" value="' + esc(logOs(editing)) + '" placeholder="Ordem de serviço" autocomplete="off" /></label>' +
-          '<label>Claim / remessa<input id="log-remessa" value="' + esc(logRemessa(editing)) + '" placeholder="Claim / remessa" autocomplete="off" /></label>' +
+          (isClaimMove(editing.tipo)
+            ? '<label>Claim / remessa<input id="log-remessa" value="' + esc(logRemessa(editing)) + '" placeholder="Claim / remessa" autocomplete="off" /></label>'
+            : "") +
           '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
           '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" autocomplete="off" /></label>' +
           '<label>Mecânico<input id="log-mecanico" list="people" value="' + esc(editing.mecanico || "") + '" autocomplete="off" /></label>' +
@@ -1750,7 +1756,9 @@
       }
 
       if (out) {
-        html += '<div class="status"><span class="tag out">Na fábrica</span><span>' + esc(out.who) + " · Claim remessa " + esc(out.os || "—") + " · " + esc(whenLabel(out.at)) + "</span></div>";
+        html += '<div class="status"><span class="tag out">Na fábrica</span><span>' + esc(out.who) +
+          (out.os ? (" · Claim remessa " + esc(out.os)) : "") +
+          " · " + esc(whenLabel(out.at)) + "</span></div>";
         html += '<button type="button" class="act backin" data-act="checkin">Registrar retorno da fábrica</button>';
         html += '<button type="button" class="danger-btn" data-act="scrap" style="margin-top:8px">Scrap desta peça</button>';
       } else {
@@ -2238,7 +2246,8 @@
       entry.who = who;
       entry.garantista = who;
       entry.os = os;
-      entry.remessa = remessa;
+      // Claim só em envio/retorno; demais movimentos ficam sem número.
+      entry.remessa = isClaimMove(entry.tipo) ? remessa : "";
       entry.mecanico = mecanico;
       entry.consultor = consultor;
       entry.campo = quadro || entry.campo;
@@ -2318,7 +2327,6 @@
       const item = byId.get(state.selected);
       if (!item) return;
       const who = fieldValue("who") || (store.outs[item.id] && store.outs[item.id].who) || "";
-      const remessa = fieldValue("os") || (store.outs[item.id] && store.outs[item.id].os) || "";
       if (!who) {
         state.ok = false;
         state.error = "Informe o responsável pelo scrap.";
@@ -2328,7 +2336,8 @@
         if (whoEl) whoEl.focus();
         return;
       }
-      pushLog("scrap", item, who, remessa);
+      // Scrap não grava número de claim/remessa.
+      pushLog("scrap", item, who, "");
       rememberPerson(who);
       delete store.outs[item.id];
       if (item.custom) store.added = store.added.filter((entry) => entry.id !== item.id);
