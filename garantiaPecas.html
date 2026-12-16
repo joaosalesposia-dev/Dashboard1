@@ -692,8 +692,8 @@
     }
 
     function meta(quadro) {
-      const raw = String(quadro || "");
-      const match = raw.match(/(?:QF|PR|PG|PRATELEIRA)\s*0*(\d+)/i);
+      const raw = String(quadro || "").trim();
+      const match = raw.match(/(?:QF|PR|PG|GP|PRATELEIRA)\s*0*(\d+)/i);
       const n = match ? Number(match[1]) : null;
       let area = "Outros";
       if (/GARANT|WARRANTY/i.test(raw)) area = "Área de garantia";
@@ -701,17 +701,9 @@
       else if (/SCRAP|SUCAT/i.test(raw)) area = "Aguardando scrap";
       else if (/EXPED|FABRIC/i.test(raw)) area = "Expedição fábrica";
       else if (/BALC|PAREDE/i.test(raw)) area = "Bancada";
-      else if (n != null || /PRATELEIR|\bPG\b/i.test(raw)) area = "Prateleiras";
-      let label = raw;
-      let note = "";
-      if (n != null) {
-        label = "Prateleira " + String(n).padStart(2, "0");
-        note = raw.replace(/^(?:QF|PR|PG|PRATELEIRA)\s*0*\d+\s*/i, "").trim();
-        if (note && /^prateleira$/i.test(note)) note = "";
-      } else if (/PRATELEIR/i.test(raw)) {
-        label = raw;
-      }
-      return { n: n == null ? 999 : n, area, label, note, raw: quadro };
+      else if (n != null || /PRATELEIR|\bP[GR]\b|\bGP\b/i.test(raw)) area = "Prateleiras";
+      // Mantém o nome digitado no Local (ex. GP 01 / PG 01) — não renomeia para "Prateleira 01".
+      return { n: n == null ? 999 : n, area, label: raw || "PG", note: "", raw: quadro };
     }
 
     function rememberNumber(num, item) {
@@ -1234,7 +1226,7 @@
     }
 
     function place(item) {
-      return (item.campo || item.label) + (item.note ? " · " + item.note : "") +
+      return (item.quadro || item.campo || item.label) + (item.note ? " · " + item.note : "") +
         ", posição " + item.loc +
         (item.code ? ", peça " + item.code : "") +
         (item.os ? ", OS " + item.os : "");
@@ -1341,7 +1333,7 @@
         item.garantista ? "Garantista " + item.garantista : ""
       ].filter(Boolean).join(" · ") || "Sem descrição";
       return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
-        '<span class="loc">' + esc(item.label || item.quadro) + "<span>posição " + esc(item.loc) + "</span></span>" +
+        '<span class="loc">' + esc(item.quadro || item.campo || item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
         "<span><b>" + esc(item.code || "Sem número") + '</b><span class="desc">' + esc(sub) + "</span></span>" +
         side + "</button>";
     }
@@ -1506,7 +1498,7 @@
       html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>OS</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
-          "</td><td>" + esc(entry.label || entry.quadro || entry.campo || "—") +
+          "</td><td>" + esc(entry.quadro || entry.campo || entry.label || "—") +
           "</td><td>" + esc(entry.loc || "—") +
           "</td><td>" + esc(entry.os || "—") +
           "</td><td>" + esc(entry.code || "—") +
@@ -1634,7 +1626,7 @@
       const people = store.people.map((name) => "<option value=\"" + esc(name) + "\"></option>").join("");
       let html = "<h2>" + esc(item.code || item.label) + "</h2>";
       html += '<div class="where">' +
-        '<div><span>Local</span><strong>' + esc(item.label || item.quadro) + "</strong></div>" +
+        '<div><span>Local</span><strong>' + esc(item.quadro || item.campo || item.label) + "</strong></div>" +
         '<div><span>Posição</span><strong>' + esc(item.loc || "—") + "</strong></div>" +
         "</div>";
       html += '<div class="where" style="margin-top:8px">' +
@@ -2126,7 +2118,7 @@
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
           TIPOS[entry.tipo] || entry.tipo,
-          entry.label || entry.quadro || entry.campo || "",
+          entry.quadro || entry.campo || entry.label || "",
           entry.loc || "",
           entry.os || "",
           entry.code || "",
