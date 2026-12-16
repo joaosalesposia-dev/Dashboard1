@@ -1364,14 +1364,14 @@
 
     function holdHtml(outs) {
       return outs.map((out) =>
-        '<span class="hold"><b>' + esc(out.who || "Sem responsável") + "</b>Remessa " + esc(out.os || "—") + "</span>"
+        '<span class="hold"><b>' + esc(out.who || "Sem responsável") + "</b>Claim Remessa " + esc(out.os || "—") + "</span>"
       ).join("");
     }
 
     function rowHtml(item) {
       const out = store.outs[item.id];
       const side = out
-        ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + '</b><span class="tag out">Remessa ' + esc(out.os || "—") + "</span></span>"
+        ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + '</b><span class="tag out">Claim Remessa ' + esc(out.os || "—") + "</span></span>"
         : '<span class="tag">Em estoque</span>';
       const sub = [
         item.desc || "",
@@ -1750,7 +1750,7 @@
       }
 
       if (out) {
-        html += '<div class="status"><span class="tag out">Na fábrica</span><span>' + esc(out.who) + " · remessa " + esc(out.os || "—") + " · " + esc(whenLabel(out.at)) + "</span></div>";
+        html += '<div class="status"><span class="tag out">Na fábrica</span><span>' + esc(out.who) + " · Claim remessa " + esc(out.os || "—") + " · " + esc(whenLabel(out.at)) + "</span></div>";
         html += '<button type="button" class="act backin" data-act="checkin">Registrar retorno da fábrica</button>';
         html += '<button type="button" class="danger-btn" data-act="scrap" style="margin-top:8px">Scrap desta peça</button>';
       } else {
