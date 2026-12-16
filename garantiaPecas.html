@@ -1357,7 +1357,7 @@
         if (info.note) lines.push(esc(info.note));
         lines.push(list.length + (list.length === 1 ? " peça" : " peças"));
         html += '<button type="button" class="board" data-act="quadro" data-quadro="' + esc(quadro) + '"><b>' + esc(info.label) + "</b><small>" +
-          lines.join("<br>") + "</small>" + (uso ? "<em>" + uso + " em uso</em>" : "") + "</button>";
+          lines.join("<br>") + "</small>" + (uso ? "<em>" + uso + (uso === 1 ? " peça enviada" : " peças enviadas") + "</em>" : "") + "</button>";
       });
       html += "</div></div>";
       return html;
@@ -1417,7 +1417,7 @@
       const uso = outCount(byQuadro.get(state.quadro) || []);
       let html = '<div class="stage-head"><div><h2>' + esc(info.label) + "</h2><p>" +
         esc(info.note || "Local do estoque de garantia") + " · " + slots.length + " posições" +
-        (uso ? " · " + uso + " em uso" : "") + "</p></div></div>";
+        (uso ? " · " + uso + (uso === 1 ? " peça enviada" : " peças enviadas") : "") + "</p></div></div>";
       html += '<div class="map">';
       slots.forEach((slot) => {
         if (!slot.items.length) return;
