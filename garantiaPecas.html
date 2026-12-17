@@ -1019,7 +1019,21 @@
       return { doc: normalizeStore(rows[0].doc), rev: Number(rows[0].rev) || 1 };
     }
 
+    async function insertRemote(doc) {
+      const payload = Object.assign({}, doc, { rev: 1 });
+      const res = await fetch(SYNC_URL + "/rest/v1/painel", {
+        method: "POST",
+        headers: syncHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+        body: JSON.stringify({ id: "garantia-pecas", doc: payload, rev: 1 })
+      });
+      if (res.status === 409) return false;
+      if (!res.ok) throw new Error("sync");
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length === 1;
+    }
+
     async function patchRemote(doc, prevRev) {
+      if (prevRev === 0) return insertRemote(doc);
       const next = prevRev + 1;
       const res = await fetch(SYNC_URL + "/rest/v1/painel?id=eq.garantia-pecas&rev=eq." + prevRev, {
         method: "PATCH",
@@ -1081,8 +1095,8 @@
         while (storeSignature(merged) !== storeSignature(remote.doc) && guard < 3) {
           const ok = await patchRemote(merged, remote.rev);
           if (ok) {
-            merged.rev = remote.rev + 1;
-            remote = { doc: merged, rev: remote.rev + 1 };
+            merged.rev = remote.rev === 0 ? 1 : remote.rev + 1;
+            remote = { doc: merged, rev: merged.rev };
             break;
           }
           remote = await fetchRemote();
@@ -1093,14 +1107,15 @@
         merged = combineWith(sent);
         const needsPush = storeSignature(merged) !== storeSignature(sent);
         const changed = storeSignature(store) !== storeSignature(merged);
+        const stuck = storeSignature(merged) !== storeSignature(remote.doc);
         store = merged;
         remoteRev = remote.rev;
         saveLocal();
         if (changed) rebuild();
-        syncState = "live";
+        syncState = stuck ? "error" : "live";
         if (changed) renderFromSync();
         else renderLive();
-        if (needsPush) schedulePush();
+        if (needsPush || stuck) schedulePush();
       } catch (error) {
         syncState = "error";
         renderLive();
