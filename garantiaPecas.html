@@ -740,12 +740,11 @@
       item.loc = String(item.loc || "");
       item.qtd = item.qtd != null && item.qtd !== "" ? String(item.qtd) : (item.quantidade != null && item.quantidade !== "" ? String(item.quantidade) : "");
       item.mecanico = item.mecanico || "";
-      item.consultor = item.consultor || "";
       item.os = item.os || "";
       item.garantista = item.garantista || "";
       item.blob = norm([
         item.code, item.desc, item.quadro, item.campo, item.loc, item.qtd, info.label, info.note,
-        item.mecanico, item.consultor, item.os, item.garantista
+        item.mecanico, item.os, item.garantista
       ].join(" "));
       item.compact = codeKeyOf(item.code);
       item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
@@ -1239,7 +1238,6 @@
         code: item.code || "",
         desc: item.desc || "",
         mecanico: item.mecanico || "",
-        consultor: item.consultor || "",
         garantista: item.garantista || who || ""
       });
       store.log = store.log.slice(0, 5000);
@@ -1282,7 +1280,7 @@
         if (!query) return true;
         return norm([
           entry.who, logOs(entry), logRemessa(entry), entry.code, entry.desc, entry.label, entry.loc, entry.qtd, entry.campo,
-          entry.mecanico, entry.consultor, entry.garantista, entry.tipo, TIPOS[entry.tipo]
+          entry.mecanico, entry.garantista, entry.tipo, TIPOS[entry.tipo]
         ].join(" ")).includes(query);
       });
     }
@@ -1438,7 +1436,6 @@
       const sub = [
         item.desc || "",
         item.mecanico ? "Mecânico " + item.mecanico : "",
-        item.consultor ? "Consultor " + item.consultor : "",
         item.os ? "OS " + item.os : "",
         item.garantista ? "Garantista " + item.garantista : ""
       ].filter(Boolean).join(" · ") || "Sem descrição";
@@ -1599,7 +1596,7 @@
         Object.entries(TIPOS).map(([value, label]) =>
           '<option value="' + value + '"' + (state.logTipo === value ? " selected" : "") + ">" + label + "</option>"
         ).join("") + "</select></label>";
-      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Local, OS, claim, peça, mecânico, consultor ou garantista" /></label>';
+      html += '<label>Busca<input id="log-q" value="' + esc(state.logQ) + '" placeholder="Local, OS, claim, peça, mecânico ou garantista" /></label>';
       html += '<button type="button" class="ghost" data-act="print">Imprimir</button>';
       html += '<button type="button" class="act" data-act="download">Baixar CSV</button>';
       html += "</div>";
@@ -1621,7 +1618,7 @@
         html += '<p class="muted">Nenhum lançamento nesse período. Cada envio à fábrica, scrap e retorno passa a entrar aqui.</p>';
         return html;
       }
-      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>Qtd</th><th>OS</th><th>Claim / remessa</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Consultor</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
+      html += '<div class="table-wrap"><table class="moves"><thead><tr><th>Data</th><th>Movimento</th><th>Local</th><th>Posição</th><th>Qtd</th><th>OS</th><th>Claim / remessa</th><th>Número da peça</th><th>Descrição</th><th>Mecânico</th><th>Garantista responsável</th><th class="no-print"></th></tr></thead><tbody>';
       list.forEach((entry) => {
         html += "<tr><td>" + esc(whenLabel(entry.at)) + "</td><td>" + esc(TIPOS[entry.tipo] || entry.tipo) +
           "</td><td>" + esc(entry.quadro || entry.campo || entry.label || "—") +
@@ -1632,7 +1629,6 @@
           "</td><td>" + esc(entry.code || "—") +
           "</td><td>" + esc(entry.desc || "—") +
           "</td><td>" + esc(entry.mecanico || "—") +
-          "</td><td>" + esc(entry.consultor || "—") +
           "</td><td>" + esc(entry.garantista || entry.who || "—") +
           '</td><td class="no-print"><button type="button" class="ghost" data-act="edit-log" data-id="' + esc(entry.id) + '">Corrigir</button></td></tr>';
       });
@@ -1669,7 +1665,6 @@
         '<label>Número da peça<input id="f-code" value="' + esc(values.code || "") + '" placeholder="Número da peça" autocomplete="off" /></label>' +
         '<label>Descrição<input id="f-desc" value="' + esc(values.desc || "") + '" placeholder="Descrição" autocomplete="off" /></label>' +
         '<label>Mecânico<input id="f-mecanico" list="people" value="' + esc(values.mecanico || "") + '" placeholder="Mecânico" autocomplete="off" /></label>' +
-        '<label>Consultor<input id="f-consultor" list="people" value="' + esc(values.consultor || "") + '" placeholder="Consultor" autocomplete="off" /></label>' +
         '<label>Garantista responsável<input id="f-garantista" list="people" value="' + esc(values.garantista || values.who || "") + '" placeholder="Garantista responsável" autocomplete="off" /></label>' +
         '<datalist id="people">' + people + "</datalist>" +
         "</div>" +
@@ -1705,7 +1700,6 @@
           '<label>Número da peça<input id="log-code" value="' + esc(editing.code || "") + '" autocomplete="off" /></label>' +
           '<label>Descrição<input id="log-desc" value="' + esc(editing.desc || "") + '" autocomplete="off" /></label>' +
           '<label>Mecânico<input id="log-mecanico" list="people" value="' + esc(editing.mecanico || "") + '" autocomplete="off" /></label>' +
-          '<label>Consultor<input id="log-consultor" list="people" value="' + esc(editing.consultor || "") + '" autocomplete="off" /></label>' +
           '<label>Garantista responsável<input id="log-who" list="people" value="' + esc(editing.garantista || editing.who || "") + '" autocomplete="off" /></label>' +
           '<datalist id="people">' + people + "</datalist>" +
           "</div>" +
@@ -1727,7 +1721,6 @@
           code: "",
           desc: "",
           mecanico: "",
-          consultor: "",
           garantista: "",
           who: ""
         }, state.draft || {});
@@ -1780,7 +1773,6 @@
       html += '<p class="desc" style="margin-top:8px">' + esc(item.desc || "Sem descrição") + "</p>";
       html += '<div class="where" style="margin-top:8px">' +
         '<div><span>Mecânico</span><strong>' + esc(item.mecanico || "—") + "</strong></div>" +
-        '<div><span>Consultor</span><strong>' + esc(item.consultor || "—") + "</strong></div>" +
         "</div>";
       html += '<div class="codebox" style="margin-top:8px"><span>Garantista responsável</span><strong>' + esc(item.garantista || "—") + "</strong></div>";
       if (!item.qtd) {
@@ -1925,13 +1917,12 @@
         code: fieldValue("f-code"),
         desc: fieldValue("f-desc"),
         mecanico: fieldValue("f-mecanico"),
-        consultor: fieldValue("f-consultor"),
         garantista: fieldValue("f-garantista"),
         who: fieldValue("f-garantista")
       };
     });
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      const formIds = ["f-quadro", "f-loc", "f-qtd", "f-os", "f-code", "f-desc", "f-mecanico", "f-consultor", "f-garantista"];
+      const formIds = ["f-quadro", "f-loc", "f-qtd", "f-os", "f-code", "f-desc", "f-mecanico", "f-garantista"];
       if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || formIds.indexOf(event.target.id) >= 0 || String(event.target.id || "").indexOf("log-") === 0)) {
         event.preventDefault();
         if (event.target.id === "who" || event.target.id === "os") checkout();
@@ -2189,13 +2180,12 @@
       const code = fieldValue("f-code");
       const desc = fieldValue("f-desc");
       const mecanico = fieldValue("f-mecanico");
-      const consultor = fieldValue("f-consultor");
       const garantista = fieldValue("f-garantista");
       const campo = quadro;
-      const draft = { quadro: fieldValue("f-quadro"), campo: fieldValue("f-quadro"), loc, qtd, os, code, desc, mecanico, consultor, garantista, who: garantista };
-      if (!loc || !qtd || !os || !code || !desc || !mecanico || !consultor || !garantista) {
+      const draft = { quadro: fieldValue("f-quadro"), campo: fieldValue("f-quadro"), loc, qtd, os, code, desc, mecanico, garantista, who: garantista };
+      if (!loc || !qtd || !os || !code || !desc || !mecanico || !garantista) {
         state.draft = draft;
-        showFormError("Preencha Posição, Quantidade, OS, Número da peça, Descrição, Mecânico, Consultor e Garantista responsável. Local é opcional (padrão PG).");
+        showFormError("Preencha Posição, Quantidade, OS, Número da peça, Descrição, Mecânico e Garantista responsável. Local é opcional (padrão PG).");
         return;
       }
       if (!/^\d+$/.test(qtd) || Number(qtd) < 1) {
@@ -2209,13 +2199,12 @@
         if (!current) return;
         const hadQtd = !!current.qtd;
         // Permite completar quantidade e demais dados mesmo se a peça estiver na fábrica.
-        const next = { quadro, campo, loc, qtd, code, desc, mecanico, consultor, os, garantista };
+        const next = { quadro, campo, loc, qtd, code, desc, mecanico, os, garantista };
         patchStockItem(current.id, next);
         syncLogQtd(current.id, qtd);
         pushLog("alteracao", Object.assign({}, current, next, { label: meta(quadro).label }), garantista, os);
         rememberPerson(garantista);
         rememberPerson(mecanico);
-        rememberPerson(consultor);
         rebuild();
         state.form = null;
         state.quadro = quadro;
@@ -2235,7 +2224,6 @@
         code,
         desc,
         mecanico,
-        consultor,
         os,
         garantista,
         custom: true,
@@ -2245,7 +2233,6 @@
       pushLog("inclusao", Object.assign({ label: meta(quadro).label }, item), garantista, os);
       rememberPerson(garantista);
       rememberPerson(mecanico);
-      rememberPerson(consultor);
       rebuild();
       state.form = null;
       state.selected = item.id;
@@ -2294,7 +2281,6 @@
       const code = fieldValue("log-code");
       const desc = fieldValue("log-desc");
       const mecanico = fieldValue("log-mecanico");
-      const consultor = fieldValue("log-consultor");
       if ((entry.tipo === "envio_fabrica" || entry.tipo === "retorno_fabrica" || entry.tipo === "scrap" || entry.tipo === "inclusao" || entry.tipo === "alteracao") && !who) {
         showFormError("Informe o garantista responsável deste lançamento.");
         return;
@@ -2311,7 +2297,6 @@
       // Claim só em envio/retorno; demais movimentos ficam sem número.
       entry.remessa = isClaimMove(entry.tipo) ? remessa : "";
       entry.mecanico = mecanico;
-      entry.consultor = consultor;
       entry.campo = quadro || entry.campo;
       entry.quadro = quadro || entry.quadro;
       entry.label = meta(entry.quadro).label;
@@ -2336,7 +2321,6 @@
         if (code) patch.code = code;
         if (desc) patch.desc = desc;
         if (mecanico) patch.mecanico = mecanico;
-        if (consultor) patch.consultor = consultor;
         if (who) patch.garantista = who;
         if (os) patch.os = os;
         patchStockItem(entry.toolId, patch);
@@ -2347,7 +2331,6 @@
         store.people = [who, ...store.people.filter((name) => norm(name) !== norm(who) && norm(name) !== norm(oldWho))].slice(0, 12);
       }
       if (mecanico) rememberPerson(mecanico);
-      if (consultor) rememberPerson(consultor);
       saveStore();
       state.editLogId = null;
       state.ok = true;
@@ -2357,7 +2340,7 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Claim / remessa", "Número da peça", "Descrição", "Mecânico", "Consultor", "Garantista responsável"]];
+      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Claim / remessa", "Número da peça", "Descrição", "Mecânico", "Garantista responsável"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
@@ -2370,7 +2353,6 @@
           entry.code || "",
           entry.desc || "",
           entry.mecanico || "",
-          entry.consultor || "",
           entry.garantista || entry.who || ""
         ]);
       });
