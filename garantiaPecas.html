@@ -819,7 +819,7 @@
     }
 
     function emptyStore() {
-      return { rev: 1, outs: {}, people: [], log: [], added: [], removed: [], overrides: {}, nameFixes: {} };
+      return { rev: 1, wipe: 0, outs: {}, people: [], log: [], added: [], removed: [], overrides: {}, nameFixes: {} };
     }
 
     function isTestName(name) {
@@ -830,6 +830,7 @@
       data = data || {};
       return {
         rev: Number(data.rev) || 1,
+        wipe: Number(data.wipe) || 0,
         outs: data.outs || {},
         people: data.people || [],
         log: data.log || [],
@@ -970,6 +971,21 @@
     }
 
     function mergeStores(local, remote) {
+      const localWipe = Number(local.wipe) || 0;
+      const remoteWipe = Number(remote.wipe) || 0;
+      // wipe mais novo substitui o estoque/arquivo inteiro (evita ressuscitar histórico apagado).
+      if (remoteWipe > localWipe) {
+        return normalizeStore(Object.assign({}, remote, {
+          rev: Math.max(Number(local.rev) || 0, Number(remote.rev) || 0),
+          wipe: remoteWipe
+        }));
+      }
+      if (localWipe > remoteWipe) {
+        return normalizeStore(Object.assign({}, local, {
+          rev: Math.max(Number(local.rev) || 0, Number(remote.rev) || 0),
+          wipe: localWipe
+        }));
+      }
       const log = mergeLog(local.log, remote.log);
       const removed = mergeRemoved(local.removed, remote.removed);
       const outs = deriveOuts(log);
@@ -984,6 +1000,7 @@
       });
       return {
         rev: Math.max(Number(local.rev) || 0, Number(remote.rev) || 0),
+        wipe: Math.max(localWipe, remoteWipe),
         outs,
         people: mergePeople(local.people, remote.people),
         log,
