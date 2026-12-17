@@ -1501,6 +1501,20 @@
       const gaps = [];
       const missingCode = itens.filter((item) => !item.code);
       const missingQtd = itens.filter((item) => !item.qtd);
+      const stocked = itens.slice().sort((a, b) => {
+        const qa = meta(a.quadro);
+        const qb = meta(b.quadro);
+        const ai = AREAS.indexOf(qa.area);
+        const bi = AREAS.indexOf(qb.area);
+        if (ai !== bi) return ai - bi;
+        if (qa.n !== qb.n) return (qa.n || 0) - (qb.n || 0);
+        const la = String(a.quadro || "").localeCompare(String(b.quadro || ""), "pt-BR");
+        if (la) return la;
+        const na = Number(a.loc);
+        const nb = Number(b.loc);
+        if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+        return String(a.loc || "").localeCompare(String(b.loc || ""), "pt-BR");
+      });
       quadros.forEach((quadro) => {
         const byLoc = new Map();
         (byQuadro.get(quadro) || []).forEach((item) => {
@@ -1513,13 +1527,35 @@
         gapsOf(quadro).forEach((loc) => gaps.push({ quadro, loc }));
       });
 
-      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Códigos repetidos, posições compartilhadas, vagas, peças sem código e lançamentos sem quantidade.</p></div></div>';
+      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Inventário das peças lançadas e localizadas, mais alertas de código, posição, vaga e quantidade. O histórico de movimentos fica em <b>Arquivo</b>.</p></div></div>';
       html += '<div class="kpis" style="margin-bottom:14px">';
-      html += kpi("Códigos em mais de um lugar", parts.length, false);
-      html += kpi("Posições com várias peças", multis.length, false);
-      html += kpi("Vagas no intervalo", gaps.length, false);
-      html += kpi("Sem código", missingCode.length, false);
-      html += kpi("Sem quantidade", missingQtd.length, false);
+      html += kpi("Peças no estoque", stocked.length);
+      html += kpi("Códigos em mais de um lugar", parts.length);
+      html += kpi("Posições com várias peças", multis.length);
+      html += kpi("Vagas no intervalo", gaps.length);
+      html += kpi("Sem código", missingCode.length);
+      html += kpi("Sem quantidade", missingQtd.length);
+      html += "</div>";
+
+      html += '<div class="block"><h3>Peças lançadas e locadas</h3>';
+      if (!stocked.length) {
+        html += '<p class="muted">Nenhuma peça no estoque ainda. Use <b>Entrada de peça</b> para lançar.</p>';
+      } else {
+        html += '<p class="muted">' + stocked.length + (stocked.length === 1 ? " peça localizada" : " peças localizadas") + " no estoque de garantia. Toque para abrir o cadastro.</p>";
+        stocked.forEach((item) => {
+          const status = isOut(item.id) ? "Na fábrica" : "Em estoque";
+          const bits = [
+            "posição " + (item.loc || "—"),
+            item.qtd ? ("qtd " + item.qtd) : "sem quantidade",
+            item.desc || "",
+            item.garantista ? ("garantista " + item.garantista) : "",
+            status
+          ].filter(Boolean).join(" · ");
+          html += '<button type="button" class="issue" data-act="pick" data-id="' + esc(item.id) + '"><b>' +
+            esc(item.quadro || item.label || "Local") + " · " + esc(item.code || "Sem código") +
+            "</b><span>" + esc(bits) + "</span></button>";
+        });
+      }
       html += "</div>";
 
       html += '<div class="block"><h3>Peças sem quantidade</h3>';
