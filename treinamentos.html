@@ -86,6 +86,56 @@
       font-size: 15px;
       font-weight: 600;
     }
+    header .filial-switch {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+      min-width: min(280px, 100%);
+    }
+    header .filial-switch label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    header .filial-switch select {
+      width: 100%;
+      border: 1px solid rgba(var(--cyan-rgb), 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent), var(--shell);
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+    }
+    header .filial-switch select:focus {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      box-shadow: var(--glow);
+    }
+    .data-banner {
+      display: none;
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(var(--amber-rgb), 0.35);
+      background: rgba(var(--amber-rgb), 0.1);
+      color: #e8d4b0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .data-banner.on { display: block; }
+    .data-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--amber);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
 
     .kpis {
       display: grid;
@@ -508,6 +558,11 @@
       .kpis { grid-template-columns: 1fr 1fr; }
       header h1 { font-size: 28px; }
       .marque { height: 28px; }
+      header .filial-switch {
+        margin-left: 0;
+        width: 100%;
+        align-items: stretch;
+      }
     }
 
     /* —— Cinematic presentation (hero) — keeps .app panel intact below —— */
@@ -1073,10 +1128,10 @@
       <span></span><span></span><span></span>
     </div>
     <div class="preso__stage">
-      <p class="preso__kicker"><i aria-hidden="true"></i> Filial Várzea Grande-MT</p>
+      <p class="preso__kicker"><i aria-hidden="true"></i> <span id="presoFilialLabel">Filial Várzea Grande-MT</span></p>
       <p class="preso__brand">TORINO</p>
       <h1 class="preso__title">Área de treinamentos</h1>
-      <p class="preso__sub">Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.</p>
+      <p class="preso__sub" id="presoSub">Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.</p>
       <div class="preso__hud" id="presoHud" aria-live="polite"></div>
       <div class="preso__actions">
         <a class="preso__cta" href="#painel">Explorar o painel</a>
@@ -1095,9 +1150,15 @@
       <div>
         <img class="marque" src="assets/torino.png" alt="TORINO" />
         <h1>Área de treinamentos</h1>
-        <p>Filial Várzea Grande-MT · setor de treinamentos</p>
+        <p id="panelFilialLine">Filial Várzea Grande-MT · setor de treinamentos</p>
+      </div>
+      <div class="filial-switch">
+        <label for="filialSelect">Filial</label>
+        <select id="filialSelect" aria-label="Selecionar filial de treinamentos"></select>
       </div>
     </header>
+
+    <div class="data-banner" id="dataBanner" role="status"></div>
 
     <section class="kpis" id="kpis"></section>
 
@@ -1137,9 +1198,40 @@
   </div>
 
   <script src="data/treinamentos-vg.js"></script>
+  <script src="data/treinamentos-filiais.js"></script>
   <script>
-    const DATA = window.TREINAMENTOS_VG;
+    const FILIAIS_META = (window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.filiais) || [
+      { id: "vg", nome: "Várzea Grande", dataStatus: "full", sourceKey: "TREINAMENTOS_VG" },
+    ];
+    const FILIAIS_DATA = (window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.datasets) || {};
+
+    function normalizeDataset(d, meta) {
+      return {
+        ...d,
+        id: meta.id,
+        filial: d.filial || meta.nome,
+        dataStatus: d.dataStatus || meta.dataStatus || "full",
+        todo: d.todo || meta.todo || null,
+        colaboradores: Array.isArray(d.colaboradores) ? d.colaboradores : [],
+        extrasAcessos: Array.isArray(d.extrasAcessos) ? d.extrasAcessos : [],
+        resumo: d.resumo || {},
+        fontes: d.fontes || {},
+      };
+    }
+
+    function resolveDataset(filialId) {
+      const meta = FILIAIS_META.find((f) => f.id === filialId) || FILIAIS_META[0];
+      if (meta.sourceKey && window[meta.sourceKey]) {
+        return normalizeDataset(window[meta.sourceKey], meta);
+      }
+      if (FILIAIS_DATA[meta.id]) return normalizeDataset(FILIAIS_DATA[meta.id], meta);
+      if (FILIAIS_DATA.cb) return normalizeDataset(FILIAIS_DATA.cb, meta);
+      return normalizeDataset(window.TREINAMENTOS_VG || { resumo: {} }, meta);
+    }
+
+    let DATA = resolveDataset("vg");
     const state = {
+      filialId: "vg",
       q: "",
       filter: "cadastro",
       funcao: "",
@@ -1181,14 +1273,111 @@
       if (state.filter === "cadastro" && p.foraDoCadastro) return false;
       if (state.filter === "extras" && !p.foraDoCadastro) return false;
       if (state.filter === "pendentes") {
-        if (p.foraDoCadastro) return false;
         const hasPend = (p.pendentesWeb > 0) || (p.pendentes > 0) || (p.acessosPendentes > 0);
         if (!hasPend) return false;
+        // Roster pendências only when a percurso roster exists; otherwise include só-acessos.
+        if (p.foraDoCadastro && (DATA.dataStatus === "full") && (DATA.resumo.colaboradores || 0) > 0) {
+          return false;
+        }
       }
       if (state.filter === "sem-acesso") {
         if (p.foraDoCadastro || p.temRegistroAcessos) return false;
       }
       return true;
+    }
+
+    function currentFilialMeta() {
+      return FILIAIS_META.find((f) => f.id === state.filialId) || FILIAIS_META[0];
+    }
+
+    function filialLabel(meta) {
+      const m = meta || currentFilialMeta();
+      const nome = ((DATA && DATA.filial) || m.nome || "").replace(/\s*-\s*(MT|MS)\s*$/i, "");
+      if (m.id === "cg") return `Filial ${nome}-MS`;
+      return `Filial ${nome}-MT`;
+    }
+
+    function updateFilialChrome() {
+      const meta = currentFilialMeta();
+      const label = filialLabel(meta);
+      const line = document.getElementById("panelFilialLine");
+      const presoLabel = document.getElementById("presoFilialLabel");
+      const presoSub = document.getElementById("presoSub");
+      const banner = document.getElementById("dataBanner");
+      const title = document.querySelector("title");
+      if (line) line.textContent = `${label} · setor de treinamentos`;
+      if (presoLabel) presoLabel.textContent = label;
+      if (title) title.textContent = `Área de treinamentos · ${meta.nome}`;
+      if (presoSub) {
+        if (meta.dataStatus === "full") {
+          presoSub.textContent = "Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.";
+        } else if (meta.dataStatus === "partial") {
+          presoSub.textContent = "Dados parciais desta filial (planilha de acessos). Roster de percurso ainda pendente — veja o aviso no painel.";
+        } else {
+          presoSub.textContent = "Filial reservada no seletor; ainda sem linhas identificáveis nas planilhas — estrutura pronta para carga.";
+        }
+      }
+      if (banner) {
+        if (meta.dataStatus === "full") {
+          banner.classList.remove("on");
+          banner.innerHTML = "";
+        } else {
+          banner.classList.add("on");
+          const statusLabel = meta.dataStatus === "partial" ? "Dados parciais" : "Sem dados ainda";
+          const todo = DATA.todo || "TODO: carregar roster e mapear cargos → Percurso Formativo.";
+          const nExtras = (DATA.extrasAcessos || []).length;
+          const hint = meta.dataStatus === "partial"
+            ? `${nExtras} colaborador(es) com registro só na planilha de acessos.`
+            : "Nenhuma linha desta filial encontrada nas planilhas atuais.";
+          banner.innerHTML = `<strong>${statusLabel} · ${meta.nome}</strong>${hint}<br>${escapeHtml(todo)}`;
+        }
+      }
+    }
+
+    function defaultFilterForStatus(status) {
+      if (status === "partial") return "extras";
+      if (status === "empty") return "todos";
+      return "cadastro";
+    }
+
+    function defaultCourseForStatus(status) {
+      return status === "full" ? "obrigatorio" : "web";
+    }
+
+    function switchFilial(filialId, { preserveQuery = false } = {}) {
+      const meta = FILIAIS_META.find((f) => f.id === filialId) || FILIAIS_META[0];
+      state.filialId = meta.id;
+      DATA = resolveDataset(meta.id);
+      if (!preserveQuery) {
+        state.q = "";
+        const q = document.getElementById("q");
+        if (q) q.value = "";
+      }
+      state.funcao = "";
+      state.filter = defaultFilterForStatus(meta.dataStatus);
+      state.courseFilter = defaultCourseForStatus(meta.dataStatus);
+      state.selectedId = null;
+      const sel = document.getElementById("filialSelect");
+      if (sel && sel.value !== meta.id) sel.value = meta.id;
+      updateFilialChrome();
+      renderFuncaoFilter();
+      const first = sortedPeople()[0];
+      if (first) state.selectedId = first.id;
+      render();
+      if (window.__presoApi && typeof window.__presoApi.refreshMetrics === "function") {
+        window.__presoApi.refreshMetrics();
+      }
+    }
+
+    function populateFilialSelect() {
+      const sel = document.getElementById("filialSelect");
+      if (!sel) return;
+      sel.innerHTML = FILIAIS_META.map((f) => {
+        const tag = f.dataStatus === "full" ? "" : f.dataStatus === "partial" ? " · parcial" : " · vazio";
+        return `<option value="${escapeAttr(f.id)}">${escapeHtml(f.nome)}${tag}</option>`;
+      }).join("");
+      sel.value = state.filialId;
+      sel.addEventListener("change", () => switchFilial(sel.value));
     }
 
     function syncFilterControls() {
@@ -1208,7 +1397,7 @@
       }
       if (!people.some((p) => p.id === state.selectedId)) {
         state.selectedId = people[0].id;
-        state.courseFilter = "obrigatorio";
+        state.courseFilter = defaultCourseForStatus(DATA.dataStatus || "full");
       }
     }
 
@@ -1225,8 +1414,8 @@
     function clearFilters() {
       state.q = "";
       state.funcao = "";
-      state.filter = "todos";
-      state.courseFilter = "obrigatorio";
+      state.filter = defaultFilterForStatus(DATA.dataStatus || "full");
+      state.courseFilter = defaultCourseForStatus(DATA.dataStatus || "full");
       const q = document.getElementById("q");
       const sel = document.getElementById("funcaoFilter");
       if (q) q.value = "";
@@ -1259,6 +1448,27 @@
       const r = DATA.resumo;
       const el = document.getElementById("kpis");
       const on = (f) => (state.filter === f ? " on" : "");
+      const partial = DATA.dataStatus === "partial" || DATA.dataStatus === "empty";
+      if (partial) {
+        el.innerHTML = `
+          <button type="button" class="kpi${on("extras")}" data-filter="extras" title="Ver só acessos (sem roster)">
+            <strong>${r.foraDoCadastroNaPlanilhaAcessos || (DATA.extrasAcessos || []).length}</strong><span>Só acessos</span><em>sem roster de percurso ainda</em>
+          </button>
+          <button type="button" class="kpi${on("extras")}" data-filter="extras" title="Índice web desta filial">
+            <strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal || 0}/${r.obrigatoriosWebTotal || 0} com registro</em>
+          </button>
+          <button type="button" class="kpi${on("extras")}" data-filter="extras" title="Média web individual">
+            <strong>${fmtPct(r.indiceWebMedio)}</strong><span>Média web</span><em>planilha de acessos</em>
+          </button>
+          <button type="button" class="kpi${on("pendentes")}" data-filter="pendentes" title="Filtrar com pendências web">
+            <strong>${r.pendentesWebTotal || 0}</strong><span>Pendências web</span><em>cursos com registro incompleto</em>
+          </button>
+          <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Roster de percurso (ainda vazio)">
+            <strong>${r.colaboradores || 0}</strong><span>Roster percurso</span><em>TODO: carregar aba local</em>
+          </button>
+        `;
+        return;
+      }
       el.innerHTML = `
         <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Filtrar roster (percurso)">
           <strong>${r.colaboradores}</strong><span>No roster (percurso)</span><em>${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos</em>
@@ -1304,7 +1514,10 @@
       document.getElementById("listCount").textContent = `${people.length} exibidos`;
       const list = document.getElementById("list");
       if (!people.length) {
-        list.innerHTML = `<div class="detail-empty">Nenhum colaborador neste filtro.</div>`;
+        const emptyMsg = DATA.dataStatus === "empty"
+          ? "Nenhum colaborador carregado para esta filial ainda. Use o seletor para voltar a Várzea Grande ou aguarde a carga das planilhas."
+          : "Nenhum colaborador neste filtro.";
+        list.innerHTML = `<div class="detail-empty">${emptyMsg}</div>`;
         return;
       }
       list.innerHTML = people.map((p) => {
@@ -1346,7 +1559,7 @@
         return;
       }
 
-      let courses = p.treinamentos.slice();
+      let courses = (p.treinamentos || []).slice();
       if (state.courseFilter === "obrigatorio") {
         courses = courses.filter((t) => t.exigencia === "obrigatorio");
       } else if (state.courseFilter === "pendente") {
@@ -1367,7 +1580,7 @@
       });
 
       const note = p.foraDoCadastro
-        ? `<div class="note">Aparece só na planilha de acessos de Várzea Grande — fora do roster principal (percurso).</div>`
+        ? `<div class="note">Aparece só na planilha de acessos de ${(DATA.filial || currentFilialMeta().nome)} — fora do roster principal (percurso).</div>`
         : "";
 
       panel.innerHTML = `
@@ -1415,9 +1628,14 @@
 
     function renderFooter() {
       const gerado = DATA.geradoEm ? new Date(DATA.geradoEm).toLocaleString("pt-BR", { timeZone: "America/Cuiaba" }) : "—";
+      const fontes = DATA.fontes || {};
+      const status = DATA.dataStatus || "full";
+      const indexNote = status === "full"
+        ? "Índice principal = percurso completo. Índice web permanece disponível."
+        : "Índice de percurso indisponível até existir roster local; use o índice web.";
       document.getElementById("footerNote").textContent =
-        `Fontes: ${DATA.fontes.colaboradores} · ${DATA.fontes.percurso} · ${DATA.fontes.atividades}. ` +
-        `Índice principal = percurso completo. Índice web permanece disponível. Cargos fora da grade e ex-funcionários omitidos. Gerado: ${gerado} (America/Cuiaba).`;
+        `Filial ativa: ${DATA.filial || currentFilialMeta().nome} (${status}). Fontes: ${fontes.colaboradores || "—"} · ${fontes.percurso || "—"} · ${fontes.atividades || "—"}. ` +
+        `${indexNote} Cargos fora da grade e ex-funcionários omitidos. Gerado: ${gerado} (America/Cuiaba).`;
     }
 
     function render() {
@@ -1458,7 +1676,7 @@
       const btn = e.target.closest("[data-id]");
       if (!btn) return;
       state.selectedId = btn.dataset.id;
-      state.courseFilter = "obrigatorio";
+      state.courseFilter = defaultCourseForStatus(DATA.dataStatus || "full");
       renderList();
       renderDetail();
     });
@@ -1468,6 +1686,8 @@
       setCourseFilter(btn.dataset.course);
     });
 
+    populateFilialSelect();
+    updateFilialChrome();
     renderFuncaoFilter();
     const first = sortedPeople()[0];
     if (first) state.selectedId = first.id;
@@ -1480,49 +1700,94 @@
       const progress = document.getElementById("presoProgress");
       const skip = document.getElementById("presoSkip");
       const cta = root ? root.querySelector(".preso__cta") : null;
-      if (!root || !hud || !DATA || !DATA.resumo) return { reveal() {} };
-
-      const r = DATA.resumo;
-      const metrics = [
-        {
-          value: r.colaboradores,
-          label: "No roster (percurso)",
-          detail: `${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos`,
-          ring: null,
-          filter: "cadastro",
-          title: "Abrir painel filtrado no roster (percurso)",
-        },
-        {
-          value: r.indicePonderado,
-          label: "Índice percurso",
-          detail: `${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios`,
-          ring: r.indicePonderado,
-          filter: "cadastro",
-          title: "Abrir painel filtrado no roster (percurso)",
-        },
-        {
-          value: r.pendentesTotal,
-          label: "Pendências percurso",
-          detail: `${r.semRegistroAcessos} sem registro de acessos`,
-          ring: null,
-          filter: "pendentes",
-          title: "Abrir painel filtrado com pendências",
-        },
-      ];
-
-      hud.innerHTML = metrics.map((m, i) => `
-        <button type="button" class="preso__metric" data-idx="${i}" data-filter="${m.filter}" title="${m.title}">
-          ${m.ring != null ? `<span class="preso__ring" style="--ring:${Math.max(0, Math.min(100, m.ring))}" aria-hidden="true"></span>` : ""}
-          <strong data-target="${m.value}" data-decimals="${m.ring != null ? 1 : 0}">0</strong>
-          <span>${m.label}</span>
-          <em>${m.detail}</em>
-        </button>
-      `).join("");
+      if (!root || !hud) return { reveal() {}, refreshMetrics() {} };
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const dots = progress ? [...progress.querySelectorAll("b")] : [];
       const timers = [];
       let revealed = false;
+
+      function buildMetrics() {
+        const r = (DATA && DATA.resumo) || {};
+        const partial = DATA && DATA.dataStatus && DATA.dataStatus !== "full";
+        if (partial) {
+          return [
+            {
+              value: r.foraDoCadastroNaPlanilhaAcessos || (DATA.extrasAcessos || []).length || 0,
+              label: "Só acessos",
+              detail: "sem roster de percurso ainda",
+              ring: null,
+              filter: "extras",
+              title: "Abrir painel nos registros só de acessos",
+            },
+            {
+              value: r.indiceWebPonderado == null ? 0 : r.indiceWebPonderado,
+              label: "Índice web",
+              detail: `${r.feitosWebTotal || 0}/${r.obrigatoriosWebTotal || 0} com registro`,
+              ring: r.indiceWebPonderado,
+              filter: "extras",
+              title: "Abrir painel nos registros de acessos",
+            },
+            {
+              value: r.pendentesWebTotal || 0,
+              label: "Pendências web",
+              detail: DATA.dataStatus === "empty" ? "aguardando planilhas" : "cursos incompletos na planilha",
+              ring: null,
+              filter: "pendentes",
+              title: "Abrir painel com pendências web",
+            },
+          ];
+        }
+        return [
+          {
+            value: r.colaboradores || 0,
+            label: "No roster (percurso)",
+            detail: `${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos`,
+            ring: null,
+            filter: "cadastro",
+            title: "Abrir painel filtrado no roster (percurso)",
+          },
+          {
+            value: r.indicePonderado == null ? 0 : r.indicePonderado,
+            label: "Índice percurso",
+            detail: `${r.feitosTotal || 0}/${r.obrigatoriosTotal || 0} obrigatórios`,
+            ring: r.indicePonderado,
+            filter: "cadastro",
+            title: "Abrir painel filtrado no roster (percurso)",
+          },
+          {
+            value: r.pendentesTotal || 0,
+            label: "Pendências percurso",
+            detail: `${r.semRegistroAcessos || 0} sem registro de acessos`,
+            ring: null,
+            filter: "pendentes",
+            title: "Abrir painel filtrado com pendências",
+          },
+        ];
+      }
+
+      function paintHud({ animate = false } = {}) {
+        if (!DATA || !DATA.resumo) {
+          hud.innerHTML = "";
+          return;
+        }
+        const metrics = buildMetrics();
+        hud.innerHTML = metrics.map((m, i) => `
+          <button type="button" class="preso__metric" data-idx="${i}" data-filter="${m.filter}" title="${m.title}">
+            ${m.ring != null ? `<span class="preso__ring" style="--ring:${Math.max(0, Math.min(100, m.ring))}" aria-hidden="true"></span>` : ""}
+            <strong data-target="${m.value}" data-decimals="${m.ring != null ? 1 : 0}">${animate ? "0" : (m.ring != null ? fmtPct(m.value) : String(Math.round(m.value)))}</strong>
+            <span>${m.label}</span>
+            <em>${m.detail}</em>
+          </button>
+        `).join("");
+        if (animate) {
+          hud.querySelectorAll("strong[data-target]").forEach((el) => {
+            const target = Number(el.dataset.target);
+            const decimals = Number(el.dataset.decimals || 0);
+            animateCount(el, target, decimals, reduce ? 0 : 900);
+          });
+        }
+      }
 
       function setProgress(step) {
         dots.forEach((dot, i) => {
@@ -1536,8 +1801,8 @@
       }
 
       function animateCount(el, target, decimals, duration) {
-        if (reduce) {
-          el.textContent = decimals ? `${target.toFixed(1).replace(".0", "")}%` : String(Math.round(target));
+        if (reduce || !duration) {
+          el.textContent = decimals ? `${Number(target).toFixed(1).replace(".0", "")}%` : String(Math.round(target));
           return;
         }
         const start = performance.now();
@@ -1568,6 +1833,12 @@
         setStatusFilter(filter, { toggle: false });
         goPainel();
       }
+
+      function refreshMetrics() {
+        paintHud({ animate: revealed });
+      }
+
+      paintHud({ animate: false });
 
       if (skip) skip.addEventListener("click", goPainel);
       if (cta) {
@@ -1613,8 +1884,9 @@
         });
       }
 
-      return { reveal, goPainel };
+      return { reveal, goPainel, refreshMetrics };
     })();
+    window.__presoApi = presoApi;
 
     /* Entrance video player — real WebM reel, then preso + panel */
     (function initEntrada() {
