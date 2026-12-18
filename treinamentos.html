@@ -52,31 +52,28 @@
 
     header {
       display: flex;
-      align-items: flex-end;
-      gap: 16px;
+      align-items: center;
+      gap: 18px;
       flex-wrap: wrap;
     }
-    header > div { min-width: 0; flex: 1; }
-    .eyebrow {
-      margin: 0 0 4px;
-      color: var(--mint-2);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    header > div { min-width: 0; }
+    .marque {
+      display: block;
+      height: 36px;
+      width: auto;
+      margin: 0 0 8px;
     }
     header h1 {
       margin: 0;
-      font-size: clamp(26px, 4vw, 34px);
+      font-size: 34px;
       letter-spacing: -0.045em;
       font-weight: 800;
     }
     header p {
-      margin: 4px 0 0;
+      margin: 2px 0 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
-      max-width: 52ch;
     }
 
     .kpis {
@@ -410,6 +407,8 @@
     @media (max-width: 560px) {
       .app { padding: 12px; }
       .kpis { grid-template-columns: 1fr 1fr; }
+      header h1 { font-size: 28px; }
+      .marque { height: 28px; }
     }
   </style>
 </head>
@@ -417,12 +416,9 @@
   <div class="app">
     <header>
       <div>
-        <p class="eyebrow">TORINO · Serviços</p>
-        <h1>Treinamentos · Várzea Grande</h1>
-        <p>
-          Acompanhamento de percurso formativo e acessos web dos colaboradores da filial.
-          Escopo inicial: apenas Várzea Grande.
-        </p>
+        <img class="marque" src="assets/torino.png" alt="TORINO" />
+        <h1>Treinamentos</h1>
+        <p>Filial Várzea Grande-MT · setor de serviços</p>
       </div>
     </header>
 
