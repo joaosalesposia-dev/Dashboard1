@@ -881,29 +881,12 @@
       transform: none;
     }
 
-    .preso__scroll {
-      position: absolute;
-      right: 22px;
-      bottom: 22px;
-      z-index: 3;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      opacity: 0;
-      animation: presoFade 0.8s ease 1.6s forwards;
-    }
-
     @keyframes presoRise {
       to { opacity: 1; transform: none; }
     }
     @keyframes presoFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
-    }
-    @keyframes presoFade {
-      to { opacity: 0.85; }
     }
     @keyframes presoPulse {
       0%, 100% { transform: scale(1); opacity: 1; }
@@ -928,7 +911,6 @@
 
     @media (max-width: 780px) {
       .preso__hud { grid-template-columns: 1fr; max-width: 420px; }
-      .preso__scroll { display: none; }
       .preso__stage { padding: 36px 0 88px; }
     }
 
@@ -943,8 +925,7 @@
       .preso.is-ready .preso__title,
       .preso.is-ready .preso__sub,
       .preso.is-ready .preso__metric,
-      .preso.is-ready .preso__actions,
-      .preso__scroll {
+      .preso.is-ready .preso__actions {
         opacity: 1 !important;
         animation: none !important;
       }
@@ -1142,7 +1123,6 @@
     <div class="preso__progress" id="presoProgress" aria-hidden="true">
       <b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b>
     </div>
-    <div class="preso__scroll" aria-hidden="true">Scroll</div>
   </section>
 
   <div class="app" id="painel">
