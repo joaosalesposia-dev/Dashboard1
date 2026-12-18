@@ -6,7 +6,7 @@
   <title>Área de treinamentos · Várzea Grande</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       /* Futuristic HUD: deep indigo + neon cyan/mint */
@@ -32,7 +32,8 @@
     }
 
     * { box-sizing: border-box; }
-    html, body { height: 100%; }
+    html { scroll-behavior: smooth; }
+    html, body { min-height: 100%; }
     body {
       margin: 0;
       font-family: "Manrope", "Segoe UI", sans-serif;
@@ -505,10 +506,401 @@
       header h1 { font-size: 28px; }
       .marque { height: 28px; }
     }
+
+    /* —— Cinematic presentation (hero) — keeps .app panel intact below —— */
+    .preso {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+    }
+    .preso__bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 55% at 72% 38%, rgba(var(--cyan-rgb), 0.2), transparent 58%),
+        radial-gradient(ellipse 55% 45% at 18% 72%, rgba(var(--accent-rgb), 0.14), transparent 55%),
+        radial-gradient(ellipse 40% 35% at 50% 10%, rgba(var(--indigo-rgb), 0.28), transparent 60%),
+        linear-gradient(165deg, #070b1c 0%, #0a1238 38%, #050712 100%);
+    }
+    .preso__bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(58, 215, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(58, 215, 255, 0.045) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 20%, transparent 75%);
+      animation: presoGrid 28s linear infinite;
+    }
+    .preso__bg::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        conic-gradient(from 210deg at 68% 42%, transparent 0 62%, rgba(var(--cyan-rgb), 0.08) 72%, transparent 88%),
+        radial-gradient(circle at 30% 60%, rgba(var(--accent-rgb), 0.12), transparent 28%);
+      animation: presoSweep 14s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    .preso__beams {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .preso__beams span {
+      position: absolute;
+      width: 2px;
+      height: 140%;
+      top: -20%;
+      background: linear-gradient(180deg, transparent, rgba(var(--cyan-rgb), 0.55), rgba(var(--accent-rgb), 0.35), transparent);
+      filter: blur(0.5px);
+      opacity: 0.55;
+      animation: presoBeam 6.5s ease-in-out infinite;
+    }
+    .preso__beams span:nth-child(1) { left: 18%; animation-delay: 0s; transform: rotate(18deg); }
+    .preso__beams span:nth-child(2) { left: 48%; width: 3px; animation-delay: -2.2s; transform: rotate(-8deg); opacity: 0.4; }
+    .preso__beams span:nth-child(3) { left: 78%; animation-delay: -4.1s; transform: rotate(12deg); }
+
+    .preso__stage {
+      position: relative;
+      z-index: 2;
+      width: min(1120px, calc(100% - 40px));
+      padding: 48px 0 72px;
+      text-align: center;
+    }
+    .preso__kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 22px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--cyan-rgb), 0.28);
+      background: rgba(8, 14, 40, 0.55);
+      backdrop-filter: blur(10px);
+      color: var(--mint-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .preso__kicker i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.9);
+      animation: presoPulse 1.8s ease-in-out infinite;
+    }
+    .preso__brand {
+      margin: 0 auto 10px;
+      font-family: "Syne", "Manrope", sans-serif;
+      font-weight: 800;
+      font-size: clamp(56px, 12vw, 120px);
+      line-height: 0.92;
+      letter-spacing: -0.06em;
+      background: linear-gradient(120deg, #fff 10%, var(--mint-2) 45%, var(--cyan) 78%, #fff 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 0 28px rgba(var(--cyan-rgb), 0.25));
+      opacity: 0;
+      transform: scale(0.92) translateY(24px);
+    }
+    .preso__title {
+      margin: 0 auto 12px;
+      max-width: 16ch;
+      font-family: "Syne", "Manrope", sans-serif;
+      font-weight: 700;
+      font-size: clamp(28px, 5.2vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    .preso__sub {
+      margin: 0 auto 36px;
+      max-width: 36ch;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      font-weight: 600;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    .preso__hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0 auto 34px;
+      max-width: 920px;
+    }
+    .preso__metric {
+      position: relative;
+      padding: 22px 18px 18px;
+      border-radius: 22px;
+      border: 1px solid rgba(var(--cyan-rgb), 0.28);
+      background:
+        linear-gradient(160deg, rgba(var(--cyan-rgb), 0.14), transparent 42%),
+        linear-gradient(180deg, rgba(16, 24, 58, 0.82), rgba(8, 12, 32, 0.72));
+      box-shadow: 0 18px 40px rgba(2, 6, 24, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      transform: translateY(28px) scale(0.96);
+      overflow: hidden;
+    }
+    .preso__metric::before {
+      content: "";
+      position: absolute;
+      inset: auto -20% -40% auto;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28), transparent 68%);
+      pointer-events: none;
+    }
+    .preso__metric:has(.preso__ring) {
+      padding-right: 78px;
+      text-align: left;
+    }
+    .preso__metric strong {
+      position: relative;
+      display: block;
+      font-family: "Syne", "Manrope", sans-serif;
+      font-size: clamp(34px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--mint-2);
+      text-shadow: 0 0 22px rgba(var(--accent-rgb), 0.45);
+    }
+    .preso__metric span {
+      position: relative;
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .preso__metric em {
+      position: relative;
+      display: block;
+      margin-top: 4px;
+      color: rgba(238, 243, 255, 0.72);
+      font-style: normal;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .preso__ring {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background:
+        conic-gradient(var(--cyan) calc(var(--ring, 0) * 1%), rgba(255, 255, 255, 0.08) 0);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      opacity: 0.9;
+    }
+
+    .preso__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .preso__cta {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 26px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      background: linear-gradient(120deg, var(--mint), var(--cyan));
+      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.4);
+      text-decoration: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .preso__cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 36px rgba(var(--cyan-rgb), 0.5);
+    }
+    .preso__skip {
+      appearance: none;
+      border: 1px solid rgba(var(--cyan-rgb), 0.28);
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(8, 14, 40, 0.45);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .preso__skip:hover { border-color: rgba(var(--cyan-rgb), 0.55); color: var(--mint-2); }
+
+    .preso__progress {
+      position: absolute;
+      left: 50%;
+      bottom: 22px;
+      z-index: 3;
+      display: flex;
+      gap: 8px;
+      transform: translateX(-50%);
+    }
+    .preso__progress b {
+      width: 28px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .preso__progress b > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--mint), var(--cyan));
+    }
+    .preso__progress b.on > i { width: 100%; transition: width 0.9s linear; }
+    .preso__progress b.done { background: rgba(var(--accent-rgb), 0.45); }
+    .preso__progress b.done > i { width: 100%; }
+
+    .preso.is-ready .preso__kicker,
+    .preso.is-ready .preso__brand,
+    .preso.is-ready .preso__title,
+    .preso.is-ready .preso__sub,
+    .preso.is-ready .preso__metric,
+    .preso.is-ready .preso__actions {
+      animation: presoRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    .preso.is-ready .preso__brand {
+      animation:
+        presoRise 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
+        presoBrandShimmer 8s ease-in-out 1.1s infinite;
+    }
+    .preso.is-ready .preso__kicker { animation-delay: 0.05s; }
+    .preso.is-ready .preso__brand { animation-delay: 0.18s, 1.2s; }
+    .preso.is-ready .preso__title { animation-delay: 0.42s; }
+    .preso.is-ready .preso__sub { animation-delay: 0.58s; }
+    .preso.is-ready .preso__metric:nth-child(1) { animation-delay: 0.78s; }
+    .preso.is-ready .preso__metric:nth-child(2) { animation-delay: 0.92s; }
+    .preso.is-ready .preso__metric:nth-child(3) { animation-delay: 1.06s; }
+    .preso.is-ready .preso__actions { animation-delay: 1.28s; }
+
+    .preso__scroll {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      z-index: 3;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: presoFade 0.8s ease 1.6s forwards;
+    }
+
+    @keyframes presoRise {
+      to { opacity: 1; transform: none; }
+    }
+    @keyframes presoFade {
+      to { opacity: 0.85; }
+    }
+    @keyframes presoPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+    @keyframes presoGrid {
+      from { transform: translateY(0); }
+      to { transform: translateY(72px); }
+    }
+    @keyframes presoSweep {
+      from { transform: translate3d(-2%, -1%, 0) rotate(0deg); }
+      to { transform: translate3d(3%, 2%, 0) rotate(8deg); }
+    }
+    @keyframes presoBeam {
+      0%, 100% { opacity: 0.15; filter: blur(1px); }
+      50% { opacity: 0.7; filter: blur(0.2px); }
+    }
+    @keyframes presoBrandShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    @media (max-width: 780px) {
+      .preso__hud { grid-template-columns: 1fr; max-width: 420px; }
+      .preso__scroll { display: none; }
+      .preso__stage { padding: 36px 0 88px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .preso__bg::before,
+      .preso__bg::after,
+      .preso__beams span,
+      .preso__kicker i,
+      .preso.is-ready .preso__brand { animation: none !important; }
+      .preso.is-ready .preso__kicker,
+      .preso.is-ready .preso__brand,
+      .preso.is-ready .preso__title,
+      .preso.is-ready .preso__sub,
+      .preso.is-ready .preso__metric,
+      .preso.is-ready .preso__actions,
+      .preso__scroll {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+      .preso__progress b > i { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="app">
+  <section class="preso" id="preso" aria-label="Apresentação Área de treinamentos">
+    <div class="preso__bg" aria-hidden="true"></div>
+    <div class="preso__beams" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="preso__stage">
+      <p class="preso__kicker"><i aria-hidden="true"></i> Filial Várzea Grande-MT</p>
+      <p class="preso__brand">TORINO</p>
+      <h1 class="preso__title">Área de treinamentos</h1>
+      <p class="preso__sub">Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.</p>
+      <div class="preso__hud" id="presoHud" aria-live="polite"></div>
+      <div class="preso__actions">
+        <a class="preso__cta" href="#painel">Explorar o painel</a>
+        <button type="button" class="preso__skip" id="presoSkip">Pular intro</button>
+      </div>
+    </div>
+    <div class="preso__progress" id="presoProgress" aria-hidden="true">
+      <b><i></i></b><b><i></i></b><b><i></i></b><b><i></i></b>
+    </div>
+    <div class="preso__scroll" aria-hidden="true">Scroll</div>
+  </section>
+
+  <div class="app" id="painel">
     <header>
       <div>
         <img class="marque" src="assets/torino.png" alt="TORINO" />
@@ -879,6 +1271,121 @@
     const first = sortedPeople()[0];
     if (first) state.selectedId = first.id;
     render();
+
+    /* Presentation layer — reads the same DATA.resumo; does not touch panel state/logic */
+    (function initPreso() {
+      const root = document.getElementById("preso");
+      const hud = document.getElementById("presoHud");
+      const progress = document.getElementById("presoProgress");
+      const skip = document.getElementById("presoSkip");
+      if (!root || !hud || !DATA || !DATA.resumo) return;
+
+      const r = DATA.resumo;
+      const metrics = [
+        {
+          value: r.colaboradores,
+          label: "No roster (percurso)",
+          detail: `${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos`,
+          ring: null,
+          format: (n) => String(Math.round(n)),
+        },
+        {
+          value: r.indicePonderado,
+          label: "Índice percurso",
+          detail: `${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios`,
+          ring: r.indicePonderado,
+          format: (n) => `${n.toFixed(1).replace(".0", "")}%`,
+        },
+        {
+          value: r.pendentesTotal,
+          label: "Pendências percurso",
+          detail: `${r.semRegistroAcessos} sem registro de acessos`,
+          ring: null,
+          format: (n) => String(Math.round(n)),
+        },
+      ];
+
+      hud.innerHTML = metrics.map((m, i) => `
+        <article class="preso__metric" data-idx="${i}">
+          ${m.ring != null ? `<span class="preso__ring" style="--ring:${Math.max(0, Math.min(100, m.ring))}" aria-hidden="true"></span>` : ""}
+          <strong data-target="${m.value}" data-decimals="${m.ring != null ? 1 : 0}">0</strong>
+          <span>${m.label}</span>
+          <em>${m.detail}</em>
+        </article>
+      `).join("");
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const dots = progress ? [...progress.querySelectorAll("b")] : [];
+
+      function setProgress(step) {
+        dots.forEach((dot, i) => {
+          dot.classList.toggle("done", i < step);
+          dot.classList.toggle("on", i === step);
+          if (i !== step) {
+            const fill = dot.querySelector("i");
+            if (fill && i > step) fill.style.width = "0";
+          }
+        });
+      }
+
+      function animateCount(el, target, decimals, duration) {
+        if (reduce) {
+          el.textContent = decimals ? `${target.toFixed(1).replace(".0", "")}%` : String(Math.round(target));
+          return;
+        }
+        const start = performance.now();
+        const from = 0;
+        const isPct = decimals > 0;
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = from + (target - from) * eased;
+          el.textContent = isPct ? `${val.toFixed(1).replace(".0", "")}%` : String(Math.round(val));
+          if (t < 1) requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function goPainel() {
+        const panel = document.getElementById("painel");
+        if (panel) panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+
+      if (skip) skip.addEventListener("click", goPainel);
+
+      requestAnimationFrame(() => {
+        root.classList.add("is-ready");
+        setProgress(0);
+        if (!reduce) {
+          let step = 0;
+          const timers = [];
+          const advance = (next, delay) => {
+            timers.push(setTimeout(() => {
+              step = next;
+              setProgress(step);
+            }, delay));
+          };
+          advance(1, 900);
+          advance(2, 1800);
+          advance(3, 2800);
+          timers.push(setTimeout(() => {
+            hud.querySelectorAll("strong[data-target]").forEach((el) => {
+              const target = Number(el.dataset.target);
+              const decimals = Number(el.dataset.decimals || 0);
+              animateCount(el, target, decimals, 1100);
+            });
+          }, 900));
+          skip && skip.addEventListener("click", () => timers.forEach(clearTimeout), { once: true });
+        } else {
+          setProgress(3);
+          hud.querySelectorAll("strong[data-target]").forEach((el) => {
+            const target = Number(el.dataset.target);
+            const decimals = Number(el.dataset.decimals || 0);
+            animateCount(el, target, decimals, 0);
+          });
+        }
+      });
+    })();
   </script>
 </body>
 </html>
