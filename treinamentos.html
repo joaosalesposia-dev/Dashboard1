@@ -82,11 +82,22 @@
       gap: 10px;
     }
     .kpi {
+      width: 100%;
+      display: block;
       background: linear-gradient(180deg, rgba(62, 224, 160, 0.08), transparent 40%), var(--card);
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 12px 14px;
       text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    button.kpi:hover {
+      border-color: rgba(62, 224, 160, 0.35);
+      background: linear-gradient(180deg, rgba(62, 224, 160, 0.12), transparent 42%), var(--card);
+    }
+    .kpi.on {
+      border-color: rgba(62, 224, 160, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(62, 224, 160, 0.18);
     }
     .kpi strong {
       display: block;
@@ -156,11 +167,13 @@
       font-size: 13px;
       font-weight: 700;
     }
+    .chip:hover { color: var(--text); }
     .chip.on {
       color: var(--ink);
       background: var(--mint);
       border-color: transparent;
     }
+    .chip.on:hover { color: var(--ink); }
     .chip.clear {
       border-color: rgba(186, 230, 205, 0.22);
       color: var(--text);
@@ -309,9 +322,22 @@
       margin-top: 12px;
     }
     .dstat {
+      width: 100%;
+      display: block;
       background: var(--card-2);
+      border: 1px solid transparent;
       border-radius: 14px;
       padding: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    button.dstat:hover {
+      border-color: rgba(62, 224, 160, 0.28);
+      background: rgba(62, 224, 160, 0.08);
+    }
+    .dstat.on {
+      border-color: rgba(62, 224, 160, 0.45);
+      background: rgba(62, 224, 160, 0.12);
     }
     .dstat strong {
       display: block;
@@ -514,18 +540,48 @@
       return true;
     }
 
+    function syncFilterControls() {
+      document.querySelectorAll("#chips .chip[data-filter]").forEach((c) => {
+        c.classList.toggle("on", c.dataset.filter === state.filter);
+      });
+      document.querySelectorAll("#kpis .kpi[data-filter]").forEach((c) => {
+        c.classList.toggle("on", c.dataset.filter === state.filter);
+      });
+    }
+
+    function ensureSelection() {
+      const people = sortedPeople();
+      if (!people.length) {
+        state.selectedId = null;
+        return;
+      }
+      if (!people.some((p) => p.id === state.selectedId)) {
+        state.selectedId = people[0].id;
+        state.courseFilter = "obrigatorio";
+      }
+    }
+
+    function setStatusFilter(filter) {
+      state.filter = filter || "todos";
+      syncFilterControls();
+      ensureSelection();
+      renderList();
+      renderDetail();
+    }
+
     function clearFilters() {
       state.q = "";
       state.funcao = "";
       state.filter = "todos";
+      state.courseFilter = "obrigatorio";
       const q = document.getElementById("q");
       const sel = document.getElementById("funcaoFilter");
       if (q) q.value = "";
       if (sel) sel.value = "";
-      document.querySelectorAll("#chips .chip[data-filter]").forEach((c) => {
-        c.classList.toggle("on", c.dataset.filter === "todos");
-      });
+      syncFilterControls();
+      ensureSelection();
       renderList();
+      renderDetail();
     }
 
     function sortedPeople() {
@@ -542,12 +598,23 @@
     function renderKpis() {
       const r = DATA.resumo;
       const el = document.getElementById("kpis");
+      const on = (f) => (state.filter === f ? " on" : "");
       el.innerHTML = `
-        <div class="kpi"><strong>${r.colaboradores}</strong><span>No roster (percurso)</span><em>${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos</em></div>
-        <div class="kpi"><strong>${fmtPct(r.indicePonderado)}</strong><span>Índice percurso</span><em>${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios</em></div>
-        <div class="kpi"><strong>${fmtPct(r.indiceMedio)}</strong><span>Média individual</span><em>percurso completo</em></div>
-        <div class="kpi"><strong>${r.pendentesTotal}</strong><span>Pendências percurso</span><em>${r.semRegistroAcessos} sem registro de acessos</em></div>
-        <div class="kpi"><strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal}/${r.obrigatoriosWebTotal} · +${r.foraDoCadastroNaPlanilhaAcessos} só acessos</em></div>
+        <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Filtrar roster (percurso)">
+          <strong>${r.colaboradores}</strong><span>No roster (percurso)</span><em>${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos</em>
+        </button>
+        <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Filtrar roster (percurso)">
+          <strong>${fmtPct(r.indicePonderado)}</strong><span>Índice percurso</span><em>${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios</em>
+        </button>
+        <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Filtrar roster (percurso)">
+          <strong>${fmtPct(r.indiceMedio)}</strong><span>Média individual</span><em>percurso completo</em>
+        </button>
+        <button type="button" class="kpi${on("pendentes")}" data-filter="pendentes" title="Filtrar com pendências">
+          <strong>${r.pendentesTotal}</strong><span>Pendências percurso</span><em>${r.semRegistroAcessos} sem registro de acessos</em>
+        </button>
+        <button type="button" class="kpi${on("sem-acesso")}" data-filter="sem-acesso" title="Filtrar sem registro de acessos">
+          <strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal}/${r.obrigatoriosWebTotal} · ${r.semRegistroAcessos} sem acessos · +${r.foraDoCadastroNaPlanilhaAcessos} só acessos</em>
+        </button>
       `;
     }
 
@@ -644,10 +711,18 @@
           <h3>${escapeHtml(p.nome)}</h3>
           <p>${escapeHtml(p.funcaoCargo)}${p.funcaoPercurso ? ` → ${escapeHtml(p.funcaoPercurso)}` : ""}</p>
           <div class="detail-stats">
-            <div class="dstat"><strong>${fmtPct(p.pctCompleto)}</strong><span>% percurso</span></div>
-            <div class="dstat"><strong>${p.feitos || 0}/${p.obrigatorios || 0}</strong><span>Feitos / obrig.</span></div>
-            <div class="dstat"><strong>${p.pendentes || 0}</strong><span>Pendências</span></div>
-            <div class="dstat"><strong>${fmtPct(p.pctWeb)}</strong><span>% web</span></div>
+            <button type="button" class="dstat ${state.courseFilter === "obrigatorio" ? "on" : ""}" data-course="obrigatorio" title="Ver obrigatórios">
+              <strong>${fmtPct(p.pctCompleto)}</strong><span>% percurso</span>
+            </button>
+            <button type="button" class="dstat ${state.courseFilter === "feito" ? "on" : ""}" data-course="feito" title="Ver feitos">
+              <strong>${p.feitos || 0}/${p.obrigatorios || 0}</strong><span>Feitos / obrig.</span>
+            </button>
+            <button type="button" class="dstat ${state.courseFilter === "pendente" ? "on" : ""}" data-course="pendente" title="Ver a fazer">
+              <strong>${p.pendentes || 0}</strong><span>Pendências</span>
+            </button>
+            <button type="button" class="dstat ${state.courseFilter === "todos" ? "on" : ""}" data-course="todos" title="Ver todos os cursos">
+              <strong>${fmtPct(p.pctWeb)}</strong><span>% web</span>
+            </button>
           </div>
         </div>
         ${note}
@@ -682,6 +757,7 @@
 
     function render() {
       renderKpis();
+      syncFilterControls();
       renderList();
       renderDetail();
       renderFooter();
@@ -689,11 +765,15 @@
 
     document.getElementById("q").addEventListener("input", (e) => {
       state.q = e.target.value;
+      ensureSelection();
       renderList();
+      renderDetail();
     });
     document.getElementById("funcaoFilter").addEventListener("change", (e) => {
       state.funcao = e.target.value;
+      ensureSelection();
       renderList();
+      renderDetail();
     });
     document.getElementById("chips").addEventListener("click", (e) => {
       if (e.target.closest("#clearFilters")) {
@@ -702,9 +782,12 @@
       }
       const btn = e.target.closest("[data-filter]");
       if (!btn) return;
-      state.filter = btn.dataset.filter;
-      document.querySelectorAll("#chips .chip[data-filter]").forEach((c) => c.classList.toggle("on", c === btn));
-      renderList();
+      setStatusFilter(btn.dataset.filter);
+    });
+    document.getElementById("kpis").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      setStatusFilter(btn.dataset.filter);
     });
     document.getElementById("list").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-id]");
