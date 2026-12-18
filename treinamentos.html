@@ -662,32 +662,6 @@
       padding: 48px 0 72px;
       text-align: center;
     }
-    .preso__kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0 0 22px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(var(--cyan-rgb), 0.28);
-      background: rgba(8, 14, 40, 0.55);
-      backdrop-filter: blur(10px);
-      color: var(--mint-2);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      opacity: 0;
-      transform: translateY(18px);
-    }
-    .preso__kicker i {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--mint);
-      box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.9);
-      animation: presoPulse 1.8s ease-in-out infinite;
-    }
     .preso__brand {
       margin: 0 auto 10px;
       font-family: "Syne", "Manrope", sans-serif;
@@ -911,7 +885,6 @@
     .preso__progress b.done { background: rgba(var(--accent-rgb), 0.45); }
     .preso__progress b.done > i { width: 100%; }
 
-    .preso.is-ready .preso__kicker,
     .preso.is-ready .preso__brand,
     .preso.is-ready .preso__title,
     .preso.is-ready .preso__sub,
@@ -924,7 +897,6 @@
         presoRise 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards,
         presoBrandShimmer 8s ease-in-out 1.1s infinite;
     }
-    .preso.is-ready .preso__kicker { animation-delay: 0.05s; }
     .preso.is-ready .preso__brand { animation-delay: 0.18s, 1.2s; }
     .preso.is-ready .preso__title { animation-delay: 0.42s; }
     .preso.is-ready .preso__sub { animation-delay: 0.58s; }
@@ -942,10 +914,6 @@
     @keyframes presoFadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
-    }
-    @keyframes presoPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.65; }
     }
     @keyframes presoGrid {
       from { transform: translateY(0); }
@@ -973,9 +941,7 @@
       .preso__bg::before,
       .preso__bg::after,
       .preso__beams span,
-      .preso__kicker i,
       .preso.is-ready .preso__brand { animation: none !important; }
-      .preso.is-ready .preso__kicker,
       .preso.is-ready .preso__brand,
       .preso.is-ready .preso__title,
       .preso.is-ready .preso__sub,
@@ -985,7 +951,6 @@
         opacity: 1 !important;
         animation: none !important;
       }
-      .preso.is-ready .preso__kicker,
       .preso.is-ready .preso__brand,
       .preso.is-ready .preso__title,
       .preso.is-ready .preso__sub,
@@ -1166,7 +1131,6 @@
       <span></span><span></span><span></span>
     </div>
     <div class="preso__stage">
-      <p class="preso__kicker"><i aria-hidden="true"></i> <span id="presoFilialLabel">Filial Várzea Grande-MT</span></p>
       <p class="preso__brand">TORINO</p>
       <h1 class="preso__title">Área de treinamentos</h1>
       <p class="preso__sub" id="presoSub">Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.</p>
@@ -1342,12 +1306,10 @@
       const meta = currentFilialMeta();
       const label = filialLabel(meta);
       const line = document.getElementById("panelFilialLine");
-      const presoLabel = document.getElementById("presoFilialLabel");
       const presoSub = document.getElementById("presoSub");
       const banner = document.getElementById("dataBanner");
       const title = document.querySelector("title");
       if (line) line.textContent = `${label} · setor de treinamentos`;
-      if (presoLabel) presoLabel.textContent = label;
       if (title) title.textContent = `Área de treinamentos · ${meta.nome}`;
       if (presoSub) {
         if (meta.dataStatus === "full") {
