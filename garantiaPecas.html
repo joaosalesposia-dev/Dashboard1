@@ -413,6 +413,11 @@
       white-space: nowrap;
     }
     .tag.out { background: rgba(245, 177, 74, 0.18); color: var(--amber); }
+    .tag.scrap { background: rgba(255, 93, 115, 0.2); color: #ffb0bb; }
+    .slot.scrap-due {
+      box-shadow: inset 0 0 0 1px rgba(255, 93, 115, 0.55);
+      background: linear-gradient(180deg, #3a1a2a 0%, var(--card) 70%);
+    }
     .row .who {
       display: flex;
       flex-direction: column;
@@ -742,9 +747,10 @@
       item.mecanico = item.mecanico || "";
       item.os = item.os || "";
       item.garantista = item.garantista || "";
+      item.faturadoEm = item.faturadoEm || "";
       item.blob = norm([
         item.code, item.desc, item.quadro, item.campo, item.loc, item.qtd, info.label, info.note,
-        item.mecanico, item.os, item.garantista
+        item.mecanico, item.os, item.garantista, item.faturadoEm
       ].join(" "));
       item.compact = codeKeyOf(item.code);
       item.families = FAMILIES.filter((family) => family.re.test(item.blob)).map((family) => family.id);
@@ -1152,13 +1158,69 @@
       return list.reduce((sum, item) => sum + (isOut(item.id) ? 1 : 0), 0);
     }
 
+    const SCRAP_DIAS = 90;
+
+    function todayLocal() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function faturaDateOf(item) {
+      const raw = String((item && item.faturadoEm) || "").trim();
+      const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return null;
+      const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function scrapDueDate(item) {
+      const start = faturaDateOf(item);
+      if (!start) return null;
+      return new Date(start.getFullYear(), start.getMonth(), start.getDate() + SCRAP_DIAS);
+    }
+
+    function scrapDaysLeft(item) {
+      const due = scrapDueDate(item);
+      if (!due) return null;
+      return Math.round((due.getTime() - todayLocal().getTime()) / 86400000);
+    }
+
+    function isScrapDue(item) {
+      const left = scrapDaysLeft(item);
+      return left !== null && left <= 0;
+    }
+
+    function dateLabel(isoDay) {
+      const match = String(isoDay || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!match) return "—";
+      return match[3] + "/" + match[2] + "/" + match[1];
+    }
+
+    function dateToIsoDay(date) {
+      if (!date) return "";
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function scrapPrazoLabel(item) {
+      const left = scrapDaysLeft(item);
+      if (left === null) return "Sem data de faturamento";
+      if (left > 1) return left + " dias para o scrap";
+      if (left === 1) return "1 dia para o scrap";
+      if (left === 0) return "Prazo de scrap vence hoje";
+      const late = Math.abs(left);
+      return late === 1 ? "Prazo vencido há 1 dia — scrap" : ("Prazo vencido há " + late + " dias — scrap");
+    }
+
     function queryIsCode(query) {
       return /\d{5,}/.test(query);
     }
 
     function scopedQuadro() {
       if (!state.quadro) return null;
-      if (state.status === "uso") return null;
+      if (state.status === "uso" || state.status === "scrap_prazo") return null;
       if (queryIsCode(state.q.trim())) return null;
       return state.quadro;
     }
@@ -1181,6 +1243,7 @@
       if (state.family && !item.families.includes(state.family)) return false;
       if (state.status === "uso" && !isOut(item.id)) return false;
       if (state.status === "livres" && isOut(item.id)) return false;
+      if (state.status === "scrap_prazo" && !isScrapDue(item)) return false;
       return matches(item, state.q.trim());
     }
 
@@ -1204,7 +1267,7 @@
     function view() {
       if (state.archive) return "archive";
       if (state.audit) return "audit";
-      if (state.status === "uso" || state.q.trim()) return "list";
+      if (state.status === "uso" || state.status === "scrap_prazo" || state.q.trim()) return "list";
       if (state.quadro) return "map";
       if (state.family) return "list";
       return "home";
@@ -1216,7 +1279,8 @@
       scrap: "Scrap",
       inclusao: "Entrada",
       exclusao: "Exclusão",
-      alteracao: "Alteração"
+      alteracao: "Alteração",
+      faturamento: "Data de faturamento"
     };
 
     function pushLog(tipo, item, who, remessa) {
@@ -1238,7 +1302,8 @@
         code: item.code || "",
         desc: item.desc || "",
         mecanico: item.mecanico || "",
-        garantista: item.garantista || who || ""
+        garantista: item.garantista || who || "",
+        faturadoEm: item.faturadoEm || ""
       });
       store.log = store.log.slice(0, 5000);
     }
@@ -1280,7 +1345,7 @@
         if (!query) return true;
         return norm([
           entry.who, logOs(entry), logRemessa(entry), entry.code, entry.desc, entry.label, entry.loc, entry.qtd, entry.campo,
-          entry.mecanico, entry.garantista, entry.tipo, TIPOS[entry.tipo]
+          entry.mecanico, entry.garantista, entry.faturadoEm, entry.tipo, TIPOS[entry.tipo]
         ].join(" ")).includes(query);
       });
     }
@@ -1336,7 +1401,10 @@
 
     function renderChips() {
       const chips = [];
+      const scrapDueCount = itens.filter(isScrapDue).length;
       chips.push('<button type="button" class="chip' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso">Na fábrica</button>');
+      chips.push('<button type="button" class="chip warn' + (state.status === "scrap_prazo" ? " on" : "") + '" data-act="status" data-status="scrap_prazo">Prazo scrap' +
+        (scrapDueCount ? " " + scrapDueCount : "") + "</button>");
       chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "todas" ? " on" : "") + '" data-act="archive">Arquivo</button>');
       chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "inclusao" ? " on" : "") + '" data-act="log-tipo" data-tipo="inclusao">Inclusão</button>');
       chips.push('<button type="button" class="chip' + (state.archive && state.logTipo === "exclusao" ? " on" : "") + '" data-act="log-tipo" data-tipo="exclusao">Exclusão</button>');
@@ -1428,16 +1496,24 @@
 
     function rowHtml(item) {
       const out = store.outs[item.id];
-      const side = out
-        ? '<span class="who"><b>' + esc(out.who || "Sem responsável") + "</b>" +
+      const due = isScrapDue(item);
+      let side;
+      if (out) {
+        side = '<span class="who"><b>' + esc(out.who || "Sem responsável") + "</b>" +
           (out.os ? '<span class="tag out">Claim Remessa ' + esc(out.os) + "</span>" : '<span class="tag out">Na fábrica</span>') +
-          "</span>"
-        : '<span class="tag">Em estoque</span>';
+          (due ? '<span class="tag scrap">Scrap vencido</span>' : "") +
+          "</span>";
+      } else if (due) {
+        side = '<span class="tag scrap">Scrap vencido</span>';
+      } else {
+        side = '<span class="tag">Em estoque</span>';
+      }
       const sub = [
         item.desc || "",
         item.mecanico ? "Mecânico " + item.mecanico : "",
         item.os ? "OS " + item.os : "",
-        item.garantista ? "Garantista " + item.garantista : ""
+        item.garantista ? "Garantista " + item.garantista : "",
+        item.faturadoEm ? scrapPrazoLabel(item) : ""
       ].filter(Boolean).join(" · ") || "Sem descrição";
       return '<button type="button" class="row' + (state.selected === item.id ? " on" : "") + '" data-act="pick" data-id="' + esc(item.id) + '">' +
         '<span class="loc">' + esc(item.quadro || item.campo || item.label) + "<span>posição " + esc(item.loc) + "</span></span>" +
@@ -1451,10 +1527,13 @@
       const quadro = scopedQuadro();
       let note = list.length + " peça" + (list.length === 1 ? "" : "s");
       if (state.status === "uso") note += " enviadas à fábrica";
+      else if (state.status === "scrap_prazo") note += " com prazo de scrap vencido (90 dias após o faturamento)";
       else if (quadro) note += " em " + meta(quadro).label;
       else if (state.quadro && queryIsCode(state.q.trim())) note += " · busca em toda a filial, porque o texto tem código";
       if (list.length > shown.length) note += " · mostrando " + shown.length;
-      const title = state.status === "uso" && !state.q.trim() ? "Na fábrica agora" : "Resultado da busca";
+      const title = state.status === "uso" && !state.q.trim()
+        ? "Na fábrica agora"
+        : (state.status === "scrap_prazo" && !state.q.trim() ? "Prazo de scrap vencido" : "Resultado da busca");
       let html = '<div class="stage-head"><div><h2>' + title + "</h2><p>" + esc(note) + "</p></div></div>";
       if (!shown.length) {
         html += '<p class="muted">Nenhuma peça com esse critério. Tente o código, um pedaço da descrição ou outro local.</p>';
@@ -1480,7 +1559,8 @@
         const dim = slot.items.length && !visible.length;
         const selected = slot.items.some((item) => item.id === state.selected);
         const outs = slot.items.map((item) => store.outs[item.id]).filter(Boolean);
-        const cls = ["slot", outs.length ? "out" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
+        const scrapDue = slot.items.some(isScrapDue);
+        const cls = ["slot", outs.length ? "out" : "", scrapDue ? "scrap-due" : "", selected ? "on" : "", dim ? "dim" : ""].filter(Boolean).join(" ");
         const ordered = slot.items.slice().sort((a, b) => (a.custom === b.custom ? 0 : a.custom ? -1 : 1));
         const code = ordered[0].code || "Sem código";
         const extra = ordered.length > 1 ? " +" + (ordered.length - 1) : "";
@@ -1489,6 +1569,7 @@
           '" data-loc="' + esc(slot.loc) + '"' +
           (slot.items.length === 1 ? ' data-id="' + esc(slot.items[0].id) + '"' : "") +
           '><span class="pos">' + esc(slot.loc) + '</span><span class="code">' + esc(code) + esc(extra) + "</span>" +
+          (scrapDue ? '<span class="tag scrap">Scrap</span>' : "") +
           holdHtml(outs) + "</button>";
       });
       html += "</div>";
@@ -1501,6 +1582,8 @@
       const gaps = [];
       const missingCode = itens.filter((item) => !item.code);
       const missingQtd = itens.filter((item) => !item.qtd);
+      const scrapDue = itens.filter(isScrapDue).sort((a, b) => (scrapDaysLeft(a) || 0) - (scrapDaysLeft(b) || 0));
+      const semFatura = itens.filter((item) => !faturaDateOf(item));
       quadros.forEach((quadro) => {
         const byLoc = new Map();
         (byQuadro.get(quadro) || []).forEach((item) => {
@@ -1513,13 +1596,38 @@
         gapsOf(quadro).forEach((loc) => gaps.push({ quadro, loc }));
       });
 
-      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Códigos repetidos, posições compartilhadas, vagas, peças sem código e lançamentos sem quantidade.</p></div></div>';
+      let html = '<div class="stage-head"><div><h2>Auditoria do estoque de garantia</h2><p>Prazo de scrap (90 dias após faturamento), códigos repetidos, posições, vagas, peças sem código e sem quantidade.</p></div></div>';
       html += '<div class="kpis" style="margin-bottom:14px">';
+      html += kpi("Scrap vencido", scrapDue.length);
+      html += kpi("Sem faturamento", semFatura.length);
       html += kpi("Códigos em mais de um lugar", parts.length);
       html += kpi("Posições com várias peças", multis.length);
       html += kpi("Vagas no intervalo", gaps.length);
       html += kpi("Sem código", missingCode.length);
       html += kpi("Sem quantidade", missingQtd.length);
+      html += "</div>";
+
+      html += '<div class="block"><h3>Prazo de scrap vencido</h3>';
+      if (!scrapDue.length) html += '<p class="muted">Nenhuma peça com os 90 dias após o faturamento vencidos.</p>';
+      else html += '<p class="muted">Contagem de 90 dias corridos a partir da data de faturamento. Abra a peça e lance o scrap.</p>';
+      scrapDue.forEach((item) => {
+        html += '<button type="button" class="issue" data-act="pick" data-id="' + esc(item.id) + '"><b>' +
+          esc(item.quadro || item.label) + " · posição " + esc(item.loc) + "</b><span>" +
+          esc(item.code || "Sem código") +
+          " · faturada em " + esc(dateLabel(item.faturadoEm)) +
+          " · " + esc(scrapPrazoLabel(item)) + "</span></button>";
+      });
+      html += "</div>";
+
+      html += '<div class="block"><h3>Peças sem data de faturamento</h3>';
+      if (!semFatura.length) html += '<p class="muted">Todas as peças no estoque têm data de faturamento.</p>';
+      else html += '<p class="muted">Informe a data de faturamento para iniciar a contagem dos 90 dias até o scrap.</p>';
+      semFatura.forEach((item) => {
+        html += '<button type="button" class="issue" data-act="faturamento-item" data-id="' + esc(item.id) + '"><b>' +
+          esc(item.quadro || item.label) + " · posição " + esc(item.loc) + "</b><span>" +
+          esc(item.code || "Sem código") + (item.desc ? " · " + esc(item.desc) : "") +
+          " · informar faturamento</span></button>";
+      });
       html += "</div>";
 
       html += '<div class="block"><h3>Peças sem quantidade</h3>';
@@ -1674,7 +1782,18 @@
 
     function renderDetail(force) {
       const out = state.selected ? store.outs[state.selected] : null;
-      const key = [state.selected || "", state.gap ? state.gap.quadro + state.gap.loc : "", out ? out.at : "", state.error, state.ok ? "1" : "0", state.form || "", state.confirmRemove ? "1" : "0", state.editLogId || ""].join("|");
+      const selectedItem = byId.get(state.selected);
+      const key = [
+        state.selected || "",
+        state.gap ? state.gap.quadro + state.gap.loc : "",
+        out ? out.at : "",
+        selectedItem && selectedItem.faturadoEm ? selectedItem.faturadoEm : "",
+        state.error,
+        state.ok ? "1" : "0",
+        state.form || "",
+        state.confirmRemove ? "1" : "0",
+        state.editLogId || ""
+      ].join("|");
       if (!force && key === detailKey) return;
       const who = document.getElementById("who");
       const typed = who ? who.value : "";
@@ -1711,6 +1830,23 @@
       }
 
       const itemEarly = byId.get(state.selected);
+      if (state.form === "faturamento" && itemEarly) {
+        const people = store.people.map((name) => '<option value="' + esc(name) + '"></option>').join("");
+        root.innerHTML = "<h2>Data de faturamento</h2>" +
+          '<p class="fine">' + esc(itemEarly.code || "Peça") + " · " + esc(itemEarly.quadro || "") +
+          " posição " + esc(itemEarly.loc || "—") +
+          ". A contagem de <b>90 dias corridos</b> para scrap começa nesta data.</p>" +
+          '<div class="form-grid">' +
+          '<label>Data de faturamento<input id="f-faturado" type="date" value="' + esc(itemEarly.faturadoEm || "") + '" /></label>' +
+          '<label>Quem informa<input id="f-faturado-who" list="people" value="' +
+          esc(itemEarly.garantista || "") + '" placeholder="Garantista / responsável" autocomplete="off" /></label>' +
+          '<datalist id="people">' + people + "</datalist>" +
+          "</div>" +
+          '<button type="button" class="act" data-act="save-faturamento">Salvar e iniciar contagem</button>' +
+          '<button type="button" class="ghost" data-act="cancel-form" style="margin-top:8px">Cancelar</button>' +
+          '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
+        return;
+      }
       if (state.form === "add" || (state.form === "edit" && itemEarly)) {
         const values = state.form === "edit" ? itemEarly : Object.assign({
           campo: (state.gap && state.gap.quadro) || (itemEarly && (itemEarly.campo || itemEarly.quadro)) || state.quadro || "PG",
@@ -1775,6 +1911,20 @@
         '<div><span>Mecânico</span><strong>' + esc(item.mecanico || "—") + "</strong></div>" +
         "</div>";
       html += '<div class="codebox" style="margin-top:8px"><span>Garantista responsável</span><strong>' + esc(item.garantista || "—") + "</strong></div>";
+      const dueDate = scrapDueDate(item);
+      html += '<div class="where" style="margin-top:8px">' +
+        '<div><span>Faturamento</span><strong>' + esc(item.faturadoEm ? dateLabel(item.faturadoEm) : "Não informada") + "</strong></div>" +
+        '<div><span>Limite scrap (90 dias)</span><strong>' + esc(dueDate ? dateLabel(dateToIsoDay(dueDate)) : "—") + "</strong></div>" +
+        "</div>";
+      if (isScrapDue(item)) {
+        html += '<div class="status" style="margin-top:8px"><span class="tag scrap">Scrap vencido</span><span>' +
+          esc(scrapPrazoLabel(item)) + ". Lance o scrap desta peça.</span></div>";
+      } else if (item.faturadoEm) {
+        html += '<div class="status" style="margin-top:8px"><span class="tag">' + esc(scrapPrazoLabel(item)) +
+          "</span><span>Contagem a partir do faturamento.</span></div>";
+      } else {
+        html += '<div class="status" style="margin-top:8px"><span class="tag out">Sem faturamento</span><span>Informe a data de faturamento para iniciar os 90 dias até o scrap.</span></div>';
+      }
       if (!item.qtd) {
         html += '<div class="status" style="margin-top:8px"><span class="tag out">Sem quantidade</span><span>Peça lançada antes deste campo. Complete com Informar quantidade.</span></div>';
       }
@@ -1782,6 +1932,8 @@
       html += '<div class="links"><button type="button" class="ghost" data-act="copy">Copiar localização</button>';
       if (state.q.trim() || view() !== "map") html += '<button type="button" class="ghost" data-act="board">Mostrar no local</button>';
       html += "</div>";
+      html += '<button type="button" class="act" data-act="faturamento" style="margin-top:8px">' +
+        (item.faturadoEm ? "Alterar data de faturamento" : "Informar data de faturamento") + "</button>";
 
 
       const spot = (byQuadro.get(item.quadro) || []).filter((other) => other.loc === item.loc && other.id !== item.id);
@@ -1835,16 +1987,18 @@
         html += '<button type="button" class="danger-btn" data-act="ask-remove">Remover do estoque</button>';
       }
       html += '<div class="err' + (state.ok ? " ok" : "") + '">' + esc(state.error) + "</div>";
-      html += '<p class="foot">Envio à fábrica, scrap, retorno e mudança de cadastro entram no Arquivo. Use Alterar entrada ou Auditoria → Sem quantidade para completar peças já lançadas. Baixe o CSV quando precisar de evidência fora deste computador.</p>';
+      html += '<p class="foot">Envio à fábrica, scrap, retorno e mudança de cadastro entram no Arquivo. Informe a data de faturamento para contar 90 dias até o scrap. Use Auditoria para ver prazos vencidos e peças sem quantidade.</p>';
       root.innerHTML = html;
     }
 
     function renderStats() {
       const outs = itens.filter((item) => isOut(item.id)).length;
+      const scrapDue = itens.filter(isScrapDue).length;
       document.getElementById("stats").innerHTML =
         '<div class="stat"><strong>' + itens.length + '</strong><span>Peças</span></div>' +
         '<div class="stat"><strong>' + quadros.length + '</strong><span>Locais</span></div>' +
-        '<button type="button" class="stat' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso"><strong>' + outs + '</strong><span>Na fábrica</span></button>';
+        '<button type="button" class="stat' + (state.status === "uso" ? " on" : "") + '" data-act="status" data-status="uso"><strong>' + outs + '</strong><span>Na fábrica</span></button>' +
+        '<button type="button" class="stat' + (state.status === "scrap_prazo" ? " on" : "") + '" data-act="status" data-status="scrap_prazo"><strong>' + scrapDue + '</strong><span>Scrap vencido</span></button>';
     }
 
     function render() {
@@ -1922,11 +2076,12 @@
       };
     });
     document.getElementById("detail").addEventListener("keydown", (event) => {
-      const formIds = ["f-quadro", "f-loc", "f-qtd", "f-os", "f-code", "f-desc", "f-mecanico", "f-garantista"];
+      const formIds = ["f-quadro", "f-loc", "f-qtd", "f-os", "f-code", "f-desc", "f-mecanico", "f-garantista", "f-faturado", "f-faturado-who"];
       if (event.key === "Enter" && (event.target.id === "who" || event.target.id === "os" || formIds.indexOf(event.target.id) >= 0 || String(event.target.id || "").indexOf("log-") === 0)) {
         event.preventDefault();
         if (event.target.id === "who" || event.target.id === "os") checkout();
         else if (state.editLogId) saveLogEntry();
+        else if (state.form === "faturamento") saveFaturamento();
         else saveTool();
       }
     });
@@ -1997,6 +2152,28 @@
         state.ok = false;
         detailKey = "";
         render();
+      } else if (act === "faturamento") {
+        state.form = "faturamento";
+        state.confirmRemove = false;
+        state.audit = false;
+        state.archive = false;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        render();
+      } else if (act === "faturamento-item") {
+        state.selected = el.dataset.id;
+        state.gap = null;
+        state.form = "faturamento";
+        state.confirmRemove = false;
+        state.audit = false;
+        state.archive = false;
+        state.error = "";
+        state.ok = false;
+        detailKey = "";
+        const chosen = byId.get(state.selected);
+        if (chosen) state.quadro = chosen.quadro;
+        render();
       } else if (act === "edit-item") {
         state.selected = el.dataset.id;
         state.gap = null;
@@ -2019,6 +2196,8 @@
         render();
       } else if (act === "save-tool") {
         saveTool();
+      } else if (act === "save-faturamento") {
+        saveFaturamento();
       } else if (act === "ask-remove") {
         state.confirmRemove = true;
         state.error = "";
@@ -2169,6 +2348,34 @@
       (store.log || []).forEach((entry) => {
         if (entry.toolId === toolId && !entry.qtd) entry.qtd = qtd;
       });
+    }
+
+    function saveFaturamento() {
+      const item = byId.get(state.selected);
+      if (!item) return;
+      const faturadoEm = fieldValue("f-faturado");
+      const who = fieldValue("f-faturado-who") || item.garantista || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(faturadoEm)) {
+        showFormError("Informe a data de faturamento.");
+        return;
+      }
+      if (!faturaDateOf({ faturadoEm })) {
+        showFormError("Data de faturamento inválida.");
+        return;
+      }
+      patchStockItem(item.id, { faturadoEm });
+      const next = Object.assign({}, item, { faturadoEm });
+      pushLog("faturamento", next, who, "");
+      if (who) rememberPerson(who);
+      rebuild();
+      state.form = null;
+      state.ok = true;
+      state.error = isScrapDue(next)
+        ? "Data de faturamento salva. O prazo de 90 dias já venceu — peça marcada para scrap."
+        : ("Data de faturamento salva. Contagem de 90 dias iniciada · limite em " + dateLabel(dateToIsoDay(scrapDueDate(next))) + ".");
+      saveStore();
+      detailKey = "";
+      render();
     }
 
     function saveTool() {
@@ -2340,7 +2547,7 @@
     }
 
     function downloadCsv() {
-      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Claim / remessa", "Número da peça", "Descrição", "Mecânico", "Garantista responsável"]];
+      const rows = [["Data", "Movimento", "Local", "Posição", "Quantidade", "OS", "Claim / remessa", "Número da peça", "Descrição", "Mecânico", "Garantista responsável", "Faturamento"]];
       logEntries().forEach((entry) => {
         rows.push([
           new Date(entry.at).toLocaleString("pt-BR"),
@@ -2353,7 +2560,8 @@
           entry.code || "",
           entry.desc || "",
           entry.mecanico || "",
-          entry.garantista || entry.who || ""
+          entry.garantista || entry.who || "",
+          entry.faturadoEm ? dateLabel(entry.faturadoEm) : ""
         ]);
       });
       const csv = "\uFEFF" + rows.map((row) => row.map((value) => '"' + String(value).replace(/"/g, '""') + '"').join(";")).join("\r\n");
