@@ -680,7 +680,7 @@
       transform: scale(0.92) translateY(24px);
     }
     .preso__title {
-      margin: 0 auto 12px;
+      margin: 0 auto 36px;
       max-width: 16ch;
       font-family: "Syne", "Manrope", sans-serif;
       font-weight: 700;
@@ -690,17 +690,6 @@
       opacity: 0;
       transform: translateY(22px);
     }
-    .preso__sub {
-      margin: 0 auto 36px;
-      max-width: 36ch;
-      color: var(--muted);
-      font-size: clamp(15px, 2vw, 18px);
-      font-weight: 600;
-      line-height: 1.45;
-      opacity: 0;
-      transform: translateY(18px);
-    }
-
     .preso__hud {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -887,7 +876,6 @@
 
     .preso.is-ready .preso__brand,
     .preso.is-ready .preso__title,
-    .preso.is-ready .preso__sub,
     .preso.is-ready .preso__metric,
     .preso.is-ready .preso__actions {
       animation: presoRise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
@@ -899,7 +887,6 @@
     }
     .preso.is-ready .preso__brand { animation-delay: 0.18s, 1.2s; }
     .preso.is-ready .preso__title { animation-delay: 0.42s; }
-    .preso.is-ready .preso__sub { animation-delay: 0.58s; }
     .preso.is-ready .preso__metric:nth-child(1) { animation-name: presoFadeIn; animation-delay: 0.78s; }
     .preso.is-ready .preso__metric:nth-child(2) { animation-name: presoFadeIn; animation-delay: 0.92s; }
     .preso.is-ready .preso__metric:nth-child(3) { animation-name: presoFadeIn; animation-delay: 1.06s; }
@@ -944,7 +931,6 @@
       .preso.is-ready .preso__brand { animation: none !important; }
       .preso.is-ready .preso__brand,
       .preso.is-ready .preso__title,
-      .preso.is-ready .preso__sub,
       .preso.is-ready .preso__metric,
       .preso.is-ready .preso__filiais,
       .preso.is-ready .preso__actions {
@@ -953,7 +939,6 @@
       }
       .preso.is-ready .preso__brand,
       .preso.is-ready .preso__title,
-      .preso.is-ready .preso__sub,
       .preso.is-ready .preso__filiais,
       .preso.is-ready .preso__actions {
         transform: none !important;
@@ -1133,7 +1118,6 @@
     <div class="preso__stage">
       <p class="preso__brand">TORINO</p>
       <h1 class="preso__title">Área de treinamentos</h1>
-      <p class="preso__sub" id="presoSub">Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.</p>
       <div class="preso__hud" id="presoHud" aria-live="polite"></div>
       <div class="preso__filiais" aria-label="Acessar dados por filial">
         <span>Dados por filial</span>
@@ -1306,15 +1290,10 @@
       const meta = currentFilialMeta();
       const label = filialLabel(meta);
       const line = document.getElementById("panelFilialLine");
-      const presoSub = document.getElementById("presoSub");
       const banner = document.getElementById("dataBanner");
       const title = document.querySelector("title");
       if (line) line.textContent = `${label} · setor de treinamentos`;
       if (title) title.textContent = `Área de treinamentos · ${meta.nome}`;
-      if (presoSub) {
-        // Keep preso copy cinematic; partial/empty status lives in the panel banner only.
-        presoSub.textContent = "Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.";
-      }
       if (banner) {
         if (meta.dataStatus === "full") {
           banner.classList.remove("on");
