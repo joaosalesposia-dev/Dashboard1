@@ -1312,13 +1312,8 @@
       if (line) line.textContent = `${label} · setor de treinamentos`;
       if (title) title.textContent = `Área de treinamentos · ${meta.nome}`;
       if (presoSub) {
-        if (meta.dataStatus === "full") {
-          presoSub.textContent = "Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.";
-        } else if (meta.dataStatus === "partial") {
-          presoSub.textContent = "Dados parciais desta filial (planilha de acessos). Roster de percurso ainda pendente — veja o aviso no painel.";
-        } else {
-          presoSub.textContent = "Filial reservada no seletor; ainda sem linhas identificáveis nas planilhas — estrutura pronta para carga.";
-        }
+        // Keep preso copy cinematic; partial/empty status lives in the panel banner only.
+        presoSub.textContent = "Leitura cinemática do percurso real da filial — mesmos números do painel operacional abaixo.";
       }
       if (banner) {
         if (meta.dataStatus === "full") {
