@@ -52,31 +52,28 @@
 
     header {
       display: flex;
-      align-items: flex-end;
-      gap: 16px;
+      align-items: center;
+      gap: 18px;
       flex-wrap: wrap;
     }
-    header > div { min-width: 0; flex: 1; }
-    .eyebrow {
-      margin: 0 0 4px;
-      color: var(--mint-2);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    header > div { min-width: 0; }
+    .marque {
+      display: block;
+      height: 36px;
+      width: auto;
+      margin: 0 0 8px;
     }
     header h1 {
       margin: 0;
-      font-size: clamp(26px, 4vw, 34px);
+      font-size: 34px;
       letter-spacing: -0.045em;
       font-weight: 800;
     }
     header p {
-      margin: 4px 0 0;
+      margin: 2px 0 0;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
-      max-width: 52ch;
     }
 
     .kpis {
@@ -163,6 +160,15 @@
       color: var(--ink);
       background: var(--mint);
       border-color: transparent;
+    }
+    .chip.clear {
+      border-color: rgba(186, 230, 205, 0.22);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .chip.clear:hover {
+      border-color: rgba(62, 224, 160, 0.45);
+      color: var(--mint-2);
     }
 
     .layout {
@@ -401,6 +407,8 @@
     @media (max-width: 560px) {
       .app { padding: 12px; }
       .kpis { grid-template-columns: 1fr 1fr; }
+      header h1 { font-size: 28px; }
+      .marque { height: 28px; }
     }
   </style>
 </head>
@@ -408,12 +416,9 @@
   <div class="app">
     <header>
       <div>
-        <p class="eyebrow">TORINO · Serviços</p>
-        <h1>Treinamentos · Várzea Grande</h1>
-        <p>
-          Acompanhamento de percurso formativo e acessos web dos colaboradores da filial.
-          Escopo inicial: apenas Várzea Grande.
-        </p>
+        <img class="marque" src="assets/torino.png" alt="TORINO" />
+        <h1>Treinamentos</h1>
+        <p>Filial Várzea Grande-MT · setor de serviços</p>
       </div>
     </header>
 
@@ -429,10 +434,12 @@
         </select>
       </label>
       <div class="chips" id="chips">
+        <button type="button" class="chip" data-filter="todos">Todos</button>
         <button type="button" class="chip on" data-filter="cadastro">Roster (percurso)</button>
         <button type="button" class="chip" data-filter="pendentes">Com pendências</button>
         <button type="button" class="chip" data-filter="sem-acesso">Sem acessos</button>
         <button type="button" class="chip" data-filter="extras">Só acessos</button>
+        <button type="button" class="chip clear" id="clearFilters" title="Limpar busca, função e status">Limpar filtros</button>
       </div>
     </section>
 
@@ -493,6 +500,7 @@
         if (!blob.includes(q)) return false;
       }
       if (state.funcao && p.funcaoPercurso !== state.funcao) return false;
+      if (state.filter === "todos") return true;
       if (state.filter === "cadastro" && p.foraDoCadastro) return false;
       if (state.filter === "extras" && !p.foraDoCadastro) return false;
       if (state.filter === "pendentes") {
@@ -504,6 +512,20 @@
         if (p.foraDoCadastro || p.temRegistroAcessos) return false;
       }
       return true;
+    }
+
+    function clearFilters() {
+      state.q = "";
+      state.funcao = "";
+      state.filter = "todos";
+      const q = document.getElementById("q");
+      const sel = document.getElementById("funcaoFilter");
+      if (q) q.value = "";
+      if (sel) sel.value = "";
+      document.querySelectorAll("#chips .chip[data-filter]").forEach((c) => {
+        c.classList.toggle("on", c.dataset.filter === "todos");
+      });
+      renderList();
     }
 
     function sortedPeople() {
@@ -674,10 +696,14 @@
       renderList();
     });
     document.getElementById("chips").addEventListener("click", (e) => {
+      if (e.target.closest("#clearFilters")) {
+        clearFilters();
+        return;
+      }
       const btn = e.target.closest("[data-filter]");
       if (!btn) return;
       state.filter = btn.dataset.filter;
-      document.querySelectorAll("#chips .chip").forEach((c) => c.classList.toggle("on", c === btn));
+      document.querySelectorAll("#chips .chip[data-filter]").forEach((c) => c.classList.toggle("on", c === btn));
       renderList();
     });
     document.getElementById("list").addEventListener("click", (e) => {
