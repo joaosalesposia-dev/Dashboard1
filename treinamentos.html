@@ -163,9 +163,12 @@
 
     .toolbar {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) minmax(180px, 280px);
       gap: 10px;
       align-items: center;
+    }
+    .toolbar .chips {
+      grid-column: 1 / -1;
     }
     .search, .select-wrap {
       display: flex;
@@ -651,6 +654,8 @@
     }
     .preso__metric {
       position: relative;
+      width: 100%;
+      display: block;
       padding: 22px 18px 18px;
       border-radius: 22px;
       border: 1px solid rgba(var(--cyan-rgb), 0.28);
@@ -662,6 +667,15 @@
       opacity: 0;
       transform: translateY(28px) scale(0.96);
       overflow: hidden;
+      text-align: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .preso__metric:hover {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.28), 0 18px 40px rgba(2, 6, 24, 0.45);
+      transform: translateY(-2px);
     }
     .preso__metric::before {
       content: "";
@@ -804,10 +818,13 @@
     .preso.is-ready .preso__brand { animation-delay: 0.18s, 1.2s; }
     .preso.is-ready .preso__title { animation-delay: 0.42s; }
     .preso.is-ready .preso__sub { animation-delay: 0.58s; }
-    .preso.is-ready .preso__metric:nth-child(1) { animation-delay: 0.78s; }
-    .preso.is-ready .preso__metric:nth-child(2) { animation-delay: 0.92s; }
-    .preso.is-ready .preso__metric:nth-child(3) { animation-delay: 1.06s; }
+    .preso.is-ready .preso__metric:nth-child(1) { animation-name: presoFadeIn; animation-delay: 0.78s; }
+    .preso.is-ready .preso__metric:nth-child(2) { animation-name: presoFadeIn; animation-delay: 0.92s; }
+    .preso.is-ready .preso__metric:nth-child(3) { animation-name: presoFadeIn; animation-delay: 1.06s; }
     .preso.is-ready .preso__actions { animation-delay: 1.28s; }
+    .preso.is-ready .preso__metric {
+      transform: none;
+    }
 
     .preso__scroll {
       position: absolute;
@@ -825,6 +842,10 @@
 
     @keyframes presoRise {
       to { opacity: 1; transform: none; }
+    }
+    @keyframes presoFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     @keyframes presoFade {
       to { opacity: 0.85; }
@@ -870,14 +891,183 @@
       .preso.is-ready .preso__actions,
       .preso__scroll {
         opacity: 1 !important;
-        transform: none !important;
         animation: none !important;
       }
+      .preso.is-ready .preso__kicker,
+      .preso.is-ready .preso__brand,
+      .preso.is-ready .preso__title,
+      .preso.is-ready .preso__sub,
+      .preso.is-ready .preso__actions {
+        transform: none !important;
+      }
+      .preso.is-ready .preso__metric { transform: none; }
       .preso__progress b > i { transition: none; }
+    }
+
+    /* —— Entrance video (real WebM reel) —— */
+    body.entrada-ativa {
+      overflow: hidden;
+    }
+    body.entrada-ativa .preso,
+    body.entrada-ativa #painel {
+      visibility: hidden;
+    }
+    .entrada {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      background: #02040c;
+      color: var(--text);
+    }
+    .entrada.is-done {
+      animation: entradaOut 0.55s ease forwards;
+      pointer-events: none;
+    }
+    .entrada__frame {
+      position: relative;
+      width: min(1280px, 100vw);
+      height: min(720px, 56.25vw, 100vh);
+      max-height: 100vh;
+      background: #02040c;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    }
+    .entrada__frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #02040c;
+    }
+    .entrada__ui {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 18px 20px 20px;
+      background: linear-gradient(180deg, rgba(2, 4, 12, 0.15) 40%, rgba(2, 4, 12, 0.82));
+      pointer-events: none;
+    }
+    .entrada__ui > * { pointer-events: auto; }
+    .entrada__top {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .entrada__label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mint-2);
+    }
+    .entrada__bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .entrada__bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--mint), var(--cyan));
+    }
+    .entrada__row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .entrada__play,
+    .entrada__skip,
+    .entrada__replay {
+      appearance: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .entrada__play {
+      border: 0;
+      color: var(--ink);
+      background: linear-gradient(120deg, var(--mint), var(--cyan));
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.4);
+    }
+    .entrada__skip,
+    .entrada__replay {
+      border: 1px solid rgba(var(--cyan-rgb), 0.3);
+      color: var(--text);
+      background: rgba(8, 14, 40, 0.55);
+      backdrop-filter: blur(8px);
+    }
+    .entrada__skip:hover,
+    .entrada__replay:hover {
+      border-color: rgba(var(--cyan-rgb), 0.55);
+      color: var(--mint-2);
+    }
+    .entrada__hint {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    @keyframes entradaOut {
+      to { opacity: 0; visibility: hidden; }
+    }
+    @media (max-width: 720px) {
+      .entrada__frame {
+        width: 100vw;
+        height: 100vh;
+        max-height: none;
+      }
+      .entrada__hint { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .entrada { display: none !important; }
+      body.entrada-ativa { overflow: auto; }
+      body.entrada-ativa .preso,
+      body.entrada-ativa #painel { visibility: visible; }
     }
   </style>
 </head>
-<body>
+<body class="entrada-ativa">
+  <div class="entrada" id="entrada" role="dialog" aria-modal="true" aria-label="Vídeo de entrada TORINO Área de treinamentos">
+    <div class="entrada__frame">
+      <video
+        id="entradaVideo"
+        poster="assets/treinamentos-entrada-poster.jpg"
+        preload="auto"
+        playsinline
+        muted
+        src="assets/treinamentos-entrada.webm"
+      ></video>
+      <div class="entrada__ui">
+        <div class="entrada__top">
+          <span class="entrada__label">● Vídeo de entrada</span>
+          <button type="button" class="entrada__skip" id="entradaSkipTop">Pular</button>
+        </div>
+        <div class="entrada__bar" aria-hidden="true"><i id="entradaProgress"></i></div>
+        <div class="entrada__row">
+          <button type="button" class="entrada__play" id="entradaPlay">Assistir intro</button>
+          <button type="button" class="entrada__skip" id="entradaSkip">Pular vídeo</button>
+          <span class="entrada__hint">Espaço = play/pause · Esc = pular</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <section class="preso" id="preso" aria-label="Apresentação Área de treinamentos">
     <div class="preso__bg" aria-hidden="true"></div>
     <div class="preso__beams" aria-hidden="true">
@@ -891,7 +1081,8 @@
       <div class="preso__hud" id="presoHud" aria-live="polite"></div>
       <div class="preso__actions">
         <a class="preso__cta" href="#painel">Explorar o painel</a>
-        <button type="button" class="preso__skip" id="presoSkip">Pular intro</button>
+        <button type="button" class="preso__skip" id="presoSkip">Ir ao painel</button>
+        <button type="button" class="entrada__replay" id="entradaReplay">Assistir vídeo de entrada</button>
       </div>
     </div>
     <div class="preso__progress" id="presoProgress" aria-hidden="true">
@@ -1022,8 +1213,10 @@
       }
     }
 
-    function setStatusFilter(filter) {
-      state.filter = filter || "todos";
+    function setStatusFilter(filter, { toggle = true } = {}) {
+      const next = filter || "todos";
+      state.filter = toggle && state.filter === next ? "todos" : next;
+      renderKpis();
       syncFilterControls();
       ensureSelection();
       renderList();
@@ -1039,9 +1232,16 @@
       const sel = document.getElementById("funcaoFilter");
       if (q) q.value = "";
       if (sel) sel.value = "";
+      renderKpis();
       syncFilterControls();
       ensureSelection();
       renderList();
+      renderDetail();
+    }
+
+    function setCourseFilter(course) {
+      if (!course) return;
+      state.courseFilter = course;
       renderDetail();
     }
 
@@ -1156,6 +1356,8 @@
         courses = courses.filter((t) => t.status === "feito");
       } else if (state.courseFilter === "opcional") {
         courses = courses.filter((t) => t.exigencia === "opcional");
+      } else if (state.courseFilter === "web") {
+        courses = courses.filter((t) => t.temAcessoPlanilha);
       }
 
       courses.sort((a, b) => {
@@ -1183,7 +1385,7 @@
             <button type="button" class="dstat ${state.courseFilter === "pendente" ? "on" : ""}" data-course="pendente" title="Ver a fazer">
               <strong>${p.pendentes || 0}</strong><span>Pendências</span>
             </button>
-            <button type="button" class="dstat ${state.courseFilter === "todos" ? "on" : ""}" data-course="todos" title="Ver todos os cursos">
+            <button type="button" class="dstat ${state.courseFilter === "web" ? "on" : ""}" data-course="web" title="Ver cursos com registro na planilha de acessos (web)">
               <strong>${fmtPct(p.pctWeb)}</strong><span>% web</span>
             </button>
           </div>
@@ -1194,6 +1396,7 @@
           <button type="button" class="chip ${state.courseFilter === "pendente" ? "on" : ""}" data-course="pendente">A fazer</button>
           <button type="button" class="chip ${state.courseFilter === "feito" ? "on" : ""}" data-course="feito">Feitos</button>
           <button type="button" class="chip ${state.courseFilter === "opcional" ? "on" : ""}" data-course="opcional">Opcionais</button>
+          <button type="button" class="chip ${state.courseFilter === "web" ? "on" : ""}" data-course="web">Web / acessos</button>
           <button type="button" class="chip ${state.courseFilter === "todos" ? "on" : ""}" data-course="todos">Todos</button>
         </div>
         <div class="panel-body">
@@ -1263,8 +1466,7 @@
     document.getElementById("detailPanel").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-course]");
       if (!btn) return;
-      state.courseFilter = btn.dataset.course;
-      renderDetail();
+      setCourseFilter(btn.dataset.course);
     });
 
     renderFuncaoFilter();
@@ -1272,13 +1474,14 @@
     if (first) state.selectedId = first.id;
     render();
 
-    /* Presentation layer — reads the same DATA.resumo; does not touch panel state/logic */
-    (function initPreso() {
+    /* Presentation layer — same DATA.resumo; CTAs drive the panel filters below */
+    const presoApi = (function initPreso() {
       const root = document.getElementById("preso");
       const hud = document.getElementById("presoHud");
       const progress = document.getElementById("presoProgress");
       const skip = document.getElementById("presoSkip");
-      if (!root || !hud || !DATA || !DATA.resumo) return;
+      const cta = root ? root.querySelector(".preso__cta") : null;
+      if (!root || !hud || !DATA || !DATA.resumo) return { reveal() {} };
 
       const r = DATA.resumo;
       const metrics = [
@@ -1287,35 +1490,40 @@
           label: "No roster (percurso)",
           detail: `${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos`,
           ring: null,
-          format: (n) => String(Math.round(n)),
+          filter: "cadastro",
+          title: "Abrir painel filtrado no roster (percurso)",
         },
         {
           value: r.indicePonderado,
           label: "Índice percurso",
           detail: `${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios`,
           ring: r.indicePonderado,
-          format: (n) => `${n.toFixed(1).replace(".0", "")}%`,
+          filter: "cadastro",
+          title: "Abrir painel filtrado no roster (percurso)",
         },
         {
           value: r.pendentesTotal,
           label: "Pendências percurso",
           detail: `${r.semRegistroAcessos} sem registro de acessos`,
           ring: null,
-          format: (n) => String(Math.round(n)),
+          filter: "pendentes",
+          title: "Abrir painel filtrado com pendências",
         },
       ];
 
       hud.innerHTML = metrics.map((m, i) => `
-        <article class="preso__metric" data-idx="${i}">
+        <button type="button" class="preso__metric" data-idx="${i}" data-filter="${m.filter}" title="${m.title}">
           ${m.ring != null ? `<span class="preso__ring" style="--ring:${Math.max(0, Math.min(100, m.ring))}" aria-hidden="true"></span>` : ""}
           <strong data-target="${m.value}" data-decimals="${m.ring != null ? 1 : 0}">0</strong>
           <span>${m.label}</span>
           <em>${m.detail}</em>
-        </article>
+        </button>
       `).join("");
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const dots = progress ? [...progress.querySelectorAll("b")] : [];
+      const timers = [];
+      let revealed = false;
 
       function setProgress(step) {
         dots.forEach((dot, i) => {
@@ -1346,44 +1554,170 @@
         requestAnimationFrame(frame);
       }
 
+      function stopIntroTimers() {
+        timers.forEach(clearTimeout);
+        timers.length = 0;
+      }
+
       function goPainel() {
+        stopIntroTimers();
         const panel = document.getElementById("painel");
         if (panel) panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
       }
 
-      if (skip) skip.addEventListener("click", goPainel);
+      function openPainelWithFilter(filter) {
+        setStatusFilter(filter, { toggle: false });
+        goPainel();
+      }
 
-      requestAnimationFrame(() => {
-        root.classList.add("is-ready");
-        setProgress(0);
-        if (!reduce) {
-          let step = 0;
-          const timers = [];
-          const advance = (next, delay) => {
+      if (skip) skip.addEventListener("click", goPainel);
+      if (cta) {
+        cta.addEventListener("click", (e) => {
+          e.preventDefault();
+          goPainel();
+        });
+      }
+      hud.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        openPainelWithFilter(btn.dataset.filter);
+      });
+
+      function reveal() {
+        if (revealed) return;
+        revealed = true;
+        requestAnimationFrame(() => {
+          root.classList.add("is-ready");
+          setProgress(0);
+          if (!reduce) {
+            const advance = (next, delay) => {
+              timers.push(setTimeout(() => setProgress(next), delay));
+            };
+            advance(1, 900);
+            advance(2, 1800);
+            advance(3, 2800);
             timers.push(setTimeout(() => {
-              step = next;
-              setProgress(step);
-            }, delay));
-          };
-          advance(1, 900);
-          advance(2, 1800);
-          advance(3, 2800);
-          timers.push(setTimeout(() => {
+              hud.querySelectorAll("strong[data-target]").forEach((el) => {
+                const target = Number(el.dataset.target);
+                const decimals = Number(el.dataset.decimals || 0);
+                animateCount(el, target, decimals, 1100);
+              });
+            }, 900));
+          } else {
+            setProgress(3);
             hud.querySelectorAll("strong[data-target]").forEach((el) => {
               const target = Number(el.dataset.target);
               const decimals = Number(el.dataset.decimals || 0);
-              animateCount(el, target, decimals, 1100);
+              animateCount(el, target, decimals, 0);
             });
-          }, 900));
-          skip && skip.addEventListener("click", () => timers.forEach(clearTimeout), { once: true });
+          }
+        });
+      }
+
+      return { reveal, goPainel };
+    })();
+
+    /* Entrance video player — real WebM reel, then preso + panel */
+    (function initEntrada() {
+      const shell = document.getElementById("entrada");
+      const video = document.getElementById("entradaVideo");
+      const playBtn = document.getElementById("entradaPlay");
+      const skipBtn = document.getElementById("entradaSkip");
+      const skipTop = document.getElementById("entradaSkipTop");
+      const replayBtn = document.getElementById("entradaReplay");
+      const bar = document.getElementById("entradaProgress");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!shell || !video) {
+        document.body.classList.remove("entrada-ativa");
+        presoApi.reveal();
+        return;
+      }
+
+      let finished = false;
+
+      function finishEntrada() {
+        if (finished) return;
+        finished = true;
+        video.pause();
+        shell.classList.add("is-done");
+        document.body.classList.remove("entrada-ativa");
+        window.scrollTo(0, 0);
+        presoApi.reveal();
+        setTimeout(() => {
+          if (shell.parentNode) shell.remove();
+        }, 600);
+      }
+
+      function syncPlayLabel() {
+        if (!playBtn) return;
+        playBtn.textContent = video.paused ? (video.currentTime > 0.15 ? "Continuar" : "Assistir intro") : "Pausar";
+      }
+
+      function togglePlay() {
+        if (video.paused) {
+          video.play().catch(() => {});
         } else {
-          setProgress(3);
-          hud.querySelectorAll("strong[data-target]").forEach((el) => {
-            const target = Number(el.dataset.target);
-            const decimals = Number(el.dataset.decimals || 0);
-            animateCount(el, target, decimals, 0);
-          });
+          video.pause();
         }
+        syncPlayLabel();
+      }
+
+      function updateBar() {
+        if (!bar || !video.duration) return;
+        bar.style.width = `${Math.min(100, (video.currentTime / video.duration) * 100)}%`;
+      }
+
+      if (reduce) {
+        finishEntrada();
+        return;
+      }
+
+      video.addEventListener("timeupdate", updateBar);
+      video.addEventListener("ended", finishEntrada);
+      video.addEventListener("play", syncPlayLabel);
+      video.addEventListener("pause", syncPlayLabel);
+      if (playBtn) playBtn.addEventListener("click", togglePlay);
+      if (skipBtn) skipBtn.addEventListener("click", finishEntrada);
+      if (skipTop) skipTop.addEventListener("click", finishEntrada);
+
+      if (replayBtn) {
+        replayBtn.addEventListener("click", () => {
+          window.location.href = `${window.location.pathname}?intro=1`;
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (!document.body.classList.contains("entrada-ativa")) {
+          if (e.key === "Escape") {
+            const tag = (e.target && e.target.tagName) || "";
+            if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") e.target.blur();
+            clearFilters();
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          finishEntrada();
+          return;
+        }
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          togglePlay();
+        }
+      });
+
+      const forceIntro = /(?:\?|&)intro=1(?:&|$)/.test(window.location.search);
+      const seen = sessionStorage.getItem("treinamentosEntradaSeen") === "1";
+      if (seen && !forceIntro) {
+        finishEntrada();
+        return;
+      }
+
+      sessionStorage.setItem("treinamentosEntradaSeen", "1");
+      video.play().then(() => {
+        syncPlayLabel();
+      }).catch(() => {
+        syncPlayLabel();
       });
     })();
   </script>
