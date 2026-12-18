@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TORINO · Entrada cinematic HUD</title>
+  <title>TORINO × IVECO · Entrada cinematic</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #02040c;
+      --text: #eef3ff;
+      --muted: #8b9bc4;
+      --mint: #2ce6c3;
+      --mint-2: #7dffe0;
+      --cyan: #3ad7ff;
+      --amber: #ffc86b;
+      --iveco: #1a6cff;
+      --iveco-deep: #0a3d99;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 1280px;
       height: 720px;
       overflow: hidden;
-      background: #02040c;
-      color: #eef3ff;
+      background: var(--bg);
+      color: var(--text);
       font-family: "Manrope", sans-serif;
     }
 
@@ -23,98 +34,306 @@
       width: 1280px;
       height: 720px;
       overflow: hidden;
-      transform-origin: 62% 40%;
-      animation: camera 14s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      transform-origin: 58% 42%;
+      animation: camera 16.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
     }
 
-    /* Real photographic plate (Pinterest energy-overview format) */
     .plate {
       position: absolute;
-      inset: -6%;
-      background:
-        url("treinamentos-entrada-plate.jpg") center / cover no-repeat;
-      filter: saturate(1.08) contrast(1.05);
+      inset: -8%;
+      background: url("treinamentos-entrada-plate.jpg") center / cover no-repeat;
+      filter: saturate(1.12) contrast(1.08) brightness(0.92);
+      animation: plateDrift 16.5s ease-in-out forwards;
     }
     .plate-dim {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(ellipse 70% 60% at 55% 40%, transparent 20%, rgba(2, 6, 18, 0.35) 75%, rgba(2, 4, 12, 0.72) 100%),
-        linear-gradient(180deg, rgba(4, 10, 24, 0.25), transparent 35%, rgba(2, 4, 12, 0.45) 100%);
+        radial-gradient(ellipse 62% 55% at 52% 42%, transparent 8%, rgba(2, 6, 18, 0.42) 62%, rgba(2, 4, 12, 0.82) 100%),
+        linear-gradient(180deg, rgba(4, 10, 28, 0.55) 0%, transparent 28%, rgba(2, 4, 12, 0.55) 78%, rgba(1, 2, 8, 0.88) 100%),
+        linear-gradient(90deg, rgba(2, 8, 22, 0.45), transparent 30%, transparent 70%, rgba(2, 8, 22, 0.35));
       pointer-events: none;
     }
-    /* Soft-scrub baked-in energy widgets on the photo plate so TORINO HUD owns the read */
     .scrub {
       position: absolute;
-      border-radius: 14px;
-      backdrop-filter: blur(10px);
-      background: rgba(4, 10, 24, 0.55);
+      border-radius: 16px;
+      backdrop-filter: blur(16px) saturate(0.7);
+      background: rgba(2, 6, 16, 0.82);
       pointer-events: none;
+      box-shadow: inset 0 0 40px rgba(2, 6, 18, 0.35);
     }
-    .scrub.s1 { left: 38%; top: 4%; width: 34%; height: 28%; background: rgba(4, 10, 24, 0.72); }
-    .scrub.s2 { right: 4%; top: 3%; width: 22%; height: 30%; background: rgba(4, 10, 24, 0.72); }
-    .scrub.s3 { left: 2%; top: 4%; width: 22%; height: 26%; background: rgba(4, 10, 24, 0.72); }
-    .scrub.s4 { left: 55%; bottom: 14%; width: 28%; height: 18%; background: rgba(4, 10, 24, 0.55); }
+    .scrub.s1 { left: 34%; top: 1%; width: 40%; height: 34%; }
+    .scrub.s2 { right: 1%; top: 1%; width: 28%; height: 36%; }
+    .scrub.s3 { left: 0.5%; top: 1%; width: 28%; height: 34%; }
+    .scrub.s4 { left: 52%; bottom: 10%; width: 34%; height: 24%; background: rgba(2, 6, 16, 0.72); }
+    .scrub.s5 { left: 28%; top: 32%; width: 22%; height: 18%; background: rgba(2, 6, 16, 0.55); border-radius: 50%; }
 
-    /* Neon energy arcs over the facility */
-    .arcs {
+    .atmos {
       position: absolute;
       inset: 0;
       pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 72%, rgba(26, 108, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 78% 38%, rgba(58, 215, 255, 0.16), transparent 26%),
+        radial-gradient(circle at 48% 48%, rgba(125, 255, 224, 0.08), transparent 35%);
+      mix-blend-mode: screen;
+      opacity: 0;
+      animation: atmosIn 2.4s ease 0.2s forwards;
     }
-    .arcs path {
-      fill: none;
-      stroke-linecap: round;
-      stroke-dasharray: 20 16;
-      animation: flow 1.35s linear infinite;
-    }
-    .arcs .cyan {
-      stroke: rgba(58, 215, 255, 0.95);
-      stroke-width: 3.5;
-      filter: drop-shadow(0 0 10px rgba(58, 215, 255, 0.9));
-    }
-    .arcs .amber {
-      stroke: rgba(255, 200, 107, 0.95);
-      stroke-width: 2.6;
-      animation-duration: 1.05s;
-      filter: drop-shadow(0 0 10px rgba(255, 200, 107, 0.85));
-    }
-    .hotspot {
+
+    .scan {
       position: absolute;
-      left: 9.5%;
-      bottom: 16%;
-      width: 118px;
-      height: 78px;
-      border-radius: 10px;
-      border: 2px solid rgba(255, 200, 107, 0.9);
-      box-shadow: 0 0 28px rgba(255, 200, 107, 0.45), inset 0 0 18px rgba(255, 200, 107, 0.15);
-      animation: pulse 2s ease-in-out infinite;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent 0 3px,
+        rgba(58, 215, 255, 0.03) 3px 4px
+      );
+      opacity: 0.35;
+      mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    }
+
+    .frame-corners {
+      position: absolute;
+      inset: 18px;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      animation: fadeIn 1.1s ease 0.4s forwards;
+    }
+    .frame-corners::before,
+    .frame-corners::after,
+    .frame-corners span::before,
+    .frame-corners span::after {
+      content: "";
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(58, 215, 255, 0.55);
+    }
+    .frame-corners::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+    .frame-corners::after { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+    .frame-corners span::before { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+    .frame-corners span::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+
+    .live {
+      position: absolute;
+      right: 28px;
+      top: 22px;
+      z-index: 14;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(58, 215, 255, 0.35);
+      background: rgba(6, 12, 28, 0.62);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--mint-2);
+      opacity: 0;
+      animation: fadeIn 0.8s ease 1.1s forwards;
+    }
+    .tc {
+      position: absolute;
+      left: 28px;
+      bottom: 20px;
+      z-index: 14;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: rgba(125, 255, 224, 0.72);
+      opacity: 0;
+      animation: fadeIn 0.8s ease 1.1s forwards;
+    }
+
+    /* —— Act 1: dual brand —— */
+    .lockup {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -46%) scale(1.08);
+      z-index: 8;
+      text-align: center;
+      opacity: 0;
+      width: min(920px, 92%);
+    }
+    .lockup.on { animation: lockIn 1.15s cubic-bezier(0.16, 0.84, 0.24, 1) forwards; }
+    .lockup.out {
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      opacity: 0 !important;
+      transform: translate(-50%, -54%) scale(0.96);
+    }
+    .lockup .eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(197, 208, 234, 0.78);
+      margin-bottom: 18px;
+    }
+    .lockup .duo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      flex-wrap: nowrap;
+    }
+    .lockup .torino {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 92px;
+      letter-spacing: -0.07em;
+      line-height: 0.9;
+      background: linear-gradient(110deg, #fff 8%, var(--mint-2) 40%, var(--cyan) 72%, #fff);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(58, 215, 255, 0.35));
+      animation: shimmer 5s ease-in-out infinite;
+    }
+    .lockup .x {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(8, 14, 36, 0.55);
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: #d7e2ff;
+      box-shadow: 0 0 24px rgba(26, 108, 255, 0.28);
+      flex: 0 0 auto;
+    }
+    .lockup .iveco {
+      font-family: "Syne", sans-serif;
+      font-weight: 800;
+      font-size: 78px;
+      letter-spacing: 0.04em;
+      line-height: 0.92;
+      color: #f4f7ff;
+      text-shadow:
+        0 0 0 1px rgba(26, 108, 255, 0.9),
+        0 0 28px rgba(26, 108, 255, 0.55),
+        0 10px 36px rgba(0, 0, 0, 0.55);
+      position: relative;
+    }
+    .lockup .iveco::after {
+      content: "";
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      bottom: -6px;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--iveco), #6aa8ff, transparent);
+      box-shadow: 0 0 16px rgba(26, 108, 255, 0.8);
+    }
+    .lockup .tag {
+      margin-top: 26px;
+      font-size: 18px;
+      font-weight: 600;
+      color: rgba(238, 243, 255, 0.86);
+      letter-spacing: -0.01em;
+    }
+    .lockup .tag em {
+      font-style: normal;
+      color: var(--mint-2);
+      font-weight: 700;
+    }
+
+    /* —— Act 2: values —— */
+    .values {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      display: grid;
+      grid-template-columns: repeat(3, 220px);
+      gap: 18px;
+      opacity: 0;
       pointer-events: none;
     }
+    .values.on { animation: valuesIn 0.9s cubic-bezier(0.16, 0.84, 0.24, 1) forwards; }
+    .values.out {
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      opacity: 0 !important;
+      transform: translate(-50%, -58%);
+    }
+    .value {
+      padding: 22px 18px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(58, 215, 255, 0.32);
+      background:
+        linear-gradient(165deg, rgba(12, 28, 58, 0.72), rgba(6, 12, 28, 0.58));
+      backdrop-filter: blur(14px);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.42),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 0 28px rgba(58, 215, 255, 0.12);
+      text-align: left;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    .values.on .value { animation: panelIn 0.75s cubic-bezier(0.16, 0.84, 0.24, 1) forwards; }
+    .values.on .value:nth-child(1) { animation-delay: 0.05s; }
+    .values.on .value:nth-child(2) { animation-delay: 0.18s; border-color: rgba(26, 108, 255, 0.55); }
+    .values.on .value:nth-child(3) { animation-delay: 0.32s; border-color: rgba(255, 200, 107, 0.5); }
+    .value .idx {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--mint-2);
+      margin-bottom: 10px;
+    }
+    .values.on .value:nth-child(2) .idx { color: #8eb6ff; }
+    .values.on .value:nth-child(3) .idx { color: #ffd58a; }
+    .value h3 {
+      font-family: "Syne", sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      margin-bottom: 8px;
+    }
+    .value p {
+      font-size: 13px;
+      line-height: 1.35;
+      color: rgba(197, 208, 234, 0.88);
+      font-weight: 600;
+    }
 
-    .hud { position: absolute; inset: 0; pointer-events: none; }
-
+    /* —— Act 3: training HUD —— */
+    .hud { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
     .panel {
       position: absolute;
-      border-radius: 12px;
-      border: 1px solid rgba(58, 215, 255, 0.4);
-      background: linear-gradient(165deg, rgba(12, 28, 58, 0.72), rgba(6, 12, 28, 0.55));
-      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      border: 1px solid rgba(58, 215, 255, 0.38);
+      background: linear-gradient(165deg, rgba(12, 28, 58, 0.74), rgba(6, 12, 28, 0.56));
+      backdrop-filter: blur(14px);
       box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.4),
+        0 16px 36px rgba(0, 0, 0, 0.42),
         0 0 0 1px rgba(255, 255, 255, 0.05) inset,
-        0 0 22px rgba(58, 215, 255, 0.15);
+        0 0 22px rgba(58, 215, 255, 0.14);
       opacity: 0;
       transform: translateY(22px) scale(0.94);
       overflow: hidden;
     }
     .panel.amber {
-      border-color: rgba(255, 200, 107, 0.65);
-      box-shadow: 0 16px 36px rgba(0,0,0,0.4), 0 0 22px rgba(255,200,107,0.2);
+      border-color: rgba(255, 200, 107, 0.58);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4), 0 0 22px rgba(255,200,107,0.18);
+    }
+    .panel.iveco {
+      border-color: rgba(26, 108, 255, 0.55);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.4), 0 0 22px rgba(26,108,255,0.22);
     }
     .panel.on { animation: panelIn 0.8s cubic-bezier(0.16, 0.84, 0.24, 1) forwards; }
     .panel h4 {
-      padding: 10px 12px 0;
+      padding: 11px 13px 0;
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.14em;
@@ -122,23 +341,56 @@
       color: rgba(125, 255, 224, 0.9);
     }
     .panel.amber h4 { color: rgba(255, 220, 150, 0.95); }
+    .panel.iveco h4 { color: #9cbcff; }
 
-    /* Layout matching energy-overview composition */
-    #pBars { left: 72px; top: 58px; width: 200px; height: 150px; }
-    #pOverview { left: 290px; top: 52px; width: 240px; height: 120px; }
-    #pGauge { left: 72px; top: 230px; width: 168px; }
-    #pLive { right: 56px; top: 54px; width: 188px; }
-    #pMix { right: 48px; top: 200px; width: 200px; }
-    #pChip1 { right: 54px; bottom: 120px; width: 150px; }
-    #pChip2 { right: 214px; bottom: 120px; width: 150px; }
-    #pChip3 { right: 374px; bottom: 120px; width: 150px; }
-    #pRoster { left: 72px; bottom: 118px; width: 170px; }
+    #pNetwork { left: 64px; top: 56px; width: 230px; }
+    #pPercurso { left: 312px; top: 56px; width: 250px; height: 132px; }
+    #pGauge { left: 64px; top: 220px; width: 176px; }
+    #pRoster { right: 54px; top: 56px; width: 200px; }
+    #pMix { right: 48px; top: 198px; width: 210px; }
+    #pChip1 { right: 54px; bottom: 118px; width: 152px; }
+    #pChip2 { right: 218px; bottom: 118px; width: 152px; }
+    #pChip3 { right: 382px; bottom: 118px; width: 152px; }
+    #pFeitos { left: 64px; bottom: 118px; width: 176px; }
+
+    .stat { padding: 12px 14px 14px; }
+    .stat strong {
+      display: block;
+      font-family: "Syne", sans-serif;
+      font-size: 34px;
+      letter-spacing: -0.05em;
+      color: var(--mint-2);
+      text-shadow: 0 0 16px rgba(44, 230, 195, 0.4);
+      line-height: 1;
+    }
+    .stat.amber strong { color: #ffd58a; text-shadow: 0 0 16px rgba(255,200,107,0.45); }
+    .stat.iveco strong { color: #b7d0ff; text-shadow: 0 0 16px rgba(26,108,255,0.5); }
+    .stat em {
+      display: block;
+      margin-top: 6px;
+      font-style: normal;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(238, 243, 255, 0.72);
+    }
+    .pill {
+      display: inline-block;
+      margin: 0 14px 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(26, 108, 255, 0.18);
+      color: #b7d0ff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
 
     .bars {
       display: flex;
       align-items: flex-end;
       gap: 7px;
-      height: 88px;
+      height: 78px;
       padding: 10px 14px 14px;
     }
     .bars span {
@@ -149,68 +401,17 @@
       box-shadow: 0 0 10px rgba(58, 215, 255, 0.45);
     }
     .bars span:nth-child(odd) {
-      background: linear-gradient(180deg, #ffc86b, #a87322);
-      box-shadow: 0 0 10px rgba(255, 200, 107, 0.4);
+      background: linear-gradient(180deg, #1a6cff, #0a3d99);
+      box-shadow: 0 0 10px rgba(26, 108, 255, 0.45);
     }
     .bars.on span { animation: barUp 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
-    .bars span:nth-child(1) { --h: 38%; animation-delay: 0.05s; }
-    .bars span:nth-child(2) { --h: 62%; animation-delay: 0.1s; }
-    .bars span:nth-child(3) { --h: 44%; animation-delay: 0.15s; }
-    .bars span:nth-child(4) { --h: 78%; animation-delay: 0.2s; }
-    .bars span:nth-child(5) { --h: 55%; animation-delay: 0.25s; }
-    .bars span:nth-child(6) { --h: 70%; animation-delay: 0.3s; }
-    .bars span:nth-child(7) { --h: 48%; animation-delay: 0.35s; }
-
-    .twin {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      height: 70px;
-      padding: 8px 14px 12px;
-    }
-    .twin .col {
-      flex: 1;
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 100%;
-    }
-    .twin b {
-      flex: 1;
-      border-radius: 2px 2px 0 0;
-      height: 12%;
-    }
-    .twin .a b { background: linear-gradient(180deg, #3ad7ff, #1a5f8c); box-shadow: 0 0 8px rgba(58,215,255,0.4); }
-    .twin .b b { background: linear-gradient(180deg, #ffc86b, #a87322); box-shadow: 0 0 8px rgba(255,200,107,0.35); }
-    .twin.on b { animation: barUp 0.8s ease forwards; }
-    .twin .a b:nth-child(1) { --h: 40%; }
-    .twin .a b:nth-child(2) { --h: 65%; animation-delay: 0.08s; }
-    .twin .a b:nth-child(3) { --h: 50%; animation-delay: 0.14s; }
-    .twin .a b:nth-child(4) { --h: 80%; animation-delay: 0.2s; }
-    .twin .b b:nth-child(1) { --h: 55%; animation-delay: 0.05s; }
-    .twin .b b:nth-child(2) { --h: 35%; animation-delay: 0.12s; }
-    .twin .b b:nth-child(3) { --h: 70%; animation-delay: 0.18s; }
-    .twin .b b:nth-child(4) { --h: 45%; animation-delay: 0.24s; }
-    .legend {
-      display: flex;
-      gap: 12px;
-      padding: 0 14px 10px;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #9aabcf;
-    }
-    .legend i {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 2px;
-      margin-right: 5px;
-      vertical-align: -1px;
-    }
-    .legend .c { background: #3ad7ff; }
-    .legend .y { background: #ffc86b; }
+    .bars span:nth-child(1) { --h: 42%; animation-delay: 0.05s; }
+    .bars span:nth-child(2) { --h: 68%; animation-delay: 0.1s; }
+    .bars span:nth-child(3) { --h: 50%; animation-delay: 0.15s; }
+    .bars span:nth-child(4) { --h: 82%; animation-delay: 0.2s; }
+    .bars span:nth-child(5) { --h: 58%; animation-delay: 0.25s; }
+    .bars span:nth-child(6) { --h: 74%; animation-delay: 0.3s; }
+    .bars span:nth-child(7) { --h: 46%; animation-delay: 0.35s; }
 
     .gauge-box { position: relative; height: 140px; }
     .gauge {
@@ -221,7 +422,7 @@
       height: 130px;
       margin-left: -65px;
       border-radius: 50%;
-      background: conic-gradient(#3ad7ff calc(var(--p, 0) * 1%), rgba(255,255,255,0.1) 0);
+      background: conic-gradient(var(--cyan) calc(var(--p, 0) * 1%), rgba(255,255,255,0.1) 0);
       -webkit-mask: radial-gradient(farthest-side, transparent 60%, #000 61%);
       mask: radial-gradient(farthest-side, transparent 60%, #000 61%);
       filter: drop-shadow(0 0 14px rgba(58, 215, 255, 0.55));
@@ -244,7 +445,7 @@
       font-family: "Syne", sans-serif;
       font-size: 28px;
       letter-spacing: -0.04em;
-      color: #7dffe0;
+      color: var(--mint-2);
       text-shadow: 0 0 16px rgba(44, 230, 195, 0.5);
     }
     .gauge-core span {
@@ -254,38 +455,6 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: #8b9bc4;
-    }
-
-    .stat { padding: 12px 14px 14px; }
-    .stat strong {
-      display: block;
-      font-family: "Syne", sans-serif;
-      font-size: 34px;
-      letter-spacing: -0.05em;
-      color: #7dffe0;
-      text-shadow: 0 0 16px rgba(44, 230, 195, 0.4);
-      line-height: 1;
-    }
-    .stat.amber strong { color: #ffd58a; text-shadow: 0 0 16px rgba(255,200,107,0.45); }
-    .stat em {
-      display: block;
-      margin-top: 6px;
-      font-style: normal;
-      font-size: 11px;
-      font-weight: 600;
-      color: rgba(238, 243, 255, 0.72);
-    }
-    .pill {
-      display: inline-block;
-      margin: 0 14px 12px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: rgba(44, 230, 195, 0.15);
-      color: #7dffe0;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
     }
 
     .donut-wrap {
@@ -301,8 +470,8 @@
       border-radius: 50%;
       background: conic-gradient(
         #3ad7ff 0 28.8%,
-        #ffc86b 28.8% 53%,
-        #7dffe0 53% 100%
+        #1a6cff 28.8% 53%,
+        #ffc86b 53% 100%
       );
       -webkit-mask: radial-gradient(farthest-side, transparent 55%, #000 56%);
       mask: radial-gradient(farthest-side, transparent 55%, #000 56%);
@@ -315,31 +484,66 @@
       font-weight: 700;
       color: #b7c4e4;
     }
-    .mix-lines b { color: #7dffe0; font-family: "Syne", sans-serif; }
+    .mix-lines b { color: var(--mint-2); font-family: "Syne", sans-serif; }
     .mix-lines div { display: flex; justify-content: space-between; gap: 6px; }
 
     .chip .stat strong { font-size: 26px; }
     .chip .stat { padding: 10px 12px 12px; }
 
+    .arcs {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 5;
+    }
+    .arcs.on { animation: fadeIn 0.9s ease forwards; }
+    .arcs path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 18 14;
+      animation: flow 1.25s linear infinite;
+    }
+    .arcs .cyan {
+      stroke: rgba(58, 215, 255, 0.92);
+      stroke-width: 3.2;
+      filter: drop-shadow(0 0 10px rgba(58, 215, 255, 0.85));
+    }
+    .arcs .blue {
+      stroke: rgba(26, 108, 255, 0.95);
+      stroke-width: 2.6;
+      animation-duration: 1.05s;
+      filter: drop-shadow(0 0 10px rgba(26, 108, 255, 0.8));
+    }
+    .arcs .amber {
+      stroke: rgba(255, 200, 107, 0.9);
+      stroke-width: 2.4;
+      animation-duration: 1.4s;
+      filter: drop-shadow(0 0 10px rgba(255, 200, 107, 0.75));
+    }
+
+    /* —— Act 4: title + end —— */
     .brand {
       position: absolute;
       left: 50%;
-      top: 42%;
-      transform: translate(-50%, -50%) scale(1.06);
+      top: 44%;
+      transform: translate(-50%, -50%) scale(1.05);
       text-align: center;
       opacity: 0;
-      z-index: 6;
+      z-index: 9;
       text-shadow: 0 8px 40px rgba(0, 0, 0, 0.65);
-      padding: 18px 28px;
-      border-radius: 18px;
-      background: rgba(2, 8, 20, 0.35);
-      backdrop-filter: blur(4px);
+      padding: 22px 36px 24px;
+      border-radius: 20px;
+      background: rgba(2, 8, 20, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(58, 215, 255, 0.22);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 40px rgba(58, 215, 255, 0.12);
     }
     .brand.on { animation: brandIn 1s cubic-bezier(0.16, 0.84, 0.24, 1) forwards; }
     .brand .logo {
       font-family: "Syne", sans-serif;
       font-weight: 800;
-      font-size: 96px;
+      font-size: 86px;
       letter-spacing: -0.07em;
       line-height: 0.92;
       background: linear-gradient(110deg, #fff 8%, #7dffe0 42%, #3ad7ff 78%, #fff);
@@ -350,18 +554,20 @@
       filter: drop-shadow(0 0 28px rgba(58, 215, 255, 0.4));
       animation: shimmer 5s ease-in-out infinite;
     }
+    .brand .partner {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #9cbcff;
+    }
     .brand .title {
-      margin-top: 8px;
+      margin-top: 10px;
       font-family: "Syne", sans-serif;
-      font-size: 26px;
+      font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.03em;
-    }
-    .brand .sub {
-      margin-top: 6px;
-      color: #c5d0ea;
-      font-size: 14px;
-      font-weight: 600;
     }
 
     .endcard {
@@ -369,9 +575,9 @@
       inset: 0;
       display: grid;
       place-items: center;
-      background: radial-gradient(ellipse 55% 45% at 50% 45%, rgba(6, 14, 32, 0.15), rgba(2, 4, 12, 0.88));
+      background: radial-gradient(ellipse 55% 45% at 50% 45%, rgba(6, 14, 32, 0.12), rgba(2, 4, 12, 0.9));
       opacity: 0;
-      z-index: 8;
+      z-index: 10;
     }
     .endcard.on { animation: fadeIn 0.75s ease forwards; }
     .endcard p {
@@ -390,44 +596,21 @@
       color: #8b9bc4;
     }
 
-    .live {
-      position: absolute;
-      right: 22px;
-      top: 14px;
-      z-index: 9;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid rgba(58, 215, 255, 0.3);
-      background: rgba(8, 14, 40, 0.55);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #7dffe0;
-    }
-    .tc {
-      position: absolute;
-      left: 22px;
-      bottom: 14px;
-      z-index: 9;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      color: rgba(125, 255, 224, 0.7);
-    }
-
     @keyframes camera {
-      0% { transform: scale(1.14) translate(1.2%, 0.8%); }
-      65% { transform: scale(1.04) translate(-0.4%, 0); }
+      0% { transform: scale(1.16) translate(1.4%, 1%); }
+      40% { transform: scale(1.06) translate(-0.2%, 0.2%); }
       100% { transform: scale(1) translate(0, 0); }
     }
-    @keyframes flow { to { stroke-dashoffset: -72; } }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 18px rgba(255,200,107,0.3), inset 0 0 12px rgba(255,200,107,0.1); }
-      50% { box-shadow: 0 0 36px rgba(255,200,107,0.6), inset 0 0 18px rgba(255,200,107,0.2); }
+    @keyframes plateDrift {
+      0% { transform: scale(1.04) translate(1%, 0.6%); }
+      100% { transform: scale(1) translate(-0.6%, -0.4%); }
     }
+    @keyframes atmosIn { to { opacity: 1; } }
+    @keyframes flow { to { stroke-dashoffset: -64; } }
     @keyframes panelIn { to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes barUp { to { height: var(--h); } }
+    @keyframes lockIn { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+    @keyframes valuesIn { to { opacity: 1; } }
     @keyframes brandIn { to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
     @keyframes shimmer {
       0%, 100% { background-position: 0% 50%; }
@@ -444,32 +627,63 @@
     <div class="scrub s2" aria-hidden="true"></div>
     <div class="scrub s3" aria-hidden="true"></div>
     <div class="scrub s4" aria-hidden="true"></div>
+    <div class="scrub s5" aria-hidden="true"></div>
+    <div class="atmos" aria-hidden="true"></div>
+    <div class="scan" aria-hidden="true"></div>
+    <div class="frame-corners" aria-hidden="true"><span></span></div>
 
-    <svg class="arcs" viewBox="0 0 1280 720" width="1280" height="720" aria-hidden="true">
-      <path class="cyan" d="M430 175 C 360 270, 250 330, 165 430" />
-      <path class="cyan" d="M560 155 C 470 250, 340 340, 190 455" />
-      <path class="amber" d="M520 165 C 430 255, 290 310, 175 405" />
-    </svg>
-    <div class="hotspot" aria-hidden="true"></div>
-
-    <div class="live">● Live · VG</div>
+    <div class="live">● Live · Rede TORINO</div>
     <div class="tc" id="tc">00:00</div>
 
-    <div class="hud">
-      <div class="panel amber" id="pBars">
-        <h4>Percurso · overview</h4>
+    <svg class="arcs" id="arcs" viewBox="0 0 1280 720" width="1280" height="720" aria-hidden="true">
+      <path class="cyan" d="M430 175 C 360 270, 250 330, 165 430" />
+      <path class="blue" d="M560 155 C 470 250, 340 340, 190 455" />
+      <path class="amber" d="M720 180 C 610 270, 430 320, 280 430" />
+    </svg>
+
+    <div class="lockup" id="lockup">
+      <p class="eyebrow">Concessionária · Formação contínua</p>
+      <div class="duo">
+        <span class="torino">TORINO</span>
+        <span class="x" aria-hidden="true">×</span>
+        <span class="iveco">IVECO</span>
+      </div>
+      <p class="tag">Marca, pessoas e <em>evolução</em> no mesmo percurso</p>
+    </div>
+
+    <div class="values" id="values" aria-hidden="true">
+      <article class="value">
+        <p class="idx">01 · Cultura</p>
+        <h3>Segurança</h3>
+        <p>Operação responsável, disciplina e cuidado com quem faz o serviço.</p>
+      </article>
+      <article class="value">
+        <p class="idx">02 · Marca</p>
+        <h3>Excelência</h3>
+        <p>Padrão IVECO e orgulho TORINO em cada atendimento e oficina.</p>
+      </article>
+      <article class="value">
+        <p class="idx">03 · Futuro</p>
+        <h3>Evolução</h3>
+        <p>Percurso formativo vivo — medir, formar, avançar juntos.</p>
+      </article>
+    </div>
+
+    <div class="hud" id="hud">
+      <div class="panel iveco" id="pNetwork">
+        <h4>Rede de filiais</h4>
+        <div class="stat iveco">
+          <strong id="vFiliais">0</strong>
+          <em>unidades no painel</em>
+        </div>
+        <span class="pill">TORINO · IVECO</span>
+      </div>
+
+      <div class="panel" id="pPercurso">
+        <h4>Percurso formativo</h4>
         <div class="bars" id="bars">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
-      </div>
-
-      <div class="panel" id="pOverview">
-        <h4>Training overview</h4>
-        <div class="twin" id="twin">
-          <div class="col a"><b></b><b></b><b></b><b></b></div>
-          <div class="col b"><b></b><b></b><b></b><b></b></div>
-        </div>
-        <div class="legend"><span><i class="c"></i>Feitos</span><span><i class="y"></i>Pendências</span></div>
       </div>
 
       <div class="panel" id="pGauge">
@@ -485,17 +699,17 @@
         </div>
       </div>
 
-      <div class="panel" id="pLive">
+      <div class="panel" id="pRoster">
         <h4>Roster live</h4>
         <div class="stat">
           <strong id="vRoster">0</strong>
-          <em>colaboradores no roster</em>
+          <em>colaboradores no percurso</em>
         </div>
         <span class="pill">Active now</span>
       </div>
 
       <div class="panel" id="pMix">
-        <h4>Status mix</h4>
+        <h4>Leitura da rede</h4>
         <div class="donut-wrap">
           <div class="donut" aria-hidden="true"></div>
           <div class="mix-lines">
@@ -506,7 +720,7 @@
         </div>
       </div>
 
-      <div class="panel chip" id="pRoster">
+      <div class="panel chip" id="pFeitos">
         <h4>Feitos</h4>
         <div class="stat"><strong id="vFeitos">0</strong><em>obrigatórios OK</em></div>
       </div>
@@ -518,23 +732,23 @@
 
       <div class="panel chip" id="pChip2">
         <h4>Índice web</h4>
-        <div class="stat"><strong id="vWeb">0%</strong><em>acessos VG</em></div>
+        <div class="stat"><strong id="vWeb">0%</strong><em>acessos digitais</em></div>
       </div>
 
-      <div class="panel chip" id="pChip3">
+      <div class="panel chip iveco" id="pChip3">
         <h4>Sem acessos</h4>
-        <div class="stat"><strong id="vSem">0</strong><em>colaboradores</em></div>
+        <div class="stat iveco"><strong id="vSem">0</strong><em>colaboradores</em></div>
       </div>
     </div>
 
     <div class="brand" id="brand">
       <p class="logo">TORINO</p>
+      <p class="partner">× IVECO</p>
       <p class="title">Área de treinamentos</p>
-      <p class="sub">Filial Várzea Grande-MT · setor de treinamentos</p>
     </div>
 
     <div class="endcard" id="endcard">
-      <p>Entrando no painel<small>Mesmos números · leitura operacional</small></p>
+      <p>Entrando no painel<small>TORINO × IVECO · Área de treinamentos</small></p>
     </div>
   </div>
 
@@ -542,6 +756,7 @@
     const start = performance.now();
     const tc = document.getElementById("tc");
     const gauge = document.getElementById("gauge");
+    const DURATION = 16.5;
 
     function on(id, delay) {
       setTimeout(() => document.getElementById(id).classList.add("on"), delay);
@@ -561,56 +776,82 @@
       }, delay);
     }
 
-    // Assemble HUD over the real plate (energy-overview format)
-    on("pBars", 700);
-    setTimeout(() => document.getElementById("bars").classList.add("on"), 900);
+    // Act 1 — dual brand
+    on("lockup", 900);
 
-    on("pOverview", 1200);
-    setTimeout(() => document.getElementById("twin").classList.add("on"), 1400);
+    // Act 2 — values
+    setTimeout(() => {
+      document.getElementById("lockup").classList.add("out");
+    }, 4200);
+    on("values", 4700);
 
-    on("pLive", 1700);
-    count(document.getElementById("vRoster"), 20, false, 900, 1800, false);
+    // Act 3 — HUD assemble
+    setTimeout(() => {
+      document.getElementById("values").classList.add("out");
+    }, 7800);
 
-    on("pGauge", 2300);
-    count(document.getElementById("vGauge"), 28.8, true, 1200, 2500, true);
+    on("arcs", 8200);
 
-    on("pMix", 3200);
+    on("pNetwork", 8400);
+    count(document.getElementById("vFiliais"), 5, false, 700, 8600, false);
 
-    on("pRoster", 3800);
-    count(document.getElementById("vFeitos"), 168, false, 900, 3900, false);
+    on("pPercurso", 8800);
+    setTimeout(() => document.getElementById("bars").classList.add("on"), 9000);
 
-    on("pChip1", 4300);
-    count(document.getElementById("vPend"), 415, false, 1000, 4400, false);
+    on("pRoster", 9200);
+    count(document.getElementById("vRoster"), 20, false, 900, 9400, false);
 
-    on("pChip2", 4800);
-    count(document.getElementById("vWeb"), 34.5, true, 900, 4900, false);
+    on("pGauge", 9800);
+    count(document.getElementById("vGauge"), 28.8, true, 1100, 10000, true);
 
-    on("pChip3", 5200);
-    count(document.getElementById("vSem"), 8, false, 700, 5300, false);
+    on("pMix", 10400);
 
-    on("brand", 7000);
+    on("pFeitos", 11000);
+    count(document.getElementById("vFeitos"), 168, false, 900, 11100, false);
+
+    on("pChip1", 11400);
+    count(document.getElementById("vPend"), 415, false, 1000, 11500, false);
+
+    on("pChip2", 11800);
+    count(document.getElementById("vWeb"), 34.5, true, 900, 11900, false);
+
+    on("pChip3", 12200);
+    count(document.getElementById("vSem"), 8, false, 700, 12300, false);
+
+    // Act 4 — brand title over dimmed HUD, then endcard
+    setTimeout(() => {
+      document.querySelectorAll(".panel").forEach((p, i) => {
+        p.style.transition = `opacity 0.7s ease ${i * 24}ms, transform 0.7s ease`;
+        p.style.opacity = "0.22";
+        p.style.transform = "translateY(-10px) scale(0.97)";
+      });
+      const arcs = document.getElementById("arcs");
+      arcs.style.transition = "opacity 0.7s ease";
+      arcs.style.opacity = "0.35";
+    }, 12400);
+
+    on("brand", 12800);
 
     setTimeout(() => {
-      document.getElementById("brand").style.transition = "opacity 0.55s ease";
-      document.getElementById("brand").style.opacity = "0.2";
-      document.querySelectorAll(".panel").forEach((p, i) => {
-        p.style.transition = `opacity 0.65s ease ${i * 30}ms, transform 0.65s ease`;
-        p.style.opacity = "0.28";
-        p.style.transform = "translateY(-8px) scale(0.98)";
+      document.getElementById("brand").style.transition = "opacity 0.5s ease, transform 0.5s ease";
+      document.getElementById("brand").style.opacity = "0";
+      document.getElementById("brand").style.transform = "translate(-50%, -56%) scale(0.96)";
+      document.querySelectorAll(".panel").forEach((p) => {
+        p.style.opacity = "0.12";
       });
-    }, 10800);
+    }, 15000);
 
-    on("endcard", 12000);
+    on("endcard", 15450);
 
     function tick(now) {
-      const sec = Math.min(14, (now - start) / 1000);
+      const sec = Math.min(DURATION, (now - start) / 1000);
       tc.textContent = `00:${String(Math.floor(sec)).padStart(2, "0")}`;
-      if (sec < 14.2) requestAnimationFrame(tick);
+      if (sec < DURATION + 0.2) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
 
     window.__REEL_DONE__ = false;
-    setTimeout(() => { window.__REEL_DONE__ = true; }, 14200);
+    setTimeout(() => { window.__REEL_DONE__ = true; }, Math.round(DURATION * 1000) + 200);
   </script>
 </body>
 </html>
