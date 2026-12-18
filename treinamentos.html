@@ -1397,7 +1397,7 @@
       }
       if (!people.some((p) => p.id === state.selectedId)) {
         state.selectedId = people[0].id;
-        state.courseFilter = "obrigatorio";
+        state.courseFilter = defaultCourseForStatus(DATA.dataStatus || "full");
       }
     }
 
@@ -1676,7 +1676,7 @@
       const btn = e.target.closest("[data-id]");
       if (!btn) return;
       state.selectedId = btn.dataset.id;
-      state.courseFilter = "obrigatorio";
+      state.courseFilter = defaultCourseForStatus(DATA.dataStatus || "full");
       renderList();
       renderDetail();
     });
