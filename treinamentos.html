@@ -1321,11 +1321,11 @@
           banner.innerHTML = "";
         } else {
           banner.classList.add("on");
-          const statusLabel = meta.dataStatus === "partial" ? "Dados parciais" : "Sem dados ainda";
+          const statusLabel = meta.dataStatus === "partial" ? "Prévia de acessos" : "Filial em preparação";
           const todo = DATA.todo || "TODO: carregar roster e mapear cargos → Percurso Formativo.";
           const nExtras = (DATA.extrasAcessos || []).length;
           const hint = meta.dataStatus === "partial"
-            ? `${nExtras} colaborador(es) com registro só na planilha de acessos.`
+            ? `${nExtras} colaborador(es) com registro na planilha Web desta filial.`
             : "Nenhuma linha desta filial encontrada nas planilhas atuais.";
           banner.innerHTML = `<strong>${statusLabel} · ${meta.nome}</strong>${hint}<br>${escapeHtml(todo)}`;
         }
@@ -1487,7 +1487,7 @@
       if (partial) {
         el.innerHTML = `
           <button type="button" class="kpi${on("extras")}" data-filter="extras" title="Ver só acessos (sem roster)">
-            <strong>${r.foraDoCadastroNaPlanilhaAcessos || (DATA.extrasAcessos || []).length}</strong><span>Só acessos</span><em>sem roster de percurso ainda</em>
+            <strong>${r.foraDoCadastroNaPlanilhaAcessos || (DATA.extrasAcessos || []).length}</strong><span>Só acessos</span><em>prévia via planilha Web</em>
           </button>
           <button type="button" class="kpi${on("extras")}" data-filter="extras" title="Índice web desta filial">
             <strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal || 0}/${r.obrigatoriosWebTotal || 0} com registro</em>
@@ -1498,8 +1498,8 @@
           <button type="button" class="kpi${on("pendentes")}" data-filter="pendentes" title="Filtrar com pendências web">
             <strong>${r.pendentesWebTotal || 0}</strong><span>Pendências web</span><em>cursos com registro incompleto</em>
           </button>
-          <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Roster de percurso (ainda vazio)">
-            <strong>${r.colaboradores || 0}</strong><span>Roster percurso</span><em>TODO: carregar aba local</em>
+          <button type="button" class="kpi${on("cadastro")}" data-filter="cadastro" title="Roster de percurso (aguardando carga)">
+            <strong>${r.colaboradores || 0}</strong><span>Roster percurso</span><em>aguardando carga local</em>
           </button>
         `;
         return;
@@ -1750,7 +1750,7 @@
             {
               value: r.foraDoCadastroNaPlanilhaAcessos || (DATA.extrasAcessos || []).length || 0,
               label: "Só acessos",
-              detail: "sem roster de percurso ainda",
+              detail: "prévia via planilha Web",
               ring: null,
               filter: "extras",
               title: "Abrir painel nos registros só de acessos",
