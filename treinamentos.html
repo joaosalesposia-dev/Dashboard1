@@ -800,25 +800,13 @@
       background: linear-gradient(120deg, var(--mint), var(--cyan));
       box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.4);
       text-decoration: none;
+      cursor: pointer;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .preso__cta:hover {
       transform: translateY(-1px);
       box-shadow: 0 0 36px rgba(var(--cyan-rgb), 0.5);
     }
-    .preso__skip {
-      appearance: none;
-      border: 1px solid rgba(var(--cyan-rgb), 0.28);
-      border-radius: 999px;
-      padding: 14px 20px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-      background: rgba(8, 14, 40, 0.45);
-      backdrop-filter: blur(8px);
-      cursor: pointer;
-    }
-    .preso__skip:hover { border-color: rgba(var(--cyan-rgb), 0.55); color: var(--mint-2); }
 
     .preso__filiais {
       margin: 18px 0 8px;
@@ -1124,8 +1112,7 @@
         <div class="filial-btns" id="presoFilialBtns" role="group" aria-label="Filiais"></div>
       </div>
       <div class="preso__actions">
-        <a class="preso__cta" href="#painel">Explorar o painel</a>
-        <button type="button" class="preso__skip" id="presoSkip">Ir ao painel</button>
+        <button type="button" class="preso__cta" id="presoSkip">Ir ao painel</button>
         <button type="button" class="entrada__replay" id="entradaReplay">Assistir vídeo de entrada</button>
       </div>
     </div>
@@ -1714,7 +1701,6 @@
       const hud = document.getElementById("presoHud");
       const progress = document.getElementById("presoProgress");
       const skip = document.getElementById("presoSkip");
-      const cta = root ? root.querySelector(".preso__cta") : null;
       if (!root || !hud) return { reveal() {}, refreshMetrics() {} };
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1856,12 +1842,6 @@
       paintHud({ animate: false });
 
       if (skip) skip.addEventListener("click", goPainel);
-      if (cta) {
-        cta.addEventListener("click", (e) => {
-          e.preventDefault();
-          goPainel();
-        });
-      }
       hud.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-filter]");
         if (!btn) return;
