@@ -1390,7 +1390,8 @@
     }
 
     function populateFilialControls() {
-      renderFilialButtons(document.getElementById("presoFilialBtns"), { openPanel: true });
+      // Preso filial buttons only swap HUD/data — panel navigation is via CTAs only.
+      renderFilialButtons(document.getElementById("presoFilialBtns"), { openPanel: false });
       renderFilialButtons(document.getElementById("panelFilialBtns"), { openPanel: false });
     }
 
