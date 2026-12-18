@@ -429,10 +429,9 @@
         </select>
       </label>
       <div class="chips" id="chips">
-        <button type="button" class="chip on" data-filter="cadastro">Cadastro VG</button>
+        <button type="button" class="chip on" data-filter="cadastro">Roster (percurso)</button>
         <button type="button" class="chip" data-filter="pendentes">Com pendências</button>
         <button type="button" class="chip" data-filter="sem-acesso">Sem acessos</button>
-        <button type="button" class="chip" data-filter="sem-mapa">Sem mapeamento</button>
         <button type="button" class="chip" data-filter="extras">Só acessos</button>
       </div>
     </section>
@@ -493,13 +492,7 @@
         const blob = `${p.nome} ${p.funcaoCargo} ${p.funcaoPercurso || ""}`.toLowerCase();
         if (!blob.includes(q)) return false;
       }
-      if (state.funcao) {
-        if (state.funcao === "__none__") {
-          if (p.funcaoPercurso) return false;
-        } else if (p.funcaoPercurso !== state.funcao) {
-          return false;
-        }
-      }
+      if (state.funcao && p.funcaoPercurso !== state.funcao) return false;
       if (state.filter === "cadastro" && p.foraDoCadastro) return false;
       if (state.filter === "extras" && !p.foraDoCadastro) return false;
       if (state.filter === "pendentes") {
@@ -510,9 +503,6 @@
       if (state.filter === "sem-acesso") {
         if (p.foraDoCadastro || p.temRegistroAcessos) return false;
       }
-      if (state.filter === "sem-mapa") {
-        if (p.foraDoCadastro || p.funcaoPercurso) return false;
-      }
       return true;
     }
 
@@ -520,8 +510,8 @@
       return allPeople()
         .filter(matches)
         .sort((a, b) => {
-          const av = a.pctWeb ?? a.pctCompleto ?? -1;
-          const bv = b.pctWeb ?? b.pctCompleto ?? -1;
+          const av = a.pctCompleto ?? a.pctWeb ?? -1;
+          const bv = b.pctCompleto ?? b.pctWeb ?? -1;
           if (bv !== av) return bv - av;
           return a.nome.localeCompare(b.nome, "pt-BR");
         });
@@ -531,11 +521,11 @@
       const r = DATA.resumo;
       const el = document.getElementById("kpis");
       el.innerHTML = `
-        <div class="kpi"><strong>${r.colaboradores}</strong><span>Colaboradores VG</span><em>${r.comFuncaoMapeada} com função no percurso</em></div>
-        <div class="kpi"><strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal}/${r.obrigatoriosWebTotal} obrig. com acesso</em></div>
+        <div class="kpi"><strong>${r.colaboradores}</strong><span>No roster (percurso)</span><em>${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos</em></div>
         <div class="kpi"><strong>${fmtPct(r.indicePonderado)}</strong><span>Índice percurso</span><em>${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios</em></div>
-        <div class="kpi"><strong>${r.pendentesWebTotal}</strong><span>Pendências web</span><em>${r.semRegistroAcessos} sem registro de acessos</em></div>
-        <div class="kpi"><strong>${fmtPct(r.indiceWebMedio)}</strong><span>Média individual (web)</span><em>+${r.foraDoCadastroNaPlanilhaAcessos} só na planilha de acessos</em></div>
+        <div class="kpi"><strong>${fmtPct(r.indiceMedio)}</strong><span>Média individual</span><em>percurso completo</em></div>
+        <div class="kpi"><strong>${r.pendentesTotal}</strong><span>Pendências percurso</span><em>${r.semRegistroAcessos} sem registro de acessos</em></div>
+        <div class="kpi"><strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal}/${r.obrigatoriosWebTotal} · +${r.foraDoCadastroNaPlanilhaAcessos} só acessos</em></div>
       `;
     }
 
@@ -544,7 +534,6 @@
       const funcoes = [...new Set(DATA.colaboradores.map((p) => p.funcaoPercurso).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
       sel.innerHTML = `
         <option value="">Todas as funções (percurso)</option>
-        <option value="__none__">Sem mapeamento</option>
         ${funcoes.map((f) => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join("")}
       `;
       sel.value = state.funcao;
@@ -570,14 +559,14 @@
         return;
       }
       list.innerHTML = people.map((p) => {
-        const pct = p.pctWeb ?? p.pctCompleto;
-        const pctLabel = p.pctWeb != null ? "web" : p.pctCompleto != null ? "percurso" : "n/d";
+        const pct = p.pctCompleto ?? p.pctWeb;
+        const pctLabel = p.pctCompleto != null ? "percurso" : p.pctWeb != null ? "web" : "n/d";
         const tags = [];
         if (p.foraDoCadastro) tags.push(`<span class="tag warn">Só acessos</span>`);
-        if (!p.funcaoPercurso) tags.push(`<span class="tag muted">Sem mapeamento</span>`);
-        if (!p.temRegistroAcessos) tags.push(`<span class="tag warn">Sem acessos</span>`);
-        if (p.pendentesWeb > 0) tags.push(`<span class="tag warn">${p.pendentesWeb} pend. web</span>`);
-        if (p.feitosWeb > 0) tags.push(`<span class="tag ok">${p.feitosWeb} feitos</span>`);
+        if (!p.temRegistroAcessos && !p.foraDoCadastro) tags.push(`<span class="tag warn">Sem acessos</span>`);
+        if ((p.pendentes || 0) > 0) tags.push(`<span class="tag warn">${p.pendentes} pend.</span>`);
+        if ((p.feitos || 0) > 0) tags.push(`<span class="tag ok">${p.feitos} feitos</span>`);
+        if (p.foraDoCadastro && p.acessosOk > 0) tags.push(`<span class="tag ok">${p.acessosOk} OK acessos</span>`);
         return `
           <button type="button" class="person ${state.selectedId === p.id ? "on" : ""}" data-id="${escapeAttr(p.id)}">
             <div>
@@ -624,21 +613,19 @@
         return a.nome.localeCompare(b.nome, "pt-BR");
       });
 
-      const note = !p.funcaoPercurso
-        ? `<div class="note">Cargo sem função correspondente no Percurso Formativo. ${p.temRegistroAcessos ? "Exibindo apenas cursos da planilha de acessos." : "Sem cursos obrigatórios calculáveis nesta versão."}</div>`
-        : p.foraDoCadastro
-          ? `<div class="note">Aparece na planilha de acessos de Várzea Grande, mas não está no cadastro de colaboradores VG.</div>`
-          : "";
+      const note = p.foraDoCadastro
+        ? `<div class="note">Aparece só na planilha de acessos de Várzea Grande — fora do roster principal (percurso).</div>`
+        : "";
 
       panel.innerHTML = `
         <div class="detail-hero">
           <h3>${escapeHtml(p.nome)}</h3>
           <p>${escapeHtml(p.funcaoCargo)}${p.funcaoPercurso ? ` → ${escapeHtml(p.funcaoPercurso)}` : ""}</p>
           <div class="detail-stats">
-            <div class="dstat"><strong>${fmtPct(p.pctWeb)}</strong><span>% web</span></div>
-            <div class="dstat"><strong>${p.feitosWeb || 0}/${p.obrigatoriosWeb || 0}</strong><span>Feitos web</span></div>
-            <div class="dstat"><strong>${p.pendentesWeb || p.pendentes || 0}</strong><span>Pendências</span></div>
             <div class="dstat"><strong>${fmtPct(p.pctCompleto)}</strong><span>% percurso</span></div>
+            <div class="dstat"><strong>${p.feitos || 0}/${p.obrigatorios || 0}</strong><span>Feitos / obrig.</span></div>
+            <div class="dstat"><strong>${p.pendentes || 0}</strong><span>Pendências</span></div>
+            <div class="dstat"><strong>${fmtPct(p.pctWeb)}</strong><span>% web</span></div>
           </div>
         </div>
         ${note}
@@ -668,7 +655,7 @@
       const gerado = DATA.geradoEm ? new Date(DATA.geradoEm).toLocaleString("pt-BR", { timeZone: "America/Cuiaba" }) : "—";
       document.getElementById("footerNote").textContent =
         `Fontes: ${DATA.fontes.colaboradores} · ${DATA.fontes.percurso} · ${DATA.fontes.atividades}. ` +
-        `Índice web = feitos/obrigatórios presentes na planilha de acessos. Índice percurso inclui presenciais sem registro. Gerado: ${gerado} (America/Cuiaba).`;
+        `Índice principal = percurso completo. Índice web permanece disponível. Cargos fora da grade e ex-funcionários omitidos. Gerado: ${gerado} (America/Cuiaba).`;
     }
 
     function render() {
