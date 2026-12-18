@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Treinamentos · Várzea Grande</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07110e;
+      --shell: #0d1c17;
+      --card: #13261f;
+      --card-2: #183028;
+      --line: rgba(186, 230, 205, 0.1);
+      --text: #f2faf5;
+      --muted: #8eaea0;
+      --mint: #3ee0a0;
+      --mint-2: #8af0c2;
+      --amber: #f0b34a;
+      --danger: #ff6b81;
+      --ink: #062117;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 80% -10%, rgba(62, 224, 160, 0.14), transparent 58%),
+        radial-gradient(700px 380px at 0% 100%, rgba(240, 179, 74, 0.08), transparent 50%),
+        var(--bg);
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: 0.55; }
+
+    .app {
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, 1fr);
+      gap: 12px;
+      padding: 16px 18px 18px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header > div { min-width: 0; flex: 1; }
+    .eyebrow {
+      margin: 0 0 4px;
+      color: var(--mint-2);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 34px);
+      letter-spacing: -0.045em;
+      font-weight: 800;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 52ch;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: linear-gradient(180deg, rgba(62, 224, 160, 0.08), transparent 40%), var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px 14px;
+      text-align: left;
+    }
+    .kpi strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--mint-2);
+    }
+    .kpi span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .kpi em {
+      display: block;
+      margin-top: 2px;
+      color: var(--text);
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .search, .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--shell);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+    .search:focus-within, .select-wrap:focus-within {
+      border-color: rgba(62, 224, 160, 0.45);
+    }
+    .search input, .select-wrap select {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .select-wrap select { appearance: none; padding-right: 8px; }
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chip.on {
+      color: var(--ink);
+      background: var(--mint);
+      border-color: transparent;
+    }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 12px;
+    }
+
+    .panel {
+      min-height: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .panel-head span { color: var(--muted); font-size: 12px; font-weight: 700; }
+    .panel-body {
+      min-height: 0;
+      overflow: auto;
+      padding: 8px;
+    }
+
+    .person {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+    }
+    .person:hover { background: rgba(255, 255, 255, 0.03); }
+    .person.on {
+      background: rgba(62, 224, 160, 0.1);
+      border-color: rgba(62, 224, 160, 0.22);
+    }
+    .person b {
+      display: block;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+    }
+    .person small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .person .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      grid-column: 1 / -1;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+    }
+    .tag.ok { color: var(--mint-2); background: rgba(62, 224, 160, 0.12); }
+    .tag.warn { color: var(--amber); background: rgba(240, 179, 74, 0.12); }
+    .tag.muted { opacity: 0.85; }
+
+    .pct {
+      text-align: right;
+      min-width: 64px;
+    }
+    .pct strong {
+      display: block;
+      font-size: 20px;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .pct span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pct.high strong { color: var(--mint-2); }
+    .pct.mid strong { color: var(--amber); }
+    .pct.low strong { color: var(--danger); }
+    .pct.na strong { color: var(--muted); font-size: 16px; }
+
+    .detail-empty {
+      padding: 28px 18px;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .detail-hero {
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .detail-hero h3 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+    .detail-hero p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .detail-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .dstat {
+      background: var(--card-2);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .dstat strong {
+      display: block;
+      font-size: 18px;
+      letter-spacing: -0.03em;
+    }
+    .dstat span {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .filters-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px 0;
+    }
+
+    .course {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin: 4px 4px 0;
+    }
+    .course:hover { background: rgba(255, 255, 255, 0.03); }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      background: var(--muted);
+    }
+    .dot.feito { background: var(--mint); }
+    .dot.pendente { background: var(--danger); }
+    .dot.em_andamento { background: var(--amber); }
+    .dot.sem_registro { background: #4a6358; }
+    .course b {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .course small {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .course .st {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .note {
+      margin: 10px 12px 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(240, 179, 74, 0.08);
+      border: 1px solid rgba(240, 179, 74, 0.18);
+      color: #f0d9a8;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .footer-note {
+      padding: 0 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis .kpi:last-child { grid-column: 1 / -1; }
+      .toolbar { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .layout .panel { max-height: 52vh; }
+      .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .app { padding: 12px; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <p class="eyebrow">TORINO · Serviços</p>
+        <h1>Treinamentos · Várzea Grande</h1>
+        <p>
+          Acompanhamento de percurso formativo e acessos web dos colaboradores da filial.
+          Escopo inicial: apenas Várzea Grande.
+        </p>
+      </div>
+    </header>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="toolbar">
+      <label class="search">
+        <input id="q" type="search" placeholder="Buscar colaborador ou função…" autocomplete="off" />
+      </label>
+      <label class="select-wrap">
+        <select id="funcaoFilter" aria-label="Filtrar por função do percurso">
+          <option value="">Todas as funções (percurso)</option>
+        </select>
+      </label>
+      <div class="chips" id="chips">
+        <button type="button" class="chip on" data-filter="cadastro">Roster (percurso)</button>
+        <button type="button" class="chip" data-filter="pendentes">Com pendências</button>
+        <button type="button" class="chip" data-filter="sem-acesso">Sem acessos</button>
+        <button type="button" class="chip" data-filter="extras">Só acessos</button>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Colaboradores</h2>
+          <span id="listCount">0</span>
+        </div>
+        <div class="panel-body" id="list"></div>
+      </div>
+      <div class="panel" id="detailPanel">
+        <div class="detail-empty">Selecione um colaborador para ver treinamentos feitos e a fazer.</div>
+      </div>
+    </section>
+
+    <p class="footer-note" id="footerNote"></p>
+  </div>
+
+  <script src="data/treinamentos-vg.js"></script>
+  <script>
+    const DATA = window.TREINAMENTOS_VG;
+    const state = {
+      q: "",
+      filter: "cadastro",
+      funcao: "",
+      selectedId: null,
+      courseFilter: "obrigatorio",
+    };
+
+    const STATUS_LABEL = {
+      feito: "Feito",
+      pendente: "Pendente",
+      em_andamento: "Em andamento",
+      sem_registro: "Sem registro",
+      outro: "Outro",
+    };
+
+    function pctClass(v) {
+      if (v == null) return "na";
+      if (v >= 70) return "high";
+      if (v >= 40) return "mid";
+      return "low";
+    }
+
+    function fmtPct(v) {
+      return v == null ? "—" : `${v.toFixed(1).replace(".0", "")}%`;
+    }
+
+    function allPeople() {
+      return [...DATA.colaboradores, ...DATA.extrasAcessos];
+    }
+
+    function matches(p) {
+      const q = state.q.trim().toLowerCase();
+      if (q) {
+        const blob = `${p.nome} ${p.funcaoCargo} ${p.funcaoPercurso || ""}`.toLowerCase();
+        if (!blob.includes(q)) return false;
+      }
+      if (state.funcao && p.funcaoPercurso !== state.funcao) return false;
+      if (state.filter === "cadastro" && p.foraDoCadastro) return false;
+      if (state.filter === "extras" && !p.foraDoCadastro) return false;
+      if (state.filter === "pendentes") {
+        if (p.foraDoCadastro) return false;
+        const hasPend = (p.pendentesWeb > 0) || (p.pendentes > 0) || (p.acessosPendentes > 0);
+        if (!hasPend) return false;
+      }
+      if (state.filter === "sem-acesso") {
+        if (p.foraDoCadastro || p.temRegistroAcessos) return false;
+      }
+      return true;
+    }
+
+    function sortedPeople() {
+      return allPeople()
+        .filter(matches)
+        .sort((a, b) => {
+          const av = a.pctCompleto ?? a.pctWeb ?? -1;
+          const bv = b.pctCompleto ?? b.pctWeb ?? -1;
+          if (bv !== av) return bv - av;
+          return a.nome.localeCompare(b.nome, "pt-BR");
+        });
+    }
+
+    function renderKpis() {
+      const r = DATA.resumo;
+      const el = document.getElementById("kpis");
+      el.innerHTML = `
+        <div class="kpi"><strong>${r.colaboradores}</strong><span>No roster (percurso)</span><em>${r.excluidosSemMapeamento || 0} cargos fora da grade omitidos</em></div>
+        <div class="kpi"><strong>${fmtPct(r.indicePonderado)}</strong><span>Índice percurso</span><em>${r.feitosTotal}/${r.obrigatoriosTotal} obrigatórios</em></div>
+        <div class="kpi"><strong>${fmtPct(r.indiceMedio)}</strong><span>Média individual</span><em>percurso completo</em></div>
+        <div class="kpi"><strong>${r.pendentesTotal}</strong><span>Pendências percurso</span><em>${r.semRegistroAcessos} sem registro de acessos</em></div>
+        <div class="kpi"><strong>${fmtPct(r.indiceWebPonderado)}</strong><span>Índice web</span><em>${r.feitosWebTotal}/${r.obrigatoriosWebTotal} · +${r.foraDoCadastroNaPlanilhaAcessos} só acessos</em></div>
+      `;
+    }
+
+    function renderFuncaoFilter() {
+      const sel = document.getElementById("funcaoFilter");
+      const funcoes = [...new Set(DATA.colaboradores.map((p) => p.funcaoPercurso).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+      sel.innerHTML = `
+        <option value="">Todas as funções (percurso)</option>
+        ${funcoes.map((f) => `<option value="${escapeAttr(f)}">${escapeHtml(f)}</option>`).join("")}
+      `;
+      sel.value = state.funcao;
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replaceAll("'", "&#39;");
+    }
+
+    function renderList() {
+      const people = sortedPeople();
+      document.getElementById("listCount").textContent = `${people.length} exibidos`;
+      const list = document.getElementById("list");
+      if (!people.length) {
+        list.innerHTML = `<div class="detail-empty">Nenhum colaborador neste filtro.</div>`;
+        return;
+      }
+      list.innerHTML = people.map((p) => {
+        const pct = p.pctCompleto ?? p.pctWeb;
+        const pctLabel = p.pctCompleto != null ? "percurso" : p.pctWeb != null ? "web" : "n/d";
+        const tags = [];
+        if (p.foraDoCadastro) tags.push(`<span class="tag warn">Só acessos</span>`);
+        if (!p.temRegistroAcessos && !p.foraDoCadastro) tags.push(`<span class="tag warn">Sem acessos</span>`);
+        if ((p.pendentes || 0) > 0) tags.push(`<span class="tag warn">${p.pendentes} pend.</span>`);
+        if ((p.feitos || 0) > 0) tags.push(`<span class="tag ok">${p.feitos} feitos</span>`);
+        if (p.foraDoCadastro && p.acessosOk > 0) tags.push(`<span class="tag ok">${p.acessosOk} OK acessos</span>`);
+        return `
+          <button type="button" class="person ${state.selectedId === p.id ? "on" : ""}" data-id="${escapeAttr(p.id)}">
+            <div>
+              <b>${escapeHtml(p.nome)}</b>
+              <small>${escapeHtml(p.funcaoCargo)}${p.funcaoPercurso ? ` · ${escapeHtml(p.funcaoPercurso)}` : ""}</small>
+            </div>
+            <div class="pct ${pctClass(pct)}">
+              <strong>${fmtPct(pct)}</strong>
+              <span>${pctLabel}</span>
+            </div>
+            <div class="meta">${tags.join("")}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectedPerson() {
+      return allPeople().find((p) => p.id === state.selectedId) || null;
+    }
+
+    function renderDetail() {
+      const panel = document.getElementById("detailPanel");
+      const p = selectedPerson();
+      if (!p) {
+        panel.innerHTML = `<div class="detail-empty">Selecione um colaborador para ver treinamentos feitos e a fazer.</div>`;
+        return;
+      }
+
+      let courses = p.treinamentos.slice();
+      if (state.courseFilter === "obrigatorio") {
+        courses = courses.filter((t) => t.exigencia === "obrigatorio");
+      } else if (state.courseFilter === "pendente") {
+        courses = courses.filter((t) => t.status !== "feito" && t.exigencia !== "opcional");
+      } else if (state.courseFilter === "feito") {
+        courses = courses.filter((t) => t.status === "feito");
+      } else if (state.courseFilter === "opcional") {
+        courses = courses.filter((t) => t.exigencia === "opcional");
+      }
+
+      courses.sort((a, b) => {
+        const order = { pendente: 0, em_andamento: 1, sem_registro: 2, feito: 3, outro: 4 };
+        const d = (order[a.status] ?? 9) - (order[b.status] ?? 9);
+        if (d) return d;
+        return a.nome.localeCompare(b.nome, "pt-BR");
+      });
+
+      const note = p.foraDoCadastro
+        ? `<div class="note">Aparece só na planilha de acessos de Várzea Grande — fora do roster principal (percurso).</div>`
+        : "";
+
+      panel.innerHTML = `
+        <div class="detail-hero">
+          <h3>${escapeHtml(p.nome)}</h3>
+          <p>${escapeHtml(p.funcaoCargo)}${p.funcaoPercurso ? ` → ${escapeHtml(p.funcaoPercurso)}` : ""}</p>
+          <div class="detail-stats">
+            <div class="dstat"><strong>${fmtPct(p.pctCompleto)}</strong><span>% percurso</span></div>
+            <div class="dstat"><strong>${p.feitos || 0}/${p.obrigatorios || 0}</strong><span>Feitos / obrig.</span></div>
+            <div class="dstat"><strong>${p.pendentes || 0}</strong><span>Pendências</span></div>
+            <div class="dstat"><strong>${fmtPct(p.pctWeb)}</strong><span>% web</span></div>
+          </div>
+        </div>
+        ${note}
+        <div class="filters-row">
+          <button type="button" class="chip ${state.courseFilter === "obrigatorio" ? "on" : ""}" data-course="obrigatorio">Obrigatórios</button>
+          <button type="button" class="chip ${state.courseFilter === "pendente" ? "on" : ""}" data-course="pendente">A fazer</button>
+          <button type="button" class="chip ${state.courseFilter === "feito" ? "on" : ""}" data-course="feito">Feitos</button>
+          <button type="button" class="chip ${state.courseFilter === "opcional" ? "on" : ""}" data-course="opcional">Opcionais</button>
+          <button type="button" class="chip ${state.courseFilter === "todos" ? "on" : ""}" data-course="todos">Todos</button>
+        </div>
+        <div class="panel-body">
+          ${courses.length ? courses.map((t) => `
+            <div class="course">
+              <i class="dot ${t.status}"></i>
+              <div>
+                <b>${escapeHtml(t.nome)}</b>
+                <small>${escapeHtml(t.codigo)} · ${escapeHtml(t.tipo)}${t.exigencia === "opcional" ? " · opcional" : t.exigencia === "acompanhamento" ? " · só acessos" : ""}${t.temAcessoPlanilha ? "" : " · fora da planilha de acessos"}</small>
+              </div>
+              <div class="st">${STATUS_LABEL[t.status] || t.status}</div>
+            </div>
+          `).join("") : `<div class="detail-empty">Nenhum treinamento neste filtro.</div>`}
+        </div>
+      `;
+    }
+
+    function renderFooter() {
+      const gerado = DATA.geradoEm ? new Date(DATA.geradoEm).toLocaleString("pt-BR", { timeZone: "America/Cuiaba" }) : "—";
+      document.getElementById("footerNote").textContent =
+        `Fontes: ${DATA.fontes.colaboradores} · ${DATA.fontes.percurso} · ${DATA.fontes.atividades}. ` +
+        `Índice principal = percurso completo. Índice web permanece disponível. Cargos fora da grade e ex-funcionários omitidos. Gerado: ${gerado} (America/Cuiaba).`;
+    }
+
+    function render() {
+      renderKpis();
+      renderList();
+      renderDetail();
+      renderFooter();
+    }
+
+    document.getElementById("q").addEventListener("input", (e) => {
+      state.q = e.target.value;
+      renderList();
+    });
+    document.getElementById("funcaoFilter").addEventListener("change", (e) => {
+      state.funcao = e.target.value;
+      renderList();
+    });
+    document.getElementById("chips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll("#chips .chip").forEach((c) => c.classList.toggle("on", c === btn));
+      renderList();
+    });
+    document.getElementById("list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-id]");
+      if (!btn) return;
+      state.selectedId = btn.dataset.id;
+      state.courseFilter = "obrigatorio";
+      renderList();
+      renderDetail();
+    });
+    document.getElementById("detailPanel").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-course]");
+      if (!btn) return;
+      state.courseFilter = btn.dataset.course;
+      renderDetail();
+    });
+
+    renderFuncaoFilter();
+    const first = sortedPeople()[0];
+    if (first) state.selectedId = first.id;
+    render();
+  </script>
+</body>
+</html>
