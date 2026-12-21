@@ -1141,7 +1141,7 @@
       <div>
         <img class="marque" src="assets/torino.png" alt="TORINO" />
         <h1>Área de treinamentos</h1>
-        <p id="panelFilialLine">Filial Várzea Grande-MT · setor de treinamentos</p>
+        <p id="panelFilialLine">Gestão de treinamentos</p>
       </div>
       <div class="filial-switch">
         <span id="filialSwitchLabel">Filial</span>
@@ -1295,20 +1295,12 @@
       return FILIAIS_META.find((f) => f.id === state.filialId) || FILIAIS_META[0];
     }
 
-    function filialLabel(meta) {
-      const m = meta || currentFilialMeta();
-      const nome = (m.id === "ro-dedicada" ? (m.nome || "Rondonópolis Dedicada") : ((DATA && DATA.filial) || m.nome || "")).replace(/\s*-\s*(MT|MS)\s*$/i, "");
-      if (m.id === "cg") return `Filial ${nome}-MS`;
-      return `Filial ${nome}-MT`;
-    }
-
     function updateFilialChrome() {
       const meta = currentFilialMeta();
-      const label = filialLabel(meta);
       const line = document.getElementById("panelFilialLine");
       const banner = document.getElementById("dataBanner");
       const title = document.querySelector("title");
-      if (line) line.textContent = `${label} · setor de treinamentos`;
+      if (line) line.textContent = "Gestão de treinamentos";
       if (title) title.textContent = `Área de treinamentos · ${meta.nome}`;
       if (banner) {
         if (meta.dataStatus === "full") {
