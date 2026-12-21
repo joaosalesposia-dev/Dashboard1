@@ -1176,10 +1176,23 @@
   <script src="data/treinamentos-vg.js"></script>
   <script src="data/treinamentos-filiais.js"></script>
   <script>
-    const FILIAIS_META = (window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.filiais) || [
+    const FILIAIS_META = ((window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.filiais) || [
       { id: "vg", nome: "Várzea Grande", dataStatus: "full", sourceKey: "TREINAMENTOS_VG" },
-    ];
+    ]).slice();
     const FILIAIS_DATA = (window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.datasets) || {};
+    // Dedicated Rondonópolis option reuses the existing RO seed; no second dataset.
+    if (!FILIAIS_META.some((f) => f.id === "ro-dedicada")) {
+      const roMeta = FILIAIS_META.find((f) => f.id === "ro");
+      const dedicated = {
+        id: "ro-dedicada",
+        nome: "Rondonópolis Dedicada",
+        dataStatus: (roMeta && roMeta.dataStatus) || "partial",
+        dataId: "ro",
+      };
+      const roIdx = FILIAIS_META.findIndex((f) => f.id === "ro");
+      if (roIdx >= 0) FILIAIS_META.splice(roIdx + 1, 0, dedicated);
+      else FILIAIS_META.push(dedicated);
+    }
 
     function normalizeDataset(d, meta) {
       return {
@@ -1200,7 +1213,8 @@
       if (meta.sourceKey && window[meta.sourceKey]) {
         return normalizeDataset(window[meta.sourceKey], meta);
       }
-      if (FILIAIS_DATA[meta.id]) return normalizeDataset(FILIAIS_DATA[meta.id], meta);
+      const dataId = meta.dataId || meta.id;
+      if (FILIAIS_DATA[dataId]) return normalizeDataset(FILIAIS_DATA[dataId], meta);
       if (FILIAIS_DATA.cb) return normalizeDataset(FILIAIS_DATA.cb, meta);
       return normalizeDataset(window.TREINAMENTOS_VG || { resumo: {} }, meta);
     }
@@ -1268,7 +1282,7 @@
 
     function filialLabel(meta) {
       const m = meta || currentFilialMeta();
-      const nome = ((DATA && DATA.filial) || m.nome || "").replace(/\s*-\s*(MT|MS)\s*$/i, "");
+      const nome = (m.id === "ro-dedicada" ? (m.nome || "Rondonópolis Dedicada") : ((DATA && DATA.filial) || m.nome || "")).replace(/\s*-\s*(MT|MS)\s*$/i, "");
       if (m.id === "cg") return `Filial ${nome}-MS`;
       return `Filial ${nome}-MT`;
     }
