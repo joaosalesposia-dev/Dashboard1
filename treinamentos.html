@@ -173,6 +173,121 @@
       text-transform: uppercase;
     }
 
+    .unit-rank {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 38%),
+        linear-gradient(145deg, rgba(var(--cyan-rgb), 0.08), transparent 48%),
+        var(--card);
+      border: 1px solid rgba(var(--cyan-rgb), 0.2);
+      border-radius: 20px;
+      padding: 16px 16px 10px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .unit-rank__eyebrow {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .unit-rank__title {
+      margin: 4px 0 14px;
+      font-family: "Syne", "Manrope", sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .unit-rank__note {
+      margin: 8px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .unit-rank__table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .unit-rank__table th,
+    .unit-rank__table td {
+      padding: 11px 12px;
+      text-align: left;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    .unit-rank__table thead th {
+      background: rgba(167, 243, 208, 0.12);
+      color: #9eb0d8;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border-bottom: 1px solid rgba(var(--cyan-rgb), 0.14);
+    }
+    .unit-rank__table thead th:first-child {
+      border-radius: 12px 0 0 12px;
+      width: 52px;
+    }
+    .unit-rank__table thead th:nth-child(2) { width: 84px; }
+    .unit-rank__table thead th:nth-child(3) { width: 22%; }
+    .unit-rank__table thead th:nth-child(4) { width: auto; }
+    .unit-rank__table thead th:last-child {
+      border-radius: 0 12px 12px 0;
+      width: 118px;
+      text-align: right;
+    }
+    .unit-rank__table tbody td {
+      border-bottom: 1px solid rgba(120, 170, 255, 0.1);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .unit-rank__table tbody tr:last-child td { border-bottom: 0; }
+    .unit-rank__table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .unit-rank__table tbody tr:hover td {
+      background: rgba(var(--cyan-rgb), 0.06);
+    }
+    .unit-rank__table tbody tr.on td {
+      background: rgba(var(--accent-rgb), 0.08);
+    }
+    .unit-rank__table td.nome {
+      color: var(--text);
+      font-weight: 800;
+    }
+    .unit-rank__table td.pct {
+      text-align: right;
+      color: #2fa37a;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .unit-rank__scale {
+      display: block;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .unit-rank__scale > i {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #1f7a58, #2fa37a 70%, #3dbf8c);
+      box-shadow: 0 0 12px rgba(47, 163, 122, 0.35);
+      width: 0;
+      max-width: 100%;
+    }
+    .unit-rank__scale.is-empty > i {
+      background: rgba(148, 163, 184, 0.35);
+      box-shadow: none;
+    }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -587,6 +702,9 @@
       .layout { grid-template-columns: 1fr; }
       .layout .panel { max-height: 52vh; }
       .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .unit-rank__table thead th:nth-child(2),
+      .unit-rank__table tbody td:nth-child(2) { display: none; }
+      .unit-rank__title { font-size: 22px; }
     }
 
     @media (max-width: 560px) {
@@ -600,6 +718,12 @@
         align-items: stretch;
       }
       header .filial-btns { justify-content: flex-start; }
+      .unit-rank { padding: 14px 12px 8px; }
+      .unit-rank__table th,
+      .unit-rank__table td { padding: 10px 8px; }
+      .unit-rank__table thead th:last-child,
+      .unit-rank__table td.pct { width: 92px; }
+      .unit-rank__title { font-size: 20px; }
     }
 
     /* —— Cinematic presentation (hero) — keeps .app panel intact below —— */
@@ -1139,6 +1263,13 @@
 
     <div class="data-banner" id="dataBanner" role="status"></div>
 
+    <section class="unit-rank" id="unitRank" aria-labelledby="unitRankTitle">
+      <p class="unit-rank__eyebrow">Desempenho por unidade</p>
+      <h2 class="unit-rank__title" id="unitRankTitle">Ranking das 5 filiais</h2>
+      <div class="unit-rank__body" id="unitRankBody"></div>
+      <p class="unit-rank__note" id="unitRankNote"></p>
+    </section>
+
     <section class="kpis" id="kpis"></section>
 
     <section class="toolbar">
@@ -1260,6 +1391,53 @@
 
     function fmtPct(v) {
       return v == null ? "—" : `${v.toFixed(1).replace(".0", "")}%`;
+    }
+
+    function fmtPctRanking(v) {
+      if (v == null) return "—";
+      return `${v.toFixed(2).replace(".", ",")}%`;
+    }
+
+    const FILIAL_CODIGOS = {
+      vg: "VG",
+      ro: "RO",
+      sn: "SN",
+      cb: "CB",
+      cg: "CG",
+    };
+
+    function rankingFiliaisMeta() {
+      return FILIAIS_META.filter((f) => f.id !== "ro-dedicada");
+    }
+
+    function filialTrainingPct(dataset) {
+      const r = (dataset && dataset.resumo) || {};
+      // Same web-weighted training % across filiais so the ranking stays comparable.
+      if (r.indiceWebPonderado != null) return r.indiceWebPonderado;
+      if (r.pctFilial != null) return r.pctFilial;
+      if (r.indicePonderado != null) return r.indicePonderado;
+      return null;
+    }
+
+    function buildFilialRanking() {
+      return rankingFiliaisMeta()
+        .map((meta) => {
+          const dataset = resolveDataset(meta.id);
+          const pct = filialTrainingPct(dataset);
+          return {
+            id: meta.id,
+            codigo: FILIAL_CODIGOS[meta.id] || String(meta.id).toUpperCase(),
+            nome: filialButtonLabel(meta),
+            pct,
+            status: dataset.dataStatus || meta.dataStatus || "full",
+          };
+        })
+        .sort((a, b) => {
+          const av = a.pct == null ? -1 : a.pct;
+          const bv = b.pct == null ? -1 : b.pct;
+          if (bv !== av) return bv - av;
+          return a.nome.localeCompare(b.nome, "pt-BR");
+        });
     }
 
     function allPeople() {
@@ -1466,6 +1644,52 @@
         });
     }
 
+    function renderUnitRank() {
+      const body = document.getElementById("unitRankBody");
+      const note = document.getElementById("unitRankNote");
+      if (!body) return;
+      const rows = buildFilialRanking();
+      body.innerHTML = `
+        <table class="unit-rank__table">
+          <thead>
+            <tr>
+              <th scope="col">Nº</th>
+              <th scope="col">Código</th>
+              <th scope="col">Concessionária</th>
+              <th scope="col">Escala de 0 a 100%</th>
+              <th scope="col">Treinamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows
+              .map((row, idx) => {
+                const width = row.pct == null ? 0 : Math.max(0, Math.min(100, row.pct));
+                const empty = row.pct == null;
+                const on = row.id === state.filialId ? " on" : "";
+                return `
+                  <tr class="${on.trim()}" data-filial="${escapeAttr(row.id)}" tabindex="0" role="button" aria-label="Abrir dados de ${escapeAttr(row.nome)}">
+                    <td>${idx + 1}</td>
+                    <td>${escapeHtml(row.codigo)}</td>
+                    <td class="nome">${escapeHtml(row.nome)}</td>
+                    <td>
+                      <span class="unit-rank__scale${empty ? " is-empty" : ""}" aria-hidden="true">
+                        <i style="width:${width.toFixed(2)}%"></i>
+                      </span>
+                    </td>
+                    <td class="pct">${fmtPctRanking(row.pct)}</td>
+                  </tr>
+                `;
+              })
+              .join("")}
+          </tbody>
+        </table>
+      `;
+      if (note) {
+        note.textContent =
+          "Percentual de treinamento = índice web ponderado (feitos ÷ obrigatórios com registro). Filiais sem dados aparecem sem escala. Clique na linha para abrir a filial.";
+      }
+    }
+
     function renderKpis() {
       const r = DATA.resumo;
       const el = document.getElementById("kpis");
@@ -1661,6 +1885,7 @@
     }
 
     function render() {
+      renderUnitRank();
       renderKpis();
       syncFilterControls();
       renderList();
@@ -1693,6 +1918,19 @@
       const btn = e.target.closest("[data-filter]");
       if (!btn) return;
       setStatusFilter(btn.dataset.filter);
+    });
+    document.getElementById("unitRankBody").addEventListener("click", (e) => {
+      const row = e.target.closest("tr[data-filial]");
+      if (!row) return;
+      switchFilial(row.dataset.filial);
+      document.getElementById("painel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    document.getElementById("unitRankBody").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const row = e.target.closest("tr[data-filial]");
+      if (!row) return;
+      e.preventDefault();
+      switchFilial(row.dataset.filial);
     });
     document.getElementById("list").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-id]");
