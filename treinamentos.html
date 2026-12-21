@@ -1183,14 +1183,25 @@
       { id: "vg", nome: "Várzea Grande", dataStatus: "full", sourceKey: "TREINAMENTOS_VG" },
     ]).slice();
     const FILIAIS_DATA = (window.TREINAMENTOS_FILIAIS && window.TREINAMENTOS_FILIAIS.datasets) || {};
-    // Rondonópolis has no loaded roster yet. Dedicada stays on that same empty dataset.
+    // Rondonópolis keeps its previous dataset. Dedicada stays empty on its own dataset.
+    if (!FILIAIS_DATA["ro-dedicada"]) {
+      const emptyBase = FILIAIS_DATA.cb || {};
+      FILIAIS_DATA["ro-dedicada"] = {
+        ...emptyBase,
+        id: "ro-dedicada",
+        filial: "Rondonópolis Dedicada",
+        concessionaria: "TORINO - Rondonópolis Dedicada",
+        dataStatus: "empty",
+        colaboradores: [],
+        extrasAcessos: [],
+      };
+    }
     if (!FILIAIS_META.some((f) => f.id === "ro-dedicada")) {
-      const roMeta = FILIAIS_META.find((f) => f.id === "ro");
       const dedicated = {
         id: "ro-dedicada",
         nome: "Rondonópolis Dedicada",
-        dataStatus: (roMeta && roMeta.dataStatus) || "empty",
-        dataId: "ro",
+        dataStatus: "empty",
+        dataId: "ro-dedicada",
       };
       const roIdx = FILIAIS_META.findIndex((f) => f.id === "ro");
       if (roIdx >= 0) FILIAIS_META.splice(roIdx + 1, 0, dedicated);
