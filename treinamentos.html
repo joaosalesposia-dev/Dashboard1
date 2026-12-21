@@ -982,7 +982,7 @@
     .entrada__frame video {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       background: #02040c;
     }
@@ -1036,6 +1036,7 @@
     }
     .entrada__play,
     .entrada__skip,
+    .entrada__sound,
     .entrada__replay {
       appearance: none;
       border-radius: 999px;
@@ -1051,6 +1052,7 @@
       box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.4);
     }
     .entrada__skip,
+    .entrada__sound,
     .entrada__replay {
       border: 1px solid rgba(var(--cyan-rgb), 0.3);
       color: var(--text);
@@ -1058,6 +1060,7 @@
       backdrop-filter: blur(8px);
     }
     .entrada__skip:hover,
+    .entrada__sound:hover,
     .entrada__replay:hover {
       border-color: rgba(var(--cyan-rgb), 0.55);
       color: var(--mint-2);
@@ -1088,7 +1091,7 @@
   </style>
 </head>
 <body class="entrada-ativa">
-  <div class="entrada" id="entrada" role="dialog" aria-modal="true" aria-label="Vídeo de entrada Iveco S-WAY Área de treinamentos">
+  <div class="entrada" id="entrada" role="dialog" aria-modal="true" aria-label="Abertura cinematográfica IVECO TORINO, Painel de Treinamentos">
     <div class="entrada__frame">
       <video
         id="entradaVideo"
@@ -1096,16 +1099,17 @@
         preload="auto"
         playsinline
         muted
-        src="assets/treinamentos-entrada.webm"
+        src="assets/treinamentos-entrada.mp4"
       ></video>
       <div class="entrada__ui">
         <div class="entrada__top">
-          <span class="entrada__label">● Vídeo de entrada</span>
+          <span class="entrada__label">● Abertura IVECO TORINO</span>
           <button type="button" class="entrada__skip" id="entradaSkipTop">Pular</button>
         </div>
         <div class="entrada__bar" aria-hidden="true"><i id="entradaProgress"></i></div>
         <div class="entrada__row">
           <button type="button" class="entrada__play" id="entradaPlay">Assistir intro</button>
+          <button type="button" class="entrada__sound" id="entradaSound">Ativar som</button>
           <button type="button" class="entrada__skip" id="entradaSkip">Pular vídeo</button>
           <span class="entrada__hint">Espaço = play/pause · Esc = pular</span>
         </div>
@@ -1128,7 +1132,7 @@
       </div>
       <div class="preso__actions">
         <button type="button" class="preso__cta" id="presoSkip">Ir ao painel</button>
-        <button type="button" class="entrada__replay" id="entradaReplay">Assistir vídeo de entrada</button>
+        <button type="button" class="entrada__replay" id="entradaReplay">Assistir abertura</button>
       </div>
     </div>
     <div class="preso__progress" id="presoProgress" aria-hidden="true">
@@ -1909,6 +1913,7 @@
       const shell = document.getElementById("entrada");
       const video = document.getElementById("entradaVideo");
       const playBtn = document.getElementById("entradaPlay");
+      const soundBtn = document.getElementById("entradaSound");
       const skipBtn = document.getElementById("entradaSkip");
       const skipTop = document.getElementById("entradaSkipTop");
       const replayBtn = document.getElementById("entradaReplay");
@@ -1940,8 +1945,28 @@
         playBtn.textContent = video.paused ? (video.currentTime > 0.15 ? "Continuar" : "Assistir intro") : "Pausar";
       }
 
+      function syncSoundLabel() {
+        if (!soundBtn) return;
+        soundBtn.textContent = video.muted ? "Ativar som" : "Silenciar";
+      }
+
+      function enableSound() {
+        video.muted = false;
+        video.volume = 1;
+        syncSoundLabel();
+      }
+
+      function toggleSound() {
+        if (video.muted) enableSound();
+        else {
+          video.muted = true;
+          syncSoundLabel();
+        }
+      }
+
       function togglePlay() {
         if (video.paused) {
+          enableSound();
           video.play().catch(() => {});
         } else {
           video.pause();
@@ -1964,8 +1989,10 @@
       video.addEventListener("play", syncPlayLabel);
       video.addEventListener("pause", syncPlayLabel);
       if (playBtn) playBtn.addEventListener("click", togglePlay);
+      if (soundBtn) soundBtn.addEventListener("click", toggleSound);
       if (skipBtn) skipBtn.addEventListener("click", finishEntrada);
       if (skipTop) skipTop.addEventListener("click", finishEntrada);
+      syncSoundLabel();
 
       if (replayBtn) {
         replayBtn.addEventListener("click", () => {
@@ -2001,10 +2028,14 @@
       }
 
       sessionStorage.setItem("treinamentosEntradaSeen", "1");
+      video.muted = false;
       video.play().then(() => {
         syncPlayLabel();
+        syncSoundLabel();
       }).catch(() => {
-        syncPlayLabel();
+        video.muted = true;
+        syncSoundLabel();
+        video.play().then(syncPlayLabel).catch(syncPlayLabel);
       });
     })();
   </script>
