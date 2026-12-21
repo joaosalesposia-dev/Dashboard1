@@ -1265,7 +1265,7 @@
 
     <section class="unit-rank" id="unitRank" aria-labelledby="unitRankTitle">
       <p class="unit-rank__eyebrow">Desempenho por unidade</p>
-      <h2 class="unit-rank__title" id="unitRankTitle">Ranking das 5 filiais</h2>
+      <h2 class="unit-rank__title" id="unitRankTitle">Ranking das filiais</h2>
       <div class="unit-rank__body" id="unitRankBody"></div>
       <p class="unit-rank__note" id="unitRankNote"></p>
     </section>
@@ -1401,13 +1401,14 @@
     const FILIAL_CODIGOS = {
       vg: "VG",
       ro: "RO",
+      "ro-dedicada": "RO-D",
       sn: "SN",
       cb: "CB",
       cg: "CG",
     };
 
     function rankingFiliaisMeta() {
-      return FILIAIS_META.filter((f) => f.id !== "ro-dedicada");
+      return FILIAIS_META.slice();
     }
 
     function filialTrainingPct(dataset) {
