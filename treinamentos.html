@@ -1286,7 +1286,6 @@
         <button type="button" class="chip on" data-filter="cadastro">Roster (percurso)</button>
         <button type="button" class="chip" data-filter="pendentes">Com pendências</button>
         <button type="button" class="chip" data-filter="sem-acesso">Sem acessos</button>
-        <button type="button" class="chip" data-filter="extras">Só acessos</button>
         <button type="button" class="chip clear" id="clearFilters" title="Limpar busca, função e status">Limpar filtros</button>
       </div>
     </section>
@@ -1498,8 +1497,7 @@
     }
 
     function defaultFilterForStatus(status) {
-      if (status === "partial") return "extras";
-      if (status === "empty") return "todos";
+      if (status === "partial" || status === "empty") return "todos";
       return "cadastro";
     }
 
